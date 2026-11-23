@@ -6,8 +6,8 @@ import time
 from pathlib import Path
 from typing import Any
 
-from fastapi import Body, FastAPI, HTTPException
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi import Body, FastAPI, HTTPException, Response
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 
 from packages.api.logging import PredictionLog
 from packages.api.predictor import Predictor, ValidationFailedError
@@ -29,6 +29,15 @@ def create_app(
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    @app.get("/")
+    def index() -> RedirectResponse:
+        """根路径直接进页面，避免打开 8000 端口看到 404。"""
+        return RedirectResponse(url="/app/", status_code=307)
+
+    @app.get("/favicon.ico")
+    def favicon() -> Response:
+        return Response(status_code=204)
 
     @app.get("/ready")
     def ready() -> JSONResponse:
