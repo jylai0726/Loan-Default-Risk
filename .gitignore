@@ -1,7 +1,5 @@
 # --- 数据与产物：不进 Git（任务书要求） ---
-data/raw/
-data/processed/
-data/frozen/*.csv
+data/
 data/frozen/*.parquet
 models/serving/
 *.pkl

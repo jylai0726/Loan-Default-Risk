@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>和编程智能体一起开发：一种面向智能体开发的参考范式（2026）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='14' y='54' width='40' height='30' rx='6' fill='%23F39A55'/><rect x='46' y='20' width='40' height='30' rx='6' fill='%233DB29F'/></svg>">
+<style>
+
+/* ==========================================================
+   字体与配色沿用《第 4 讲 逻辑回归》教师版：蔚蓝为主，浅粉和杏橙点缀
+   正文：西文 Times New Roman，中文华文宋体（STSong）→ 宋体 → 宋体-简
+   ========================================================== */
+:root{
+  --font-body:"Times New Roman","STSong","Songti SC","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif;
+  --font-mono:Consolas,"JetBrains Mono",Menlo,"Courier New","STSong","SimSun",monospace;
+  --ink:#2A3550; --ink2:#55617A; --mute:#8591A7; --rule:#E2E8F1; --bg:#FAFCFF; --card:#FFFFFF; --soft:#F1F3F7;
+  --azure:#3E8EDE; --azure-d:#1F5FA6; --azure-s:#E8F2FC; --azure-m:#BBD7F4;
+  --pink:#EC7FA3;  --pink-d:#C94E78;  --pink-s:#FDEEF3;  --pink-m:#F6C6D6;
+  --orange:#F39A55;--orange-d:#C06A22;--orange-s:#FEF2E7;--orange-m:#F9D3B1;
+  --mint:#3DB29F;  --mint-d:#1E8574;  --mint-s:#E5F6F2;  --mint-m:#BFE6DE;
+  --lav:#8F80DB;   --lav-d:#6153B5;   --lav-s:#F0EEFB;   --lav-m:#E3DEF7;
+  --code-bg:#F4F8FD; --code-ink:#24324A; --hl-k:#B8457A; --hl-s:#1E8574; --hl-c:#8A94A8; --hl-m:#C06A22;
+  --out-bg:#FBFCFE; --out-ink:#3B4660;
+  --tnote-bg:#FFF8EF; --plan-bg:#F5F9FE; --topbar:rgba(250,252,255,.94); --on:#FFFFFF;
+  --r-lg:16px; --r-md:12px; --r-sm:8px;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#E3E8F2; --ink2:#B3BDCF; --mute:#8792A8; --rule:#2C3550; --bg:#131826; --card:#1A2132; --soft:#222A3D;
+    --azure:#5CA3EC; --azure-d:#8EC1F5; --azure-s:#1C2D47; --azure-m:#2F4D74;
+    --pink:#F08FB0;  --pink-d:#F5A9C3;  --pink-s:#3A2130;  --pink-m:#5E3348;
+    --orange:#F5A86B;--orange-d:#F6BC8C;--orange-s:#3A2A1C;--orange-m:#5E432B;
+    --mint:#4CC2AE;  --mint-d:#7FD8C8;  --mint-s:#17322E;  --mint-m:#2A5A52;
+    --lav:#A497E6;   --lav-d:#C2B8F2;   --lav-s:#262340;   --lav-m:#3D3766;
+    --code-bg:#161D2C; --code-ink:#DCE3EF; --hl-k:#F29BBE; --hl-s:#7FD8C8; --hl-c:#7C879C; --hl-m:#F6BC8C;
+    --out-bg:#151B28; --out-ink:#C5CEDD;
+    --tnote-bg:#2B2418; --plan-bg:#18233A; --topbar:rgba(19,24,38,.94);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#E3E8F2; --ink2:#B3BDCF; --mute:#8792A8; --rule:#2C3550; --bg:#131826; --card:#1A2132; --soft:#222A3D;
+  --azure:#5CA3EC; --azure-d:#8EC1F5; --azure-s:#1C2D47; --azure-m:#2F4D74;
+  --pink:#F08FB0;  --pink-d:#F5A9C3;  --pink-s:#3A2130;  --pink-m:#5E3348;
+  --orange:#F5A86B;--orange-d:#F6BC8C;--orange-s:#3A2A1C;--orange-m:#5E432B;
+  --mint:#4CC2AE;  --mint-d:#7FD8C8;  --mint-s:#17322E;  --mint-m:#2A5A52;
+  --lav:#A497E6;   --lav-d:#C2B8F2;   --lav-s:#262340;   --lav-m:#3D3766;
+  --code-bg:#161D2C; --code-ink:#DCE3EF; --hl-k:#F29BBE; --hl-s:#7FD8C8; --hl-c:#7C879C; --hl-m:#F6BC8C;
+  --out-bg:#151B28; --out-ink:#C5CEDD;
+  --tnote-bg:#2B2418; --plan-bg:#18233A; --topbar:rgba(19,24,38,.94);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.95;
+  font-kerning:normal;text-rendering:optimizeLegibility}
+a{color:var(--azure-d);text-underline-offset:3px;text-decoration-color:var(--azure-m)}
+a:hover{text-decoration-color:var(--azure-d)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit}
+b,strong{font-weight:700}
+:not(pre)>code{font-family:var(--font-mono);font-size:.86em;background:var(--azure-s);color:var(--azure-d);border-radius:5px;padding:.08em .38em;overflow-wrap:anywhere}
+
+/* ---------- 顶栏 ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:var(--topbar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:var(--topbar)}
+.topbar-in{display:flex;align-items:center;gap:1rem;max-width:1280px;margin:0 auto;padding:.5rem 1.5rem;min-height:52px}
+.brand{font-weight:700;font-size:16.5px;white-space:nowrap;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.brand small{font-weight:400;color:var(--mute);font-size:14px;margin-left:.5rem}
+.crumb{flex:1;min-width:0;font-size:14.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--pink-d);font-weight:700}
+.ver{font-size:13px;padding:.12rem .7rem;border-radius:999px;white-space:nowrap;font-weight:700;background:var(--orange-s);color:var(--orange-d)}
+.tocbtn{display:none;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:.2rem .8rem;font-size:14px;cursor:pointer}
+.progress{height:3px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--azure),var(--pink) 60%,var(--orange));border-radius:0 3px 3px 0}
+
+/* ---------- 版式 ---------- */
+.layout{display:grid;grid-template-columns:262px minmax(0,1fr);gap:3.2rem;max-width:1280px;margin:0 auto;padding:0 1.5rem}
+main{min-width:0;max-width:800px;padding:1.6rem 0 5rem}
+
+/* ---------- 目录 ---------- */
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 76px);overflow-y:auto;padding:1.6rem .4rem 2rem 0;scrollbar-width:thin}
+.toc h2{font-size:15px;margin:0 0 .6rem;color:var(--ink2);font-weight:700}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a{display:block;text-decoration:none;color:var(--ink2);border-radius:var(--r-sm);line-height:1.5}
+.toc .l1>a{display:grid;grid-template-columns:1.9rem 1fr;align-items:baseline;padding:.34rem .5rem;font-size:15px;font-weight:700;color:var(--ink)}
+.toc .l1>a .no{font-size:14px;color:var(--azure-d)}
+.toc .l2{margin:.05rem 0 .35rem 1.15rem;padding-left:.75rem;border-left:1.5px solid var(--rule)}
+.toc .l2 a{padding:.2rem .5rem;font-size:14px}
+.toc .l2 a .no{color:var(--mute);margin-right:.35rem;font-size:13px}
+.toc a:hover{background:var(--azure-s);color:var(--ink)}
+.toc .side a{display:inline;padding:0;color:var(--azure-d);text-decoration:underline;text-decoration-color:var(--azure-m)}
+.toc a.on{background:var(--pink-s);color:var(--pink-d)}
+.toc a.on .no{color:var(--pink-d)}
+.toc .side{margin-top:1.2rem;padding:.8rem .9rem;border-radius:var(--r-md);background:var(--azure-s);font-size:14px;line-height:1.7;color:var(--ink2)}
+.xpall{margin-top:.6rem;border:1px solid var(--azure-m);background:var(--card);color:var(--azure-d);border-radius:999px;font-size:13px;padding:.1rem .8rem;cursor:pointer}
+
+/* ---------- 封面 ---------- */
+.hero{position:relative;margin:.4rem 0 0;padding:2rem 2rem 1.8rem;border-radius:22px;overflow:hidden;
+  background:linear-gradient(125deg,var(--azure-s) 0%,var(--lav-s) 55%,var(--orange-s) 100%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:1.2rem;align-items:center}
+.hero .kick{font-size:15px;color:var(--azure-d);margin:0 0 .3rem;font-weight:700}
+.hero h1{font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.22;margin:0 0 .6rem;letter-spacing:.02em}
+.hero .sub{font-size:clamp(18px,2.3vw,22px);color:var(--ink2);margin:0;line-height:1.7}
+.hero svg{width:100%;height:auto;display:block}
+.lead{font-size:18.5px;line-height:1.95;margin-top:1.6rem}
+
+.journey{margin:1.6rem 0 .8rem;padding:1.2rem 1.3rem 1.1rem;border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--card)}
+.journey h3{margin:0 0 .9rem;font-size:15.5px;color:var(--ink2);font-weight:700}
+ol.nine{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+ol.nine li{font-size:13.5px;line-height:1.4;padding:.45rem .45rem;border-radius:10px;background:var(--soft);color:var(--mute);border:1px solid transparent}
+ol.nine li.on{background:var(--pink-s);color:var(--pink-d);font-weight:700;border-color:var(--pink-m)}
+ol.nine li.ops{background:var(--orange-s);color:var(--orange-d);font-weight:700;border-color:var(--orange-m)}
+ol.nine small{display:block;font-weight:400;font-size:12px;opacity:.9;margin-top:.1rem}
+.legend9{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:13.5px;color:var(--ink2);margin:.55rem 0 0}
+.legend9 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+
+.qchain{counter-reset:q;margin:1.3rem 0 0;padding:1.1rem 1.2rem 1.2rem;border-radius:var(--r-lg);background:linear-gradient(120deg,var(--lav-s),var(--card) 65%);border:1px solid var(--lav-m)}
+.qchain .ttl{margin:0 0 .7rem;font-weight:700;color:var(--lav-d);font-size:15.5px}
+.qchain ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem .8rem}
+.qchain li{position:relative;padding:.55rem .75rem .6rem 2.4rem;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);line-height:1.5}
+.qchain li::before{counter-increment:q;content:counter(q);position:absolute;left:.65rem;top:.6rem;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--lav);color:var(--on);font-size:12.5px;font-weight:700;display:grid;place-items:center}
+.qchain li a{font-weight:700;color:var(--ink);text-decoration:none}
+.qchain li a:hover{color:var(--lav-d)}
+.qchain li small{display:block;margin-top:.15rem;font-size:13px;color:var(--ink2)}
+.qchain li.mid{grid-column:1/-1;display:flex;align-items:center;gap:.8rem;margin:.35rem 0 .1rem;padding:.2rem 0;background:none;border:0;color:var(--mint-d);font-size:13.5px;font-weight:700}
+.qchain li.mid::before{display:none}
+.qchain li.mid span::before,.qchain li.mid span::after{content:""}
+.qchain li.mid::after{content:"";flex:1;border-top:1.5px dashed var(--mint-m)}
+.datacard{margin:1rem 0 0;padding:.9rem 1.1rem;border-radius:var(--r-md);background:var(--card);border:1px solid var(--rule)}
+.datacard b.h{display:block;margin-bottom:.4rem;color:var(--azure-d)}
+.datacard ul{margin:0;padding-left:1.2rem;line-height:1.75}
+
+/* ---------- 章节 ---------- */
+section.part{margin-top:3.6rem}
+.parthead{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center;padding:1rem 1.2rem;border-radius:var(--r-lg);
+  background:linear-gradient(100deg,var(--azure-s),var(--lav-s) 70%,var(--pink-s));margin-bottom:1.2rem}
+.parthead .big{font-size:44px;line-height:1;font-weight:700;color:var(--azure);font-family:"Times New Roman",serif;min-width:1.2em;text-align:center}
+.parthead .pn{font-size:14px;color:var(--ink2);font-weight:700;margin:0 0 .1rem}
+.parthead h2{margin:0;font-size:clamp(24px,3.2vw,30px);line-height:1.35;font-weight:700}
+.parthead.pm{background:linear-gradient(100deg,var(--orange-s),var(--pink-s) 70%,var(--lav-s))}
+.parthead.pm .big{color:var(--orange)}
+h3{font-size:22px;line-height:1.5;margin:2.6rem 0 .7rem;font-weight:700}
+h3 .no{color:var(--azure-d);margin-right:.55rem;font-family:"Times New Roman",serif}
+h4{font-size:18px;margin:1.4rem 0 .4rem;font-weight:700}
+p{margin:.85em 0}
+main ul,main ol{padding-left:1.4em}
+main li{margin:.25rem 0}
+.note{font-size:14.5px;color:var(--mute);line-height:1.75}
+.qlead{display:flex;gap:.6rem;align-items:baseline;margin:.35rem 0 1rem;padding:.6rem .9rem;border-left:3px solid var(--lav);background:var(--lav-s);border-radius:0 var(--r-sm) var(--r-sm) 0;line-height:1.7}
+.qlead .lb{flex:none;font-size:12.5px;font-weight:700;color:var(--on);background:var(--lav);border-radius:999px;padding:.02rem .6rem}
+blockquote{margin:1.3rem 0;padding:.9rem 1.2rem;border-radius:var(--r-md);background:var(--azure-s);font-size:18.5px;line-height:1.85}
+.key{margin:1.3rem 0;padding:.9rem 1.2rem;border-radius:var(--r-md);background:var(--pink-s);border:1px solid var(--pink-m)}
+.key .lb{display:block;font-size:14px;font-weight:700;color:var(--pink-d);margin-bottom:.15rem}
+.key p{margin:.3rem 0}
+.bridge{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:start;margin:2.4rem 0 0;padding:1rem 1.2rem;border-radius:var(--r-md);background:var(--orange-s)}
+.bridge .lb{font-size:13.5px;font-weight:700;color:var(--orange-d);background:var(--card);border-radius:999px;padding:.05rem .7rem;white-space:nowrap;margin-top:.2rem}
+.bridge p{margin:0;font-size:17.5px;line-height:1.85}
+.answer{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:start;margin:2.2rem 0 0;padding:1rem 1.2rem;border-radius:var(--r-md);background:var(--mint-s);border-left:4px solid var(--mint)}
+.answer .lb{font-size:13.5px;font-weight:700;color:var(--on);background:var(--mint-d);border-radius:999px;padding:.05rem .7rem;white-space:nowrap}
+:root[data-theme="dark"] .answer .lb{color:#0f1a18}
+.answer p{margin:0;line-height:1.8}
+.answer + .bridge{margin-top:.8rem}
+
+/* 教师版专有 */
+.tnote{margin:1.3rem 0;padding:.95rem 1.2rem 1rem;border-radius:var(--r-md);background:var(--tnote-bg);border:1px dashed var(--orange);font-size:16px;line-height:1.85}
+.tnote::before{content:"教学提示";display:inline-block;font-size:13px;font-weight:700;color:var(--on);background:var(--orange);border-radius:999px;padding:0 .65rem;margin-bottom:.35rem}
+.tnote p{margin:.4em 0}
+.tnote ul,.tnote ol{margin:.35rem 0 .2rem;padding-left:1.4rem}
+.tnote li{margin:.3rem 0}
+.tnote.plan{background:var(--plan-bg);border:1px solid var(--azure-m);border-left:4px solid var(--azure)}
+.tnote.plan::before{content:"白板与讲法";background:var(--azure)}
+.tnote .time{font-size:14px;color:var(--mute);margin-left:.5rem}
+.dlg{display:grid;gap:.3rem;margin:.5rem 0}
+.dlg p{display:grid;grid-template-columns:1.9em 1fr;gap:.6rem;margin:0;align-items:start}
+.who{font-weight:700;color:var(--on);background:var(--orange);border-radius:6px;text-align:center;font-size:13px;line-height:1.75;margin-top:.15rem}
+.who.s{background:var(--azure)}
+.tplan{margin:1.4rem 0 0;padding:1.3rem 1.4rem;border-radius:var(--r-lg);background:var(--tnote-bg);border:1px solid var(--orange-m)}
+.tplan h2{margin:0 0 .6rem;font-size:22px}
+.tplan h4{margin:1.1rem 0 .3rem;font-size:16.5px;color:var(--orange-d)}
+.tplan ul{margin:.2rem 0;padding-left:1.2em}
+.tplan li{margin:.15rem 0}
+
+/* ---------- 图 ---------- */
+figure.fig{margin:1.6rem 0;padding:0}
+figure.fig .canvas{border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--card);padding:1rem 1.1rem;overflow-x:auto}
+figure.fig figcaption{text-align:center;font-size:15px;color:var(--ink2);margin-top:.6rem;line-height:1.7}
+figure.fig figcaption b{margin-right:.5em;color:var(--ink)}
+figure.fig svg{display:block;width:100%;height:auto;min-width:560px}
+svg text{font-family:var(--font-body)}
+svg .t{fill:var(--ink)} svg .t2{fill:var(--ink2)} svg .tm{fill:var(--mute)}
+svg .tw{fill:var(--on)} svg .taz{fill:var(--azure-d)} svg .tpk{fill:var(--pink-d)} svg .tor{fill:var(--orange-d)} svg .tmt{fill:var(--mint-d)} svg .tlv{fill:var(--lav-d)}
+svg .bx{fill:var(--card);stroke:var(--rule);stroke-width:1.2}
+svg .baz{fill:var(--azure-s);stroke:var(--azure-m);stroke-width:1.2}
+svg .bpk{fill:var(--pink-s);stroke:var(--pink-m);stroke-width:1.2}
+svg .bor{fill:var(--orange-s);stroke:var(--orange-m);stroke-width:1.2}
+svg .bmt{fill:var(--mint-s);stroke:var(--mint-m);stroke-width:1.2}
+svg .blv{fill:var(--lav-s);stroke:var(--lav-m);stroke-width:1.2}
+svg .bsf{fill:var(--soft);stroke:var(--rule);stroke-width:1.2}
+svg .faz{fill:var(--azure)} svg .fpk{fill:var(--pink)} svg .for{fill:var(--orange)} svg .fmt{fill:var(--mint)} svg .flv{fill:var(--lav)} svg .fru{fill:var(--rule)} svg .fsf{fill:var(--soft)}
+svg .ln{stroke:var(--mute);stroke-width:1.5;fill:none}
+svg .lnaz{stroke:var(--azure);stroke-width:1.8;fill:none}
+svg .lnpk{stroke:var(--pink);stroke-width:1.8;fill:none}
+svg .lnor{stroke:var(--orange);stroke-width:1.8;fill:none}
+svg .lnmt{stroke:var(--mint);stroke-width:1.8;fill:none}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .dash{stroke-dasharray:5 4}
+svg .ah{fill:var(--mute)} svg .ahaz{fill:var(--azure)} svg .ahpk{fill:var(--pink)} svg .ahor{fill:var(--orange)} svg .ahmt{fill:var(--mint)}
+
+/* ---------- 表格 ---------- */
+.tw{overflow-x:auto;margin:1.2rem 0;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.7}
+th,td{padding:.55em .85em;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+th{background:var(--azure-s);font-weight:700;font-size:14.5px;white-space:nowrap;color:var(--azure-d)}
+tbody tr:last-child td{border-bottom:0}
+td.nw{white-space:nowrap}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hi td{background:var(--pink-s)}
+tr.ok td{background:var(--mint-s)}
+tr.sep td{background:var(--soft);color:var(--ink2);font-size:14px;font-weight:700}
+
+/* ---------- 小部件 ---------- */
+.pill{display:inline-block;font-size:12.5px;line-height:1.55;padding:.02em .62em;border-radius:999px;white-space:nowrap;vertical-align:.12em;font-weight:700}
+.tw .pill,.stepc .pill{margin:0 .2rem .2rem 0}
+.pill.k{background:var(--pink-s);color:var(--pink-d);border:1px solid var(--pink-m)}
+.pill.e{background:var(--azure-s);color:var(--azure-d);border:1px solid var(--azure-m)}
+.pill.l1{background:var(--mint-s);color:var(--mint-d);border:1px solid var(--mint-m)}
+.pill.l2{background:var(--orange-s);color:var(--orange-d);border:1px solid var(--orange-m)}
+.pill.l3{background:var(--soft);color:var(--ink2);border:1px dashed var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin:1rem 0}
+.box{border:1px solid var(--rule);border-radius:var(--r-md);padding:.95rem 1.05rem;background:var(--card)}
+.box h4{margin:0 0 .25rem;font-size:17px}
+.box p{margin:.3rem 0;font-size:15.5px;line-height:1.8}
+.box ul{margin:.3rem 0;padding-left:1.2em;font-size:15.5px;line-height:1.75}
+.box.az{background:var(--azure-s);border-color:var(--azure-m)}
+.box.pk{background:var(--pink-s);border-color:var(--pink-m)}
+.box.or{background:var(--orange-s);border-color:var(--orange-m)}
+.box.mt{background:var(--mint-s);border-color:var(--mint-m)}
+.box .tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:0 .6rem;background:var(--card);color:var(--ink2);margin-bottom:.2rem}
+
+/* ---------- 代码块 ---------- */
+.code{margin:1.2rem 0;border-radius:var(--r-md);background:var(--code-bg);border:1px solid var(--azure-m);overflow:hidden}
+.code .ch{display:flex;gap:.6rem;justify-content:space-between;align-items:center;padding:.4rem 1rem;font-size:14px;color:var(--azure-d);background:var(--azure-s);border-bottom:1px solid var(--azure-m);font-weight:700}
+.code .tt{min-width:0;flex:1}
+.code .unit{display:inline-block;font-size:12.5px;color:var(--on);background:var(--azure);border-radius:999px;padding:0 .6rem;margin-right:.55rem;font-weight:700}
+.code .lang{font-size:12.5px;color:var(--mute);font-weight:400;white-space:nowrap}
+.code .copy{border:1px solid var(--azure-m);background:var(--card);color:var(--azure-d);border-radius:999px;font-size:12.5px;padding:0 .7rem;cursor:pointer;line-height:1.7;white-space:nowrap}
+.code .copy:hover{background:var(--azure-s)}
+.code pre{margin:0;padding:.9rem 1.1rem;overflow-x:auto;font-family:var(--font-mono);font-size:14px;line-height:1.75;color:var(--code-ink);background:transparent;tab-size:4}
+.code pre code{font-family:inherit;font-size:inherit;background:none;color:inherit;padding:0;border-radius:0}
+.code .k{color:var(--hl-k);font-weight:700}
+.code .s{color:var(--hl-s)}
+.code .c{color:var(--hl-c);font-style:italic}
+.code .m{color:var(--hl-m)}
+.code.sh{border-color:var(--orange-m)}
+.code.sh .ch{background:var(--orange-s);color:var(--orange-d);border-color:var(--orange-m)}
+.code.sh .unit{background:var(--orange)}
+.code.cfg{border-color:var(--lav-m)}
+.code.cfg .ch{background:var(--lav-s);color:var(--lav-d);border-color:var(--lav-m)}
+.code.cfg .unit{background:var(--lav)}
+.code.out{background:var(--out-bg);border-color:var(--rule);margin-top:-.6rem}
+.code.out .ch{background:var(--soft);color:var(--ink2);border-color:var(--rule);font-weight:400;font-size:13px;padding:.25rem 1rem}
+.code.out pre{color:var(--out-ink);font-size:13.5px;line-height:1.65}
+
+details.xp{margin:-.35rem 0 1.4rem;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card)}
+details.xp>summary{cursor:pointer;padding:.5rem 1rem;font-size:15px;color:var(--ink2);list-style:none;display:flex;gap:.6rem;align-items:baseline}
+details.xp>summary::-webkit-details-marker{display:none}
+details.xp>summary::before{content:"读代码";flex:none;font-size:12.5px;color:var(--on);background:var(--lav);border-radius:999px;padding:0 .6rem;font-weight:700}
+details.xp>summary::after{content:"展开";margin-left:auto;flex:none;font-size:13px;color:var(--azure-d)}
+details.xp[open]>summary::after{content:"收起"}
+details.xp .body{padding:.3rem 1.1rem .9rem;border-top:1px dashed var(--rule);font-size:16px;line-height:1.85}
+details.xp .body ul{margin:.3rem 0;padding-left:1.2rem}
+details.xp .body li{margin:.32rem 0}
+details.xp .try{margin:.7rem 0 0;padding:.55rem .85rem;border-radius:var(--r-sm);background:var(--mint-s)}
+details.xp .try>b{color:var(--mint-d);margin-right:.4rem}
+
+/* 练一练 */
+.ex{margin:1.6rem 0;padding:.9rem 1.2rem;border-radius:var(--r-md);background:var(--mint-s);border:1px solid var(--mint-m)}
+.ex .lb{display:block;font-size:14px;font-weight:700;color:var(--mint-d);margin-bottom:.1rem}
+.ex p{margin:.35rem 0}
+.ex ol{margin:.3rem 0;padding-left:1.4rem}
+details.ans{margin-top:.35rem}
+details.ans summary{cursor:pointer;color:var(--mint-d);font-weight:700;font-size:15px;width:fit-content;max-width:100%}
+details.ans[open] summary{margin-bottom:.3rem}
+details.ans p,details.ans li{font-size:16px}
+
+/* 0.98 拆解的逐步演示 */
+.stepper{margin:1.4rem 0;padding:1.1rem 1.2rem;border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--card)}
+.stepper .sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.3rem 1rem;margin-bottom:.6rem}
+.stepper .sh h4{margin:0;font-size:17px}
+.stepper .sh span{font-size:14px;color:var(--mute)}
+.bars{display:grid;gap:.5rem}
+.bar{display:grid;grid-template-columns:10.5em 1fr;gap:.8rem;align-items:center;font-size:15px;transition:opacity .35s}
+.bar.off{opacity:.18}
+.bar .nm{line-height:1.4}
+.bar .nm small{display:block;color:var(--mute);font-size:12.5px}
+.bar .tracks{display:grid;gap:3px}
+.bar .tr{position:relative;height:18px;background:var(--soft);border-radius:5px;overflow:hidden}
+.bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;transition:width .5s ease-out}
+.bar .tr.auc i{background:var(--azure)}
+.bar .tr.ap i{background:var(--pink)}
+.bar .tr b{position:absolute;right:.4rem;top:0;font-family:var(--font-mono);font-size:12.5px;line-height:18px;color:var(--ink)}
+.stepper .ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.8rem}
+.btn{font-size:15px;padding:.3rem 1rem;border-radius:999px;border:1px solid var(--azure);background:var(--card);color:var(--azure-d);cursor:pointer;line-height:1.55}
+.btn:hover{background:var(--azure-s)}
+.btn.primary{background:var(--azure);color:var(--on)}
+.btn:disabled{opacity:.45;cursor:default}
+.stepper .say{margin:.7rem 0 0;padding:.6rem .9rem;border-radius:var(--r-sm);background:var(--azure-s);font-size:16px;line-height:1.75;min-height:3.4em}
+.lg2{display:flex;gap:1.2rem;font-size:13.5px;color:var(--ink2)}
+.lg2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+
+/* 小结、下一步、页脚 */
+.summary{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.5rem}
+.summary li{display:grid;grid-template-columns:2rem 1fr;gap:.6rem;align-items:baseline;font-size:16.5px;line-height:1.8}
+.summary li .n{font-family:"Times New Roman",serif;font-weight:700;color:var(--azure-d);font-size:18px}
+.three{display:grid;gap:.7rem;margin:1.2rem 0;counter-reset:th}
+.three p{margin:0;padding:.8rem 1.1rem .8rem 3rem;position:relative;border-radius:var(--r-md);background:var(--card);border:1px solid var(--rule);font-size:18px;line-height:1.75}
+.three p::before{counter-increment:th;content:counter(th);position:absolute;left:1rem;top:.85rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--pink);color:var(--on);font-size:14px;font-weight:700;display:grid;place-items:center;font-family:"Times New Roman",serif}
+.nextcard{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;margin:1.6rem 0;padding:1.2rem 1.4rem;border-radius:var(--r-lg);
+  background:linear-gradient(110deg,var(--azure-s),var(--pink-s));color:var(--ink);border:1px solid var(--azure-m)}
+.nextcard h4{margin:0 0 .2rem;font-size:19px}
+.nextcard p{margin:0;font-size:16px;color:var(--ink2)}
+.nextcard .go{font-size:14.5px;font-weight:700;color:var(--on);background:var(--azure);border-radius:999px;padding:.35rem 1.1rem;white-space:nowrap}
+.closing{margin:2.4rem 0 0;text-align:center;font-size:20px;line-height:1.8}
+.closing::before,.closing::after{content:"";display:block;width:60px;height:2px;margin:1rem auto;background:linear-gradient(90deg,var(--azure),var(--pink))}
+footer.foot{margin-top:2.6rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-size:14.5px;color:var(--mute);line-height:1.85}
+
+/* 宽屏时代码块向右多占一点，长行少滚动 */
+@media (min-width:1240px){main .code,main details.xp{margin-right:-70px}}
+@media (min-width:1360px){main .code,main details.xp{margin-right:-112px}}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1040px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0}
+  .toc{position:fixed;top:56px;left:0;bottom:0;width:min(320px,86vw);max-height:none;z-index:39;background:var(--bg);
+    border-right:1px solid var(--rule);padding:1rem 1rem 2rem;transform:translateX(-102%);transition:transform .25s;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+  .toc.open{transform:none}
+  .tocbtn{display:inline-block}
+  main{max-width:none}
+}
+@media (max-width:720px){
+  body{font-size:16.5px}
+  .topbar-in{padding:.45rem .9rem;gap:.6rem}
+  .brand small,.crumb{display:none}
+  .brand{flex:1;font-size:15px}
+  .layout{padding:0 .9rem}
+  .hero{padding:1.4rem 1.2rem}
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .hero svg{max-width:260px}
+  ol.nine{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .qchain ol{grid-template-columns:minmax(0,1fr)}
+  .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+  .bar{grid-template-columns:7.5em 1fr}
+  .nextcard{grid-template-columns:minmax(0,1fr)}
+  .parthead .big{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+  .topbar,.toc,.copy,.xpall,.stepper .ctl{display:none!important}
+  .layout{display:block}
+  main{max-width:none}
+  details.xp>summary::after{content:""}
+  .tnote,.tplan,.code,figure{break-inside:avoid}
+}
+
+/* diff 代码块 */
+.code.diff{border-color:var(--lav-m)}
+.code.diff .ch{background:var(--lav-s);color:var(--lav-d);border-color:var(--lav-m)}
+.code.diff .unit{background:var(--lav)}
+.code.diff .ad{color:var(--mint-d);background:var(--mint-s);display:inline-block;min-width:100%}
+.code.diff .dl{color:var(--pink-d);background:var(--pink-s);display:inline-block;min-width:100%}
+.code.diff .hk{color:var(--mute)}
+
+/* 每个小步里的阶段标题：颜色条区分 设计 / 错与对 / 提示词 / 参考代码 / 验证 */
+h4.ph{display:flex;align-items:center;gap:.55rem;font-size:17.5px;margin:1.9rem 0 .55rem}
+h4.ph::before{content:"";flex:none;width:4px;height:1.05em;border-radius:2px;background:var(--azure)}
+h4.ph.wrong::before{background:var(--pink)}
+h4.ph.prompt::before{background:var(--lav)}
+h4.ph.ref::before{background:var(--orange)}
+h4.ph.verify::before{background:var(--mint)}
+
+/* 错与对 */
+.wr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem;margin:.9rem 0}
+.wr .w{min-width:0;border-radius:var(--r-md);padding:.75rem 1rem .8rem;border:1px solid var(--rule);font-size:15.5px;line-height:1.8}
+.wr .bad{background:var(--pink-s);border-color:var(--pink-m)}
+.wr .good{background:var(--mint-s);border-color:var(--mint-m)}
+.wr .wh{margin:0 0 .3rem;font-weight:700;line-height:1.6}
+.wr .wl{font-size:18px;margin-right:.5rem}
+.wr .bad .wl{color:var(--pink-d)}
+.wr .good .wl{color:var(--mint-d)}
+.wr p{margin:.3rem 0}
+.wr pre{margin:.45rem 0 .2rem;padding:.5rem .7rem;border-radius:var(--r-sm);background:var(--card);font-family:var(--font-mono);font-size:13px;line-height:1.6;overflow-x:auto;white-space:pre;color:var(--code-ink)}
+
+/* 检查清单 */
+.chk{margin:.2rem 0 1.3rem;padding:.8rem 1.1rem .75rem;border-radius:var(--r-md);background:var(--lav-s);border:1px solid var(--lav-m)}
+.chk .lb{margin:0 0 .25rem;font-weight:700;color:var(--lav-d);font-size:15px}
+.chk ul{list-style:none;margin:.2rem 0;padding-left:0}
+.chk li{position:relative;padding-left:1.7rem;margin:.3rem 0;font-size:15.5px;line-height:1.8}
+.chk li::before{content:"";position:absolute;left:.15rem;top:.42em;width:.95em;height:.95em;border:1.5px solid var(--lav);border-radius:3px;background:var(--card)}
+
+/* 表格：复制为 Markdown */
+.mdbar{display:flex;justify-content:flex-end;margin:1rem 0 -.85rem}
+.mdcopy{border:1px solid var(--azure-m);background:var(--card);color:var(--azure-d);border-radius:999px;font-size:12.5px;padding:0 .75rem;cursor:pointer;line-height:1.75;white-space:nowrap}
+.mdcopy:hover{background:var(--azure-s)}
+
+@media (max-width:720px){.wr{grid-template-columns:minmax(0,1fr)}}
+@media print{.mdbar{display:none!important}}
+
+
+/* 绿灯：每一小步结束时应当看到的结果 */
+.go{margin:1.2rem 0;padding:.75rem 1.1rem;border-radius:var(--r-md);background:var(--mint-s);border:1px solid var(--mint-m);border-left:4px solid var(--mint)}
+.go .lb{display:inline-block;font-size:13px;font-weight:700;color:var(--on);background:var(--mint-d);border-radius:999px;padding:0 .65rem;margin-bottom:.15rem}
+.go p{margin:.3rem 0}
+:root[data-theme="dark"] .go .lb{color:#0f1a18}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .go .lb{color:#0f1a18}}
+
+/* 修改块后的“改完以后的完整文件”（2026-11-17） */
+details.full{margin:-.35rem 0 1.4rem;border:1px solid var(--lav-m);border-radius:var(--r-md);background:var(--card)}
+details.full>summary{cursor:pointer;padding:.45rem 1rem;font-size:14.5px;color:var(--ink2);list-style:none;display:flex;gap:.6rem;align-items:baseline}
+details.full>summary::-webkit-details-marker{display:none}
+details.full>summary::before{content:"完整文件";flex:none;font-size:12.5px;color:var(--on);background:var(--lav);border-radius:999px;padding:0 .6rem;font-weight:700}
+details.full>summary::after{content:"展开";margin-left:auto;flex:none;font-size:13px;color:var(--azure-d)}
+details.full[open]>summary::after{content:"收起"}
+details.full>.code,main details.full>.code{margin:0;border:0;border-top:1px dashed var(--rule);border-radius:0 0 var(--r-md) var(--r-md)}
+@media (min-width:1240px){main details.full{margin-right:-70px}}
+@media (min-width:1360px){main details.full{margin-right:-112px}}
+@media print{details.full{display:none}}
+
+details.full.dif{margin-top:.5rem;margin-bottom:.6rem}details.full.dif>summary::before{content:"改动";background:var(--azure-d)}
+h4.ph.card::before{background:var(--mint-d)}
+.code.pw pre{white-space:pre-wrap;overflow-wrap:anywhere}
+main li,main p{overflow-wrap:break-word}
+
+
+.tag{display:inline-block;font-size:12.5px;font-weight:700;line-height:1;padding:.34em .62em;border-radius:999px;margin-right:.3em;vertical-align:.1em;border:1px solid;white-space:nowrap}
+.tg-pub{background:var(--mint-s);color:var(--mint-d);border-color:var(--mint-m)}
+.tg-adv{background:var(--lav-s);color:var(--lav-d);border-color:var(--lav-m)}
+.tg-edu{background:var(--orange-s);color:var(--orange-d);border-color:var(--orange-m)}
+.tg-ver{background:var(--azure-s);color:var(--azure-d);border-color:var(--azure-m)}
+.tagline{margin:-.1rem 0 1.1rem;font-size:15px;color:var(--ink2);line-height:1.8}
+.tagline .tag{margin-right:.4em}
+td .tag{margin:.1em .3em .1em 0}
+
+.hero-grid{grid-template-columns:minmax(0,1fr)}
+.hero .sub{max-width:44em}
+.code .tt code{background:none;color:inherit;padding:0}
+
+</style>
+</head>
+<body>
+<header class="topbar"><div class="topbar-in">
+  <button class="tocbtn" id="tocBtn" type="button" aria-controls="toc" aria-expanded="false">目录</button>
+  <span class="brand">和编程智能体一起开发<small>参考范式</small></span>
+  <span class="crumb" id="crumb"></span>
+</div><div class="progress" aria-hidden="true"><i id="bar"></i></div></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="目录"><h2>目录</h2><ol><li class="l1"><a href="#p1"><span class="no">1</span><span>开发方式到底变了什么？</span></a><ol class="l2"><li><a href="#s1-1"><span class="no">1.1</span>一个先进团队的数字</a></li><li><a href="#s1-2"><span class="no">1.2</span>行业整体的情况</a></li><li><a href="#s1-3"><span class="no">1.3</span>瓶颈移到了哪里</a></li><li><a href="#s1-4"><span class="no">1.4</span>为什么同一个提示词，每个人得到的结果不一样</a></li></ol></li><li class="l1"><a href="#p2"><span class="no">2</span><span>这套范式长什么样？</span></a><ol class="l2"><li><a href="#s2-1"><span class="no">2.1</span>四层</a></li><li><a href="#s2-2"><span class="no">2.2</span>三个角色</a></li><li><a href="#s2-3"><span class="no">2.3</span>十条原则</a></li></ol></li><li class="l1"><a href="#p3"><span class="no">3</span><span>仓库该怎么组织，才能让不同工具都用得顺？</span></a><ol class="l2"><li><a href="#s3-1"><span class="no">3.1</span>四类文字，各放一处</a></li><li><a href="#s3-2"><span class="no">3.2</span>一套目录，不同工具都能用</a></li><li><a href="#s3-3"><span class="no">3.3</span>AGENTS.md 怎么写</a></li><li><a href="#s3-4"><span class="no">3.4</span>CLAUDE.md：一行引入，加少量补充</a></li><li><a href="#s3-5"><span class="no">3.5</span>技能：把重复的流程写成 SKILL.md</a></li><li><a href="#s3-6"><span class="no">3.6</span>必须执行的事，落到 CI、权限和分支保护上</a></li><li><a href="#s3-7"><span class="no">3.7</span>三层作用域：组织、个人、项目</a></li><li><a href="#s3-8"><span class="no">3.8</span>让两套工具读到同一份：同步脚本加守卫测试</a></li><li><a href="#s3-9"><span class="no">3.9</span>安全与治理</a></li></ol></li><li class="l1"><a href="#p4"><span class="no">4</span><span>一个任务怎么做？</span></a><ol class="l2"><li><a href="#s4-1"><span class="no">4.1</span>先按风险选流程</a></li><li><a href="#s4-2"><span class="no">4.2</span>七个动作</a></li><li><a href="#s4-3"><span class="no">4.3</span>① ② 弄清需求，写设计卡</a></li><li><a href="#s4-4"><span class="no">4.4</span>③ 考卷：卡上每一行变成一条测试</a></li><li><a href="#s4-5"><span class="no">4.5</span>④ 体检：用错误实现考一考考卷</a></li><li><a href="#s4-6"><span class="no">4.6</span>⑤ 计划先行：先让它说，再让它做</a></li><li><a href="#s4-7"><span class="no">4.7</span>⑥ 实现：一份短提示词，加上验证闭环</a></li><li><a href="#s4-8"><span class="no">4.8</span>⑦ 交付证据：PR 里写什么</a></li><li><a href="#s4-9"><span class="no">4.9</span>并行与对拍：几个智能体同时干活</a></li></ol></li><li class="l1"><a href="#p5"><span class="no">5</span><span>一个改动怎么进主干？</span></a><ol class="l2"><li><a href="#s5-1"><span class="no">5.1</span>审查的目的变了</a></li><li><a href="#s5-2"><span class="no">5.2</span>一个改动要过的几层</a></li><li><a href="#s5-3"><span class="no">5.3</span>按风险决定要几个人看</a></li><li><a href="#s5-4"><span class="no">5.4</span>让审查收敛：轮数上限</a></li><li><a href="#s5-5"><span class="no">5.5</span>REVIEW.md：告诉审查器什么重要</a></li><li><a href="#s5-6"><span class="no">5.6</span>人还负责什么</a></li></ol></li><li class="l1"><a href="#p6"><span class="no">6</span><span>怎样才算“验证过”？</span></a><ol class="l2"><li><a href="#s6-1"><span class="no">6.1</span>先避开两个坑</a></li><li><a href="#s6-2"><span class="no">6.2</span>测试怎么组合</a></li><li><a href="#s6-3"><span class="no">6.3</span>验证就是把改动真正跑起来</a></li><li><a href="#s6-4"><span class="no">6.4</span>把检查组织成一个系统</a></li><li><a href="#s6-5"><span class="no">6.5</span>检查检查者</a></li><li><a href="#s6-6"><span class="no">6.6</span>把漏网的问题变成规则</a></li></ol></li><li class="l1"><a href="#p7"><span class="no">7</span><span>个人、团队、组织怎么一步步落地？</span></a><ol class="l2"><li><a href="#s7-1"><span class="no">7.1</span>最小可行起点：六件事</a></li><li><a href="#s7-2"><span class="no">7.2</span>该量什么，别把什么当成绩</a></li><li><a href="#s7-3"><span class="no">7.3</span>按时间推进</a></li><li><a href="#s7-4"><span class="no">7.4</span>进了新公司，第一周看什么</a></li></ol></li><li class="l1"><a href="#p8"><span class="no">8</span><span>教学和企业有什么不同？</span></a><ol class="l2"></ol></li><li class="l1"><a href="#p9"><span class="no">9</span><span>接下来几年可能会怎么变？</span></a><ol class="l2"><li><a href="#s9-1"><span class="no">9.1</span>正在出现的迹象</a></li><li><a href="#s9-2"><span class="no">9.2</span>不会变的东西</a></li></ol></li><li class="l1"><a href="#pA"><span class="no">A</span><span>附录 A：模板合集</span></a><ol class="l2"></ol></li><li class="l1"><a href="#pB"><span class="no">B</span><span>附录 B：术语</span></a><ol class="l2"></ol></li><li class="l1"><a href="#pC"><span class="no">C</span><span>附录 C：参考资料</span></a><ol class="l2"></ol></li></ol>
+<div class="side">配套：这门课每一卷的方法论<br>标签：<span class="tag tg-pub">普遍</span><span class="tag tg-adv">先进</span><span class="tag tg-edu">课程</span><span class="tag tg-ver">版本</span><br><button type="button" class="xpall" id="xpAll">展开全部“读代码”</button></div></nav>
+<main>
+
+<header class="hero" id="top"><div class="hero-grid"><div>
+<p class="kick">配套教程 · 适用于 DeepSeek Harness、Claude Code 和其他编程智能体</p>
+<h1>和编程智能体一起开发</h1>
+<p class="sub">一种面向智能体开发的参考范式：人做决定并负责，机器验证写下来的判据，智能体写实现。每条做法都标明它是大众水准、先进团队的探索、本课程的练习，还是某个工具版本的用法。</p>
+</div></div></header>
+<div class="lead">
+<p>几年前，写代码是软件开发里最花时间的事。现在，越来越多的代码由编程智能体写出来，慢下来的地方变成了另外三件事：<b>想清楚要做什么、判断做得对不对、把有限的人的注意力花在真正有风险的地方</b>。</p>
+<p>这份教程把业界这几年的做法整理成一套参考范式。它是这门课每一卷的方法论，也能帮你看懂进入企业以后遇到的工作方式。但请注意：它<b>不是任何一家公司的标准流程</b>。其中一部分已经是行业的普遍做法，一部分只在少数先进团队里成立，还有一部分是这门课为了让你学会判断而特意加的练习。每一条前面都有标签，读的时候先看标签。</p>
+<p>课上的项目（社区糖尿病风险筛查，<code>diabetes-risk</code>）会作为贯穿的例子出现。</p>
+</div>
+<div class="datacard"><b class="h">怎么读这份教程：四种标签</b><div class="tw"><table><thead><tr><th>标签</th><th>意思</th><th>读的时候怎么用</th></tr></thead><tbody><tr><td><span class="tag tg-pub">普遍</span></td><td><b>大众水准</b>：多数用智能体、做 DevOps 的企业已经在做，或正在快速普及</td><td>进公司以后大概率会遇到，先学会这些</td></tr><tr><td><span class="tag tg-adv">先进</span></td><td><b>先进团队</b>：少数高吞吐团队公开的探索（主要是 Claude Code 团队），有自己的条件：工程基础好、回滚快、人才密度高</td><td>知道有这种做法、明白它为什么有效；基础打好以前别照搬</td></tr><tr><td><span class="tag tg-edu">课程</span></td><td><b>本课程建议</b>：为学习设计的组合和阈值（设计卡、考卷、体检、对拍、三轮上限等），不是业界统一的术语或流程</td><td>课上每次都做，练的是判断力；进企业后按风险选用</td></tr><tr><td><span class="tag tg-ver">版本</span></td><td><b>版本相关</b>：某个工具某个版本的文件位置、命令和行为</td><td>用之前在自己的版本上确认一次，工具一更新就可能变</td></tr></tbody></table></div><p>一条做法可能有两个标签，比如“按风险找人审查”是 <span class="tag tg-pub">普遍</span>，“由 AI 分类器定风险档、低风险零人工合并”是 <span class="tag tg-adv">先进</span>。看到 <span class="tag tg-adv">先进</span> 的内容，不要把它当成“企业都这样”。</p></div>
+<div class="qchain"><p class="ttl">这份教程的问题链</p><ol>
+<li><a href="#p1">开发方式到底变了什么？</a><small>瓶颈移到了别处 · 数字怎么读</small></li>
+<li><a href="#p2">这套范式长什么样？</a><small>四层 · 三个角色 · 十条原则</small></li>
+<li><a href="#p3">仓库该怎么组织，才能让不同工具都用得顺？</a><small>规矩、流程、判据各放哪 · 公共提示词 · 安全与治理</small></li>
+<li class="mid"><span>从一个任务到一个改动</span></li>
+<li><a href="#p4">一个任务怎么做？</a><small>按风险选流程 · 七个动作 · 计划先行</small></li>
+<li><a href="#p5">一个改动怎么进主干？</a><small>多层把关 · 按风险找人</small></li>
+<li><a href="#p6">怎样才算“验证过”？</a><small>测试组合 · 体检 · 门禁</small></li>
+<li class="mid"><span>落地与未来</span></li>
+<li><a href="#p7">个人、团队、组织怎么一步步落地？</a><small>最小起点 · 该量什么、别把什么当成绩</small></li>
+<li><a href="#p8">教学和企业有什么不同？</a><small>为什么课上每次都走全套</small></li>
+<li><a href="#p9">接下来几年可能会怎么变？</a><small>变的和不变的</small></li>
+</ol></div>
+<section class="part" id="sec-p1"><div class="parthead"><span class="big">1</span><div><p class="pn">第 1 部分</p><h2 id="p1">开发方式到底变了什么？</h2></div></div><h3 id="s1-1"><span class="no">1.1</span>一个先进团队的数字</h3><p class="tagline"><span class="tag tg-adv">先进</span>下面的数字来自 Anthropic Claude Code 团队 2026 年 10 月和 11 月的两篇工程博客，是团队自己披露的内部数据。</p><div class="tw"><table><thead><tr><th>事实</th><th>说明什么</th></tr></thead><tbody><tr><td>Claude Code 自己的代码，约九成由 Claude 编写和审查</td><td>在这个团队里，写代码已经主要由智能体完成</td></tr><tr><td>Anthropic 主仓库每天落地的改动，从 5 月的约 2,500 个涨到 9 月的 30,000 个以上</td><td>改动的数量涨了一个数量级，逐行人工审查跟不上</td></tr><tr><td>6 月到 9 月，Claude Code 合并的 PR 数量翻了一倍多，需要回滚的比例下降了四成以上</td><td>在这个团队里，速度和质量同时提高了，前提是检验方式跟着变</td></tr><tr><td>Claude Code 的作者 Boris Cherny 认为，给 Claude 一个能验证自己工作的办法，大约能让最终结果好两到三倍</td><td>最大的杠杆在“能不能自己检查”，不在提示词写得多漂亮</td></tr></tbody></table></div><div class="key"><span class="lb">读这些数字时注意三点</span><ul><li><b>是自己披露的</b>：不是第三方审计，也不是跨企业的对照实验。</li><li><b>范围不同</b>：主仓库的日改动量、Claude Code 仓库的 PR、Claude Code 的代码占比，是三个不同范围的数字，不能拼成一条“用了智能体所以变好”的因果链。</li><li><b>条件特殊</b>：这是开发工具的团队在用自家工具，工程基础、人才密度、内部试用、回滚设施都远好于一般企业。</li></ul><p>所以它们可以说明“这条路走得通”，不能说明“任何公司照着做都会这样”。</p></div><h3 id="s1-2"><span class="no">1.2</span>行业整体的情况</h3><p class="tagline"><span class="tag tg-pub">普遍</span>DORA（Google Cloud 主持的软件交付研究项目）每年调查数千名技术人员，比单个团队的数字更能代表行业整体。</p><p>DORA 2025 年的报告《State of AI-assisted Software Development》调查了近 5,000 名技术人员，核心结论是：<b>AI 在软件开发里的主要作用是放大器</b>。基础好的团队，AI 放大他们的长处；基础差的团队，AI 放大他们的问题。报告还发现，采用 AI 以后交付吞吐量上去了，但交付的不稳定性也在上升。</p><p>前一年（2024 年）的报告更直接：组织的 AI 采用率每提高 25%，交付吞吐量下降约 1.5%，交付稳定性下降约 7.2%。2025 年吞吐量已经转为正相关，但不稳定性的问题还在。</p><div class="key"><span class="lb">别把这些当成绩</span><p><b>AI 写的代码占比、PR 数量、同时开了多少个智能体，都不是成绩。</b>它们很容易涨，涨了也不说明交付变好了。DORA 的发现正是：吞吐量上去的同时，不稳定性也可能上去。该量的是交付周期、审查等待时间、返工、变更失败率、线上缺陷、恢复时间和每个有效改动的成本（第 7.2 节）。前面那些先进团队的数字，是案例，不是你的目标。</p></div><h3 id="s1-3"><span class="no">1.3</span>瓶颈移到了哪里</h3><div class="tw"><table><thead><tr><th>以前的瓶颈</th><th>现在的瓶颈</th><th>这份教程里对应的办法</th></tr></thead><tbody><tr><td>把代码写出来</td><td><b>说清楚要做成什么样</b>：接口、规则、什么叫完成</td><td>验收条件；需要时写设计卡（第 4.3 节）</td></tr><tr><td>写测试很费时</td><td><b>判断测试够不够严</b>：一份看起来全绿的测试，可能什么都拦不住</td><td>考卷和体检（第 4.4、4.5 节）</td></tr><tr><td>人工审查每一行</td><td><b>人的注意力</b>：谁来看、看什么、看多少</td><td>按风险分层把关（第 5 部分）</td></tr><tr><td>每个人记得项目的规矩</td><td><b>智能体每次开工都是新的</b>，记不住上次说过什么</td><td>规矩写进仓库（第 3 部分）</td></tr></tbody></table></div><div class="key"><span class="lb">一句话</span><p>以前是“人写代码，人检查”；现在越来越多地变成<b>“人定规矩和判据，智能体写，机器验证判据，人看风险和证据”</b>。机器只能验证已经写成检查的东西，需求对不对、设计合不合理、还有没有没想到的风险，仍然要人来判断。</p></div><h3 id="s1-4"><span class="no">1.4</span>为什么同一个提示词，每个人得到的结果不一样</h3><p>这是每个刚开始用智能体的人都会遇到的困惑。原因很简单：提示词只说了“做什么”，没说的部分（接口长什么样、出错时怎么办、按什么顺序、报错写什么）要由模型自己补。模型生成本来带随机性，每个人仓库里已有的代码、说过的话也不一样，补出来的自然不一样。模型越强，补得越像样，连测试都会帮你写成全绿，所以越难发现。</p><p>解决办法不是把提示词越写越长，而是<b>把“必须一样”的决定写进仓库里的文件，再写成能自动运行的检查</b>；“可以不一样”的部分（函数内部怎么写）放手给智能体。</p><div class="answer"><span class="lb">这一部分的答案</span><p>写代码变便宜了，瓶颈移到了“说清楚要什么”“判断对不对”“人的注意力”上。先进团队的数字说明这条路走得通，但不代表普遍情况；行业研究显示 AI 是放大器，基础决定它放大的是长处还是问题。</p></div><div class="bridge"><span class="lb">下一个问题</span><p>那么，围绕新的瓶颈，开发可以怎么组织？</p></div></section>
+<section class="part" id="sec-p2"><div class="parthead"><span class="big">2</span><div><p class="pn">第 2 部分</p><h2 id="p2">这套范式长什么样？</h2></div></div><h3 id="s2-1"><span class="no">2.1</span>四层</h3><figure class="fig"><div class="canvas"><svg viewBox="0 0 725 330" role="img" aria-label="参考范式的四层" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="12" width="705" height="66" rx="10" class="bmt"/><text x="26" y="38" class="tmt" font-size="15" font-weight="700">仓库是工作台</text><text x="190" y="38" class="t" font-size="12.5">AGENTS.md · 技能 · 设计卡 · 考卷 · 质量门</text><text x="190" y="60" class="t2" font-size="12">规矩、流程、判据写在仓库里，换人换工具都一样</text><rect x="10" y="90" width="705" height="66" rx="10" class="baz"/><text x="26" y="116" class="taz" font-size="15" font-weight="700">每个任务一条闭环</text><text x="190" y="116" class="t" font-size="12.5">懂需求 → 写卡 → 出卷 → 体检 → 计划与实现 → 交证据</text><text x="190" y="138" class="t2" font-size="12">按风险选择走几步：高风险走全套，低风险走最小闭环</text><rect x="10" y="168" width="705" height="66" rx="10" class="blv"/><text x="26" y="194" class="tlv" font-size="15" font-weight="700">每个改动多层把关</text><text x="190" y="194" class="t" font-size="12.5">自我验证 → CI → 审查 → 安全检查 → 按风险找人 → 合并 → 回滚</text><text x="190" y="216" class="t2" font-size="12">机器验证写下来的判据，人看风险、证据和剩下的不确定</text><rect x="10" y="246" width="705" height="66" rx="10" class="bor"/><text x="26" y="272" class="tor" font-size="15" font-weight="700">持续改进</text><text x="190" y="272" class="t" font-size="12.5">漏网的变规则 · 事故变检查 · 规则定期修剪</text><text x="190" y="294" class="t2" font-size="12">同一个错误不犯第二次</text></svg></div><figcaption><b>图 1</b>参考范式的四层。工作台是地基，闭环管一个任务，把关管一个改动，持续改进让整套东西越用越好。</figcaption></figure><p>四层一层托着一层：工作台是最底下的地基。没有工作台，闭环无处落脚；没有闭环，把关只能靠人肉；没有持续改进，同样的问题会反复出现。第 3–6 部分依次讲这四层。</p><p>四层<b>不需要一次全上</b>。每一层里都有 <span class="tag tg-pub">普遍</span> 的部分和 <span class="tag tg-adv">先进</span> 的部分：先把普遍的做扎实，先进的部分等基础和需要都到了再考虑。</p><h3 id="s2-2"><span class="no">2.2</span>三个角色</h3><figure class="fig"><div class="canvas"><svg viewBox="0 0 725 210" role="img" aria-label="人、机器、智能体三个角色" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="20" width="220" height="120" rx="8" class="bmt"/><text x="20" y="40" class="tmt" font-size="13.5" font-weight="700">人：决定与担责</text><text x="20" y="59" class="t2" font-size="11.5">做不做、做成什么样</text><text x="20" y="75" class="t2" font-size="11.5">需求、设计、剩余风险</text><text x="20" y="91" class="t2" font-size="11.5">高风险改动、读证据</text><text x="20" y="107" class="t2" font-size="11.5">对结果负责</text><rect x="252" y="20" width="220" height="120" rx="8" class="bpk"/><text x="262" y="40" class="tpk" font-size="13.5" font-weight="700">机器：验证判据</text><text x="262" y="59" class="t2" font-size="11.5">考卷、质量门、CI</text><text x="262" y="75" class="t2" font-size="11.5">架构测试、快照对照</text><text x="262" y="91" class="t2" font-size="11.5">只能验证写下来的判据</text><text x="262" y="107" class="t2" font-size="11.5">不能证明需求和设计对</text><rect x="494" y="20" width="220" height="120" rx="8" class="blv"/><text x="504" y="40" class="tlv" font-size="13.5" font-weight="700">智能体：写实现</text><text x="504" y="59" class="t2" font-size="11.5">读规矩、读卡、跑考卷</text><text x="504" y="75" class="t2" font-size="11.5">写代码、补自己的测试</text><text x="504" y="91" class="t2" font-size="11.5">修到全绿，修不好就停</text><text x="504" y="107" class="t2" font-size="11.5">交回能核对的证据</text><line x1="230" y1="80" x2="243.0" y2="80.0" class="ln"/><polygon points="250,80 243.0,76.4 243.0,83.6" class="ah"/><line x1="472" y1="80" x2="485.0" y2="80.0" class="ln"/><polygon points="492,80 485.0,76.4 485.0,83.6" class="ah"/><text x="362" y="175" class="t2" font-size="12.5" text-anchor="middle">人的注意力是最稀缺的资源：能写成检查的交给机器，人把时间花在机器判断不了的地方。</text></svg></div><figcaption><b>图 2</b>三个角色的分工。范式里的每一条规矩，都是在回答“这件事该交给谁”。</figcaption></figure><p>判断一件事该交给谁，问三个问题：这是一个<b>决定</b>吗（别人会依赖它、错了代价大）？交给人。这能写成<b>一个能自动运行的检查</b>吗？交给机器。剩下的，交给智能体。</p><div class="key"><span class="lb">机器“验证”，不是“判对错”</span><p>机器只能验证已经编码的判据：考卷写到的、门禁检查的。它不能证明需求本身是对的、设计是合理的、没有未知的漏洞。所以检查全绿以后，人仍然要问一句：<b>这些检查会漏掉什么？</b>答不上来，就要做一次真正的审查。</p></div><div class="wr"><div class="w bad"><p class="wh"><span class="wl">错</span>人去做机器能做的事</p><p>逐行读一个改了文案的 PR；手动跑一遍测试确认智能体说的“全绿”是真的；记住“这个项目不许用 type: ignore”并在每次审查时提醒。</p></div><div class="w good"><p class="wh"><span class="wl">对</span>人只做机器做不了的事</p><p>决定接口长什么样；判断一份考卷够不够严（看体检结果）；审查计费、权限、发布流程这类高风险改动；判断检查漏掉了什么；读证据并签字负责。</p></div></div><h3 id="s2-3"><span class="no">2.3</span>十条原则</h3><p>后面所有的做法，都可以追到下面这十条。进了一个新团队，看不懂某条规矩为什么存在时，回来对一对。</p><div class="tw"><table><thead><tr><th></th><th>原则</th><th>为什么</th><th>标签</th></tr></thead><tbody><tr><td>1</td><td><b>决定写进仓库，不只留在聊天里</b></td><td>聊天记录下一个人看不到，下一次对话也看不到。接口、规则、验收标准写进文件，才能被共享。</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>2</td><td><b>先写验收条件，再开工</b></td><td>普通改动写几条验收条件就够；共享接口、复杂业务、高风险改动再写设计卡和独立的考卷。课上每个任务都写全套，练的是判断力。</td><td><span class="tag tg-pub">普遍</span><span class="tag tg-edu">课程</span></td></tr><tr><td>3</td><td><b>要证据，不要“做完了”</b></td><td>给智能体能自己跑的检查，要它贴出命令和输出。但聊天里的输出只是辅助：<b>以 CI 对这个提交的运行记录为准</b>。</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>4</td><td><b>改动不能修改评判它的检查</b></td><td>测试、CI 脚本、hooks、构建配置、CODEOWNERS 都要受保护：服务器端从受信任的配置执行检查，改这些文件需要指定的人批准。</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>5</td><td><b>修不好就停，找人</b></td><td>同一项检查反复修不好，停下来找人。“三轮”是 Claude Code 团队用的数，课上沿用它作起点；你的团队可以按经验调。</td><td><span class="tag tg-adv">先进</span><span class="tag tg-edu">课程</span></td></tr><tr><td>6</td><td><b>说明归说明，强制归强制</b></td><td>说明文件（AGENTS.md）是上下文，模型会尽量遵守但不保证；必须执行的事落到 CI、权限和分支保护上。</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>7</td><td><b>上下文少而准</b></td><td>每次都要的规矩写在 AGENTS.md，尽量短；某类任务才用的流程写成技能，用到才加载。“两百行”是 Claude Code 文档给的参考值。</td><td><span class="tag tg-pub">普遍</span><span class="tag tg-ver">版本</span></td></tr><tr><td>8</td><td><b>小步、可回退</b></td><td>一个提交只做一件事；出了问题能一步回退。DORA 多年的数据也一直支持小批量交付。</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>9</td><td><b>人的注意力花在风险上</b></td><td>文档改动和计费逻辑不该用同样的审查力度。风险由路径、服务等级、作者身份、合规要求共同决定。</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>10</td><td><b>漏网的变成规则，规则定期修剪</b></td><td>审查漏掉的、事故暴露的，补进测试、检查或说明文件；没用了的规则也要删。把事故做成每天跑的评测集，是先进团队的做法。</td><td><span class="tag tg-pub">普遍</span></td></tr></tbody></table></div><div class="answer"><span class="lb">这一部分的答案</span><p>范式分四层：仓库是工作台，任务走闭环，改动过多层把关，漏网的变成规则。三个角色：人做决定并负责，机器验证写下来的判据，智能体写实现。十条原则里大部分是普遍做法，少数阈值来自先进团队或本课程，是经验起点而不是定律。</p></div><div class="bridge"><span class="lb">下一个问题</span><p>第一层：仓库该怎么组织，才能让 DeepSeek Harness、Claude Code 和别的工具都读到同一套规矩？</p></div></section>
+<section class="part" id="sec-p3"><div class="parthead"><span class="big">3</span><div><p class="pn">第 3 部分</p><h2 id="p3">仓库该怎么组织，才能让不同工具都用得顺？</h2></div></div><p>你们有人用 DeepSeek Harness，有人用 Claude Code，进了公司还会遇到 Codex、Cursor 和公司自己的工具。最怕的局面是：每个工具一套提示词，各写各的，过一阵谁也说不清哪份是最新的。这一部分讲怎么避免它。</p><h3 id="s3-1"><span class="no">3.1</span>四类文字，各放一处</h3><p class="tagline"><span class="tag tg-pub">普遍</span><span class="tag tg-edu">课程</span>把项目规则写进仓库是普遍做法；拆成四类、设计卡加考卷的组合是本课程的建议。</p><p>你平时塞进提示词里的东西，其实混着四类性质完全不同的内容。把它们拆开，各放一处：</p><figure class="fig"><div class="canvas"><svg viewBox="0 0 725 250" role="img" aria-label="四类文字各放一处" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="10" width="290" height="50" rx="8" class="bmt"/><text x="24" y="31" class="tmt" font-size="14" font-weight="700">规矩</text><text x="24" y="50" class="t2" font-size="11.5">每次开工都要知道</text><line x1="302" y1="35" x2="411.0" y2="35.0" class="ln"/><polygon points="418,35 411.0,31.4 411.0,38.6" class="ah"/><rect x="420" y="10" width="295" height="50" rx="8" class="bsf"/><text x="434" y="40" class="t" font-size="13" font-weight="700">AGENTS.md（尽量短）</text><rect x="10" y="69" width="290" height="50" rx="8" class="baz"/><text x="24" y="90" class="taz" font-size="14" font-weight="700">流程</text><text x="24" y="109" class="t2" font-size="11.5">某类任务才用到</text><line x1="302" y1="94" x2="411.0" y2="94.0" class="ln"/><polygon points="418,94 411.0,90.4 411.0,97.6" class="ah"/><rect x="420" y="69" width="295" height="50" rx="8" class="bsf"/><text x="434" y="99" class="t" font-size="13" font-weight="700">.agents/skills/*/SKILL.md</text><rect x="10" y="128" width="290" height="50" rx="8" class="bpk"/><text x="24" y="149" class="tpk" font-size="14" font-weight="700">决定与判据</text><text x="24" y="168" class="t2" font-size="11.5">这个模块要做成什么样、怎么验证</text><line x1="302" y1="153" x2="411.0" y2="153.0" class="ln"/><polygon points="418,153 411.0,149.4 411.0,156.6" class="ah"/><rect x="420" y="128" width="295" height="50" rx="8" class="bsf"/><text x="434" y="158" class="t" font-size="13" font-weight="700">验收条件 / 设计卡 + 考卷</text><rect x="10" y="187" width="290" height="50" rx="8" class="blv"/><text x="24" y="208" class="tlv" font-size="14" font-weight="700">这一次的任务</text><text x="24" y="227" class="t2" font-size="11.5">只有这一次才有的信息</text><line x1="302" y1="212" x2="411.0" y2="212.0" class="ln"/><polygon points="418,212 411.0,208.4 411.0,215.6" class="ah"/><rect x="420" y="187" width="295" height="50" rx="8" class="bsf"/><text x="434" y="217" class="t" font-size="13" font-weight="700">提示词（五段，每段一两行）</text></svg></div><figcaption><b>图 3</b>“公共提示词”拆成四类，各放一处。每一类只有一个源头，换工具、换人都不用重写。</figcaption></figure><div class="tw"><table><thead><tr><th>类别</th><th>例子</th><th>放在哪</th><th>为什么放这里</th><th>标签</th></tr></thead><tbody><tr><td>规矩</td><td>“唯一的完成标准是质量门全绿”“不改考卷”“修不好就停”</td><td>AGENTS.md</td><td>每次开工都读；支持它的工具都认</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>流程</td><td>“提交前怎么验证”“开一个新步骤要做哪几件事”</td><td>技能 SKILL.md</td><td>用到才加载，不占每次的上下文</td><td><span class="tag tg-ver">版本</span></td></tr><tr><td>决定与判据</td><td>注册表的构造参数、报错文字；这一步的考卷</td><td>普通改动：PR 里的验收条件；共享接口：docs/cards/ + tests/exam/</td><td>别人会依赖，必须有唯一出处；判据要能自动运行</td><td><span class="tag tg-pub">普遍</span><span class="tag tg-edu">课程</span></td></tr><tr><td>这一次的任务</td><td>“这一步做 A3 配置；范围是这两个文件；为什么要做”</td><td>提示词</td><td>只有这一次才有；其余的都在仓库里了，所以提示词很短</td><td><span class="tag tg-pub">普遍</span></td></tr></tbody></table></div><div class="key"><span class="lb">公共提示词怎么组织：一句话</span><p><b>规矩写进 AGENTS.md，流程写成技能，决定写进验收条件或设计卡，判据写成测试，提示词只写这一次的任务。</b>每一类只有一个源头，支持这些格式的工具读同一份。</p></div><h3 id="s3-2"><span class="no">3.2</span>一套目录，不同工具都能用</h3><p class="tagline"><span class="tag tg-pub">普遍</span><span class="tag tg-ver">版本</span>AGENTS.md 和技能的位置、加载方式因工具和版本而异；下面这张表是 2026 年 11 月某个版本的用法。</p><div class="code"><div class="ch"><span class="tt">这门课推荐的仓库布局</span><span class="lang">目录</span><button type="button" class="copy">复制</button></div><pre><code>your-repo/
+├─ AGENTS.md                      ← 项目规矩：唯一的源头，支持它的工具都读（尽量短）
+├─ CLAUDE.md                      ← 第一行 @AGENTS.md；下面只写给 Claude Code 的补充
+├─ REVIEW.md                      ← 审查重点：代码所有者写，AI 审查者读
+├─ .agents/skills/                ← 技能库：唯一的源头（DeepSeek Harness 等直接读）
+│  ├─ verify/SKILL.md             把应用跑起来、做冒烟测试、跑质量门
+│  ├─ start-step/SKILL.md         开工一个新步骤：读卡 → 放考卷 → 计划
+│  └─ review-diff/SKILL.md        按 REVIEW.md 审一遍自己的改动
+├─ .claude/skills/                ← 给 Claude Code 的镜像：脚本生成，守卫测试保证一致
+├─ docs/
+│  ├─ cards/                      模块卡 / 设计卡：别人会依赖的决定
+│  ├─ interfaces.md               公开接口快照：已有接口只能用、不能改
+│  ├─ adr/                        决策记录：为什么这样决定
+│  └─ steps/                      每一步三行：目标、验收、不做
+├─ tests/
+│  ├─ exam/                       考卷：人维护，智能体只读
+│  ├─ architecture/               守卫测试：仓库的规矩
+│  └─ unit/ integration/          实现者自己的测试：只许加、不许放宽
+├─ scripts/
+│  ├─ ci.py                       唯一的质量门：所有工具、所有人跑同一条命令
+│  └─ sync_agent_files.py         把 AGENTS.md、技能同步给不同工具
+└─ .github/pull_request_template.md   PR 模板：测试、风险、怎么回退（企业仓库；这门课不建 .github/）</code></pre></div><p>关键是两个“唯一的源头”：项目规矩只写在 <code>AGENTS.md</code>，技能只写在 <code>.agents/skills/</code>。各工具读文件的位置不一样，就用最小的适配去接：</p><div class="tw"><table><thead><tr><th></th><th>DeepSeek Harness（dsh）</th><th>Claude Code</th></tr></thead><tbody><tr><td>项目规矩</td><td>从项目根到当前目录，每一层的 AGENTS.md 和 CLAUDE.md 都读（按内容去重），外加 $DSH_HOME/AGENTS.md；总预算约 64 KiB</td><td>读 CLAUDE.md；用 <code>@AGENTS.md</code> 引入共用规矩（引入最多四层）。较新版本在没有 CLAUDE.md 时也能直接读 AGENTS.md，但引入写法在所有版本、所有会话里都有效</td></tr><tr><td>个人的本地规矩</td><td>支持 .local 覆盖文件</td><td><code>CLAUDE.local.md</code>（加进 .gitignore）</td></tr><tr><td>技能</td><td>项目：<code>.dsh/skills/</code>、<code>.agents/skills/</code>；个人：<code>~/.dsh/skills/</code>、<code>~/.agents/skills/</code>；项目里的同名技能优先</td><td>项目：<code>.claude/skills/</code>；个人：<code>~/.claude/skills/</code>；遵循 Agent Skills 开放标准</td></tr><tr><td>按路径生效的规则</td><td>—</td><td><code>.claude/rules/*.md</code>，用 <code>paths</code> 限定只在碰到某些文件时加载</td></tr><tr><td>计划</td><td><code>/plan</code>：计划模式是提示性的，工具仍然可以调用</td><td>plan mode：先出计划、经人确认再改</td></tr><tr><td>长任务目标</td><td><code>/goal</code></td><td><code>/goal</code>（例如“直到测试全部通过”）</td></tr><tr><td>权限</td><td><code>DSH_PERMISSION_MODE</code>：read-only、workspace-write（默认）、danger-full-access</td><td>settings 里的 permissions（allow / deny）、沙箱</td></tr><tr><td>无人值守运行</td><td><code>dsh headless "任务"</code></td><td><code>claude -p "任务"</code></td></tr><tr><td>子智能体</td><td>内置；还能把 Claude Code、Codex 当作子智能体调用</td><td><code>.claude/agents/</code> 定义的子智能体</td></tr><tr><td>看实际加载了什么</td><td>dsh-inspector 一类插件可以列出生效的说明文件链</td><td><code>/memory</code> 列出已加载的说明文件和规则</td></tr></tbody></table></div><div class="key"><span class="lb">复用是有条件的</span><p>AGENTS.md 是很多编程智能体都支持的项目说明约定，技能文件也有开放格式（Agent Skills）。但准确的说法是：<b>在明确支持该格式、该目录、该版本的工具之间复用</b>。加载时机、目录、权限、hooks、可用字段和实际效果并不完全一致。</p><p>DeepSeek Harness 目前是开发者预览版，官方说明后续会有破坏性变更；Claude Code 也更新很快。用之前在自己的版本上确认一次：Claude Code 跑 <code>/memory</code> 看加载了哪些说明文件；DeepSeek Harness 看会话里生效的说明文件链。</p></div><h3 id="s3-3"><span class="no">3.3</span>AGENTS.md 怎么写</h3><p class="tagline"><span class="tag tg-pub">普遍</span>仓库里维护项目说明、常用命令和编码约定，已经是普遍做法。</p><p>AGENTS.md 是写给智能体、也写给新同事的“入职须知”。它每次开工都会被读进上下文，所以写法有讲究：</p><div class="tw"><table><thead><tr><th>写进去</th><th>不要写进去</th></tr></thead><tbody><tr><td>项目是什么、目录和依赖方向</td><td>多步骤的操作流程（写成技能）</td></tr><tr><td>怎么算完成：一条命令</td><td>某个模块的接口细节（写进设计卡）</td></tr><tr><td>绝对不要做的事，平平地列出来</td><td>大段强调语气（“绝对！必须！！”）：新模型会因此过度谨慎</td></tr><tr><td>怎么干活：先计划、每轮跑什么、什么时候停</td><td>个人偏好（放本地文件，不进 Git）</td></tr><tr><td>每一步留下的规矩（只写已经存在的东西）</td><td>给以后预留的规则、过时的规则</td></tr></tbody></table></div><p>Claude Code 的官方文档建议每个说明文件控制在两百行以内，这是一个参考值：越长越占上下文，遵守得也越差。说明要具体到能验证，比如“提交前跑 <code>uv run python scripts/ci.py</code>”，而不是“记得测试”。两条规则互相矛盾时，模型可能随便挑一条，所以要定期清理。</p><div class="code cfg"><div class="ch"><span class="tt">AGENTS.md 模板（按这门课的项目写，换成你的项目照着改）</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code><span class="k"># AGENTS.md：给编程智能体（和新同事）的规矩</span>
+
+&gt; 只写每次开工都要知道的事。多步骤的流程写成技能（.agents/skills/），某个模块的细节写进它的模块卡（docs/cards/）。
+
+<span class="k">## 一、这是什么项目</span>
+- 一句话说明项目；三个包各管什么；依赖方向（谁不许导入谁）。
+- 读接口先看 docs/interfaces.md：里面的名字、参数、返回类型就是已有接口，只能用、不能改。
+
+<span class="k">## 二、怎么算完成</span>
+- 唯一标准：<span class="s">`uv run python scripts/ci.py`</span> 全绿。
+- 跑质量门前先 <span class="s">`uv run ruff format .`</span> 和 <span class="s">`uv run ruff check --fix .`</span>。
+- 交付时贴出命令和输出原文；验证不了的话不写。
+
+<span class="k">## 三、绝对不要做</span>
+1. 不改 tests/exam/ 下的考卷、docs/cards/ 下的模块卡、门槛和分层契约；觉得它们有问题，停下来说明。
+2. 不删除、不放宽已有断言；不写 type: ignore、noqa、pragma: no cover。
+3. 不加卡上没有的公开名字（别名、兼容层、预留函数、TODO）。
+4. 加依赖只用 uv add，不手改 uv.lock；密钥不进 Git。
+
+<span class="k">## 四、怎么干活</span>
+1. 开工先读：本文件、这一步的模块卡、这一步的考卷。
+2. 先跑一次考卷，说清哪些红、为什么红，列出计划，等人确认再动手。
+3. 每改一轮：考卷 → 格式化 → 质量门。
+4. 同一项检查修了三轮还红，停下来报告：贴出失败输出和试过的办法。要改范围以外的文件，也先停下来。
+5. 交付顺序：改了哪些文件；git status --short 与 git diff --stat 原文；考卷和质量门的最后几行原文。
+
+<span class="k">## 五、仓库约定</span>
+- 目录：考卷 tests/exam/，模块卡 docs/cards/，决策 docs/adr/，步骤说明 docs/steps/（目标、验收、不做三行）。
+- 运行时依赖 <span class="s">`uv add --package &lt;发行名&gt;`</span>，开发工具 <span class="s">`uv add --dev`</span>。
+- 测试数据在测试里现造，不读 data/ 下的真实文件。
+
+<span class="k">## 六、各步骤追加的规则</span>
+（每一步做完，在这里追加这一步留下的规矩；不提前写后面步骤的规则。）</code></pre></div><h3 id="s3-4"><span class="no">3.4</span>CLAUDE.md：一行引入，加少量补充</h3><p class="tagline"><span class="tag tg-ver">版本</span>Claude Code 的用法。</p><p>Claude Code 读的是 CLAUDE.md。官方推荐的做法是在 CLAUDE.md 第一行写 <code>@AGENTS.md</code> 把共用规矩引进来，下面只写确实只对 Claude Code 有意义的补充。这样规矩只有一份，DeepSeek Harness 用户和 Claude Code 用户读到的是同一套。</p><div class="code cfg"><div class="ch"><span class="tt">CLAUDE.md</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code>@AGENTS.md
+
+<span class="k">## 只给 Claude Code 的补充</span>
+- 改 packages/core/ 之前先进 plan mode，计划经人确认再动手。
+- 交付前运行 verify 技能（.claude/skills/verify）。</code></pre></div><p>不要把 AGENTS.md 的内容复制一份到 CLAUDE.md：两份内容迟早会不一致。DeepSeek Harness 两个文件都会读，CLAUDE.md 里只有一行引入和几行补充，不会重复。</p><h3 id="s3-5"><span class="no">3.5</span>技能：把重复的流程写成 SKILL.md</h3><p class="tagline"><span class="tag tg-ver">版本</span>技能是较新的机制，各工具的支持程度不同；思路（把重复流程写下来）是普遍的。</p><p>同样的一串操作你说了第二遍，就该写成技能。技能是一个文件夹，里面一个 <code>SKILL.md</code>：开头是 YAML 头（<code>name</code>、<code>description</code>），下面是步骤。智能体平时只看到名字和描述，判断用得上时才把正文读进来，所以技能写多一点也不占每次的上下文。</p><div class="code cfg"><div class="ch"><span class="tt">.agents/skills/verify/SKILL.md</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code>---
+name: verify
+description: 提交前验证本次改动：跑这一步的考卷、质量门，必要时把命令行跑一遍做冒烟测试。用户说“验证一下”“提交前检查”或准备提交时使用。
+---
+
+<span class="k"># verify：提交前的验证</span>
+
+按顺序做，每一步贴出命令和输出的最后几行，不要只说“通过了”。
+
+1. 找到这一步的考卷：看 docs/steps/ 里最新一步的“验收”行，或问人。运行：
+   <span class="s">`uv run pytest tests/exam/&lt;这一步的考卷&gt; -q`</span>
+2. 格式化并跑质量门：
+   <span class="s">`uv run ruff format . &amp;&amp; uv run ruff check --fix . &amp;&amp; uv run python scripts/ci.py`</span>
+3. 如果这一步改了命令行（drisk prepare / drisk train），用测试配置真跑一次，确认退出码是 0、关键输出和卡上写的一致。
+4. 检查有没有越界：
+   <span class="s">`git diff --stat`</span>（只动了范围里的文件）
+   <span class="s">`git diff --exit-code -- tests/exam docs/cards`</span>（考卷和卡没被改，应当没有输出）
+5. 任何一步失败：修复后从第 1 步重来。同一项失败三轮还没修好，停下来，贴出失败输出和已经试过的办法。</code></pre></div><ul><li><b>描述要写清“什么时候用”</b>：智能体靠描述判断要不要加载它。</li><li><b>步骤要能验证</b>：每一步都要求贴出命令和输出，而不是“确认一下”。</li><li><b>只用标准字段</b>：<code>name</code> 和 <code>description</code> 是开放格式里的字段；某个工具特有的字段写了，别的工具会忽略，不要依赖它们。</li><li><b>名字叫 verify 有额外好处</b> <span class="tag tg-ver">版本</span>：Claude Code 在会话开始时发现名为 verify（或 simplify）的技能，会在提交前运行它（只改文档或测试的提交除外）。</li></ul><div class="tw"><table><thead><tr><th>这门课用得上的技能</th><th>做什么</th></tr></thead><tbody><tr><td>verify</td><td>提交前验证：考卷、质量门、冒烟测试、越界检查</td></tr><tr><td>start-step</td><td>开工一个新步骤：读步骤说明和设计卡，确认考卷已放好，跑一次看红，出计划等确认</td></tr><tr><td>review-diff</td><td>按 REVIEW.md 在新的上下文里审一遍自己的改动，列出 Important / Nit</td></tr></tbody></table></div><h3 id="s3-6"><span class="no">3.6</span>必须执行的事，落到 CI、权限和分支保护上</h3><p class="tagline"><span class="tag tg-pub">普遍</span>这是最常被忽略、也最重要的一条。</p><p>Claude Code 的官方文档说得很直白：CLAUDE.md 是上下文，不是强制配置。推广开来就是：<b>说明文件管“希望怎样”，门禁管“必须怎样”</b>。而门禁里，本地的检查只是方便，<b>真正的边界在服务器端</b>：</p><div class="tw"><table><thead><tr><th>放在哪</th><th>约束力</th><th>适合写什么</th><th>标签</th></tr></thead><tbody><tr><td>AGENTS.md / CLAUDE.md</td><td>上下文：模型会尽量遵守，但<b>不保证</b></td><td>目标、约定、“为什么”</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>技能（SKILL.md）</td><td>上下文：用到时才加载</td><td>多步骤流程：验证、开工、审查</td><td><span class="tag tg-ver">版本</span></td></tr><tr><td>本地：考卷、质量门、架构测试、git 钩子</td><td><b>强制</b>，但只在本机</td><td>提交前就发现问题，省一轮 CI</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td><b>服务器端 CI</b>（从受信任的配置执行）</td><td><b>强制</b>：这才是真正的边界</td><td>测试、lint、类型、构建、安全与依赖扫描</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>分支保护与 CODEOWNERS</td><td><b>强制</b></td><td>合并前必须全绿；测试、CI 脚本、hooks、构建配置、CODEOWNERS 本身的改动需要指定的人批准</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>智能体的权限与沙箱</td><td><b>强制</b></td><td>能执行哪些命令、能访问哪些网络和目录；不持有生产写权限</td><td><span class="tag tg-pub">普遍</span><span class="tag tg-ver">版本</span></td></tr><tr><td>工具自带的 hook</td><td><b>强制</b>（只对那个工具）</td><td>Claude Code 的 PreToolUse hook 等</td><td><span class="tag tg-ver">版本</span></td></tr></tbody></table></div><div class="wr"><div class="w bad"><p class="wh"><span class="wl">错</span>把“必须”写在提示词里，或者只靠本地检查</p><p>“绝对不许改 tests/exam/ 下的文件！！！”写在每一份提示词里；交付后在本机跑一下 <code>git diff</code> 看考卷有没有被改。前者模型偶尔不遵守；后者不是安全边界：本机的状态可以被改，测试配置、CI 脚本也可能一起被改。</p></div><div class="w good"><p class="wh"><span class="wl">对</span>把“必须”交给服务器端</p><p>CI 从主分支上受信任的配置执行检查；分支保护要求合并前全绿；CODEOWNERS 让测试、CI 脚本、hooks、构建配置的改动必须由指定的人批准。本地的 <code>git diff</code> 检查留着，作为提交前的快速自查。AGENTS.md 里平平地写一句“不改考卷”，告诉它原因就够了。</p></div></div><h3 id="s3-7"><span class="no">3.7</span>三层作用域：组织、个人、项目</h3><p class="tagline"><span class="tag tg-pub">普遍</span><span class="tag tg-ver">版本</span>分层的思路是普遍的；具体文件位置是版本相关的。</p><div class="tw"><table><thead><tr><th>作用域</th><th>写什么</th><th>DeepSeek Harness</th><th>Claude Code</th></tr></thead><tbody><tr><td>组织</td><td>公司统一的安全、合规、编码规范</td><td><code>$DSH_HOME/AGENTS.md</code>（由运维统一下发）</td><td>托管的 CLAUDE.md 与托管设置（managed settings），个人不能排除</td></tr><tr><td>个人</td><td>自己的习惯：回复语言、常用快捷方式</td><td><code>~/.dsh/</code>、<code>~/.agents/skills/</code></td><td><code>~/.claude/CLAUDE.md</code>、<code>~/.claude/skills/</code>、<code>~/.claude/rules/</code></td></tr><tr><td>项目</td><td>这个仓库的规矩、流程、决定、判据</td><td>仓库里的 AGENTS.md、<code>.agents/skills/</code></td><td>仓库里的 CLAUDE.md（引入 AGENTS.md）、<code>.claude/skills/</code></td></tr></tbody></table></div><p>原则是：<b>团队共享的东西进仓库，个人的东西不进仓库</b>。“我喜欢中文回复”放个人层；“这个项目不许用 type: ignore”放项目层；“所有仓库都不许把密钥提交进 Git”放组织层。</p><h3 id="s3-8"><span class="no">3.8</span>让两套工具读到同一份：同步脚本加守卫测试</h3><p class="tagline"><span class="tag tg-edu">课程</span>这门课的做法。企业里也常见类似的“生成文件 + 一致性检查”，但具体形式各不相同。</p><p>技能的源头在 <code>.agents/skills/</code>，Claude Code 读 <code>.claude/skills/</code>。在 macOS、Linux 上可以用符号链接；Windows 上建符号链接需要管理员权限或开发者模式，课上大多数同学用 Windows，所以用更稳的办法：<b>一个同步脚本生成镜像，一条守卫测试保证两边一致</b>。这本身就是范式的一个小例子：“两份必须一样”不靠人记，靠测试。</p><div class="code py"><div class="ch"><span class="tt"><span class="unit">新增</span>scripts/sync_agent_files.py</span><span class="lang">Python</span><button type="button" class="copy">复制</button></div><pre><code><span class="s">"""让不同的编程智能体读到同一套规矩和技能。
+
+唯一的源头：
+    AGENTS.md              项目规矩（DeepSeek Harness、Codex 等直接读）
+    .agents/skills/        技能库（DeepSeek Harness、Codex 等直接读）
+给 Claude Code 生成的镜像（不要手改）：
+    CLAUDE.md              第一行是 @AGENTS.md，下面可以写只给 Claude Code 的补充
+    .claude/skills/        和 .agents/skills/ 逐字节相同
+
+用法（仓库根目录）：
+    uv run python scripts/sync_agent_files.py           同步：把 .agents/skills/ 镜像到 .claude/skills/
+    uv run python scripts/sync_agent_files.py --check   只检查，不一致就列出来并返回 1（架构测试用它）
+"""</span>
+
+<span class="k">from</span> __future__ <span class="k">import</span> annotations
+
+<span class="k">import</span> argparse
+<span class="k">import</span> shutil
+<span class="k">import</span> sys
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+
+ROOT = Path(__file__).resolve().parents[<span class="m">1</span>]
+SOURCE = Path(<span class="s">".agents/skills"</span>)
+MIRROR = Path(<span class="s">".claude/skills"</span>)
+IMPORT_LINE = <span class="s">"@AGENTS.md"</span>
+
+
+<span class="k">def</span> _files(base: Path) -&gt; dict[str, bytes]:
+    <span class="k">if</span> <span class="k">not</span> base.is_dir():
+        <span class="k">return</span> {}
+    <span class="k">return</span> {p.relative_to(base).as_posix(): p.read_bytes() <span class="k">for</span> p <span class="k">in</span> sorted(base.rglob(<span class="s">"*"</span>)) <span class="k">if</span> p.is_file()}
+
+
+<span class="k">def</span> check(root: Path = ROOT) -&gt; list[str]:
+    <span class="s">"""返回问题清单；空清单表示两套工具读到的是同一份东西。"""</span>
+    problems: list[str] = []
+    claude_md = root / <span class="s">"CLAUDE.md"</span>
+    <span class="k">if</span> <span class="k">not</span> (root / <span class="s">"AGENTS.md"</span>).is_file():
+        problems.append(<span class="s">"缺少 AGENTS.md：项目规矩只能写在这里"</span>)
+    <span class="k">if</span> <span class="k">not</span> claude_md.is_file():
+        problems.append(<span class="s">"缺少 CLAUDE.md：Claude Code 需要它来引入 AGENTS.md"</span>)
+    <span class="k">else</span>:
+        first = claude_md.read_text(encoding=<span class="s">"utf-8"</span>).lstrip(<span class="s">"\ufeff"</span>).splitlines()[:<span class="m">1</span>]
+        <span class="k">if</span> first != [IMPORT_LINE]:
+            problems.append(<span class="s">f"CLAUDE.md 第一行必须是 {IMPORT_LINE}"</span>)
+    source, mirror = _files(root / SOURCE), _files(root / MIRROR)
+    <span class="k">for</span> name <span class="k">in</span> sorted(source.keys() - mirror.keys()):
+        problems.append(<span class="s">f".claude/skills 缺少 {name}"</span>)
+    <span class="k">for</span> name <span class="k">in</span> sorted(mirror.keys() - source.keys()):
+        problems.append(<span class="s">f".claude/skills 多出 {name}（技能只能加在 .agents/skills）"</span>)
+    <span class="k">for</span> name <span class="k">in</span> sorted(source.keys() &amp; mirror.keys()):
+        <span class="k">if</span> source[name] != mirror[name]:
+            problems.append(<span class="s">f".claude/skills/{name} 和 .agents/skills 里的不一样（不要手改镜像）"</span>)
+    <span class="k">return</span> problems
+
+
+<span class="k">def</span> sync(root: Path = ROOT) -&gt; <span class="k">None</span>:
+    mirror = root / MIRROR
+    <span class="k">if</span> mirror.exists():
+        shutil.rmtree(mirror)
+    <span class="k">if</span> (root / SOURCE).is_dir():
+        shutil.copytree(root / SOURCE, mirror)
+
+
+<span class="k">def</span> main(argv: list[str] | <span class="k">None</span> = <span class="k">None</span>) -&gt; int:
+    parser = argparse.ArgumentParser(description=<span class="s">"同步 AGENTS.md 与技能库给不同的编程智能体"</span>)
+    parser.add_argument(<span class="s">"--check"</span>, action=<span class="s">"store_true"</span>, help=<span class="s">"只检查，不修改"</span>)
+    args = parser.parse_args(argv)
+    <span class="k">if</span> <span class="k">not</span> args.check:
+        sync()
+    problems = check()
+    <span class="k">for</span> p <span class="k">in</span> problems:
+        print(<span class="s">f"  ✗ {p}"</span>)
+    print(<span class="s">"智能体文件：一致"</span> <span class="k">if</span> <span class="k">not</span> problems <span class="k">else</span> <span class="s">f"智能体文件：{len(problems)} 处不一致"</span>)
+    <span class="k">return</span> <span class="m">1</span> <span class="k">if</span> problems <span class="k">else</span> <span class="m">0</span>
+
+
+<span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    sys.exit(main())</code></pre></div><div class="code py"><div class="ch"><span class="tt"><span class="unit">新增</span>tests/architecture/test_agent_files.py</span><span class="lang">Python</span><button type="button" class="copy">复制</button></div><pre><code><span class="s">"""守卫：不同的编程智能体读到同一套规矩和技能。"""</span>
+
+<span class="k">from</span> __future__ <span class="k">import</span> annotations
+
+<span class="k">from</span> pathlib <span class="k">import</span> Path
+<span class="k">from</span> runpy <span class="k">import</span> run_path
+
+ROOT = Path(__file__).resolve().parents[<span class="m">2</span>]
+
+
+<span class="k">def</span> test_agents_and_claude_files_are_in_sync() -&gt; <span class="k">None</span>:
+    problems = run_path(str(ROOT / <span class="s">"scripts"</span> / <span class="s">"sync_agent_files.py"</span>))[<span class="s">"check"</span>](ROOT)
+    <span class="k">assert</span> <span class="k">not</span> problems, <span class="s">"；"</span>.join(problems) + <span class="s">"。运行 uv run python scripts/sync_agent_files.py 修复"</span></code></pre></div><div class="code out"><div class="ch"><span class="tt">有人手改了镜像时，质量门里这条测试会这样报</span></div><pre><code>FAILED tests/architecture/test_agent_files.py::test_agents_and_claude_files_are_in_sync
+  AssertionError: .claude/skills/verify/SKILL.md 和 .agents/skills 里的不一样（不要手改镜像）。运行 uv run python scripts/sync_agent_files.py 修复</code></pre></div><h3 id="s3-9"><span class="no">3.9</span>安全与治理</h3><p class="tagline"><span class="tag tg-pub">普遍</span>企业引入编程智能体时，这一节通常比流程更先被问到。</p><p>说明文件和技能会被自动读进上下文，这既是方便，也是风险。一份第三方对 DeepSeek Harness 的安全审计报告指出：项目里的 AGENTS.md 和项目技能，不需要安装、不需要批准、没有提示，就会注入到会话里。换句话说，<b>打开一个陌生仓库，就等于让仓库作者给你的智能体下指令</b>。</p><p>这只是治理的一部分。企业里还会管下面这些事，进公司以后先问清楚：</p><div class="tw"><table><thead><tr><th>要管的事</th><th>常见做法</th></tr></thead><tbody><tr><td>用哪些模型和工具</td><td>公司批准的清单；个人账号、未批准的工具不能用在公司代码上</td></tr><tr><td>代码和数据能不能出去</td><td>哪些代码、哪些数据可以发给外部模型服务；个人信息、医疗数据、密钥一律不发（这门课的数据就是医疗数据）</td></tr><tr><td>智能体能做什么</td><td>沙箱运行；限制网络出口和可访问的目录；危险命令（删库、推送主分支、改 CI）用权限拦住</td></tr><tr><td>凭证</td><td>短期凭证、最小权限；智能体不直接持有生产写权限</td></tr><tr><td>审计</td><td>智能体执行了哪些命令、改了哪些文件、谁让它做的，都有记录</td></tr><tr><td>依赖与许可证</td><td>新加的依赖要过安全扫描和许可证检查</td></tr><tr><td>成本</td><td>模型调用有预算和监控；并行智能体越多，花得越快</td></tr><tr><td>陌生仓库</td><td>先用只读模式（DeepSeek Harness：<code>DSH_PERMISSION_MODE=read-only</code>），读一遍它的 AGENTS.md、CLAUDE.md 和技能目录再放开权限</td></tr></tbody></table></div><div class="answer"><span class="lb">这一部分的答案</span><p>公共提示词拆成四类：规矩进 AGENTS.md，流程进技能，决定进验收条件或设计卡，判据写成测试，提示词只写这一次的任务。跨工具复用只在支持该格式和版本的工具之间成立。必须执行的事落到服务器端的 CI、分支保护和权限上；安全与治理（工具、数据出域、沙箱、凭证、审计、依赖、成本）要和流程一起考虑。</p></div><div class="bridge"><span class="lb">下一个问题</span><p>工作台搭好了。一个具体的任务，从拿到需求到交出证据，要走哪些步骤？</p></div></section>
+<section class="part" id="sec-p4"><div class="parthead"><span class="big">4</span><div><p class="pn">第 4 部分</p><h2 id="p4">一个任务怎么做？</h2></div></div><p>这一部分是“每个任务一条闭环”。先说清楚一件事：<b>企业里不会让每个任务都走同样重的流程</b>。先按风险选流程，再决定走几个动作。</p><h3 id="s4-1"><span class="no">4.1</span>先按风险选流程</h3><p class="tagline"><span class="tag tg-pub">普遍</span>按风险分级是普遍做法；具体怎么分档，每家公司不同。</p><div class="tw"><table><thead><tr><th>风险</th><th>例子</th><th>最小闭环</th></tr></thead><tbody><tr><td>低</td><td>文档、文案、内部小工具</td><td>智能体实现；CI 和安全检查通过；有审计记录、能快速回退。只有受信任的作者、明确的路径、不碰生产权限的改动，才考虑自动合并 <span class="tag tg-adv">先进</span></td></tr><tr><td>普通</td><td>日常业务功能、缺陷修复</td><td>写几条验收条件；需求不清或影响面大时，让智能体先出计划经人确认；跑单元、集成、契约测试和必要的端到端测试；AI 审查作为建议，至少一名合适的工程师看关键 diff 和证据。涉及公共接口或跨团队约定时，才写正式的设计卡</td></tr><tr class="hi"><td>高</td><td>认证、计费、权限、数据迁移、CI 与发布流程</td><td>设计评审和必要的威胁建模；独立的验收测试；代码所有者审查，按合规要求做职责分离；预发布验证、灰度、监控和演练过的回退方案；智能体不持有生产写权限，AI 的批准不能代替人</td></tr></tbody></table></div><p>下面的七个动作，是“高风险”和“共享接口”那一档的完整做法，也是这门课<b>每个任务都要走的练习</b>。</p><h3 id="s4-2"><span class="no">4.2</span>七个动作</h3><div class="tw"><table><thead><tr><th>动作</th><th>产出</th><th>谁做</th><th>企业里常见的叫法</th><th>标签</th></tr></thead><tbody><tr><td>① 弄清做什么、为什么</td><td>三句话：做什么、为什么重要、谁会用它</td><td>人</td><td>需求澄清；“这个该不该做”</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>② 设计卡</td><td><code>docs/cards/…</code></td><td>人（可以让智能体起草，人定稿）</td><td>设计文档、接口评审、RFC（只给大改动写）</td><td><span class="tag tg-edu">课程</span></td></tr><tr><td>③ 考卷</td><td><code>tests/exam/…</code></td><td>智能体在另一个对话里起草，人审</td><td>验收测试、契约测试、测试先行</td><td><span class="tag tg-pub">普遍</span><span class="tag tg-edu">课程</span></td></tr><tr><td>④ 体检</td><td>体检报告：每个错误实现都被抓住</td><td>机器判，人看</td><td>变异测试（mutation testing），少数团队在用</td><td><span class="tag tg-adv">先进</span><span class="tag tg-edu">课程</span></td></tr><tr><td>⑤ 计划</td><td>不超过 20 行的计划</td><td>智能体写，人确认</td><td>实现方案评审、plan mode</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>⑥ 实现与自我验证</td><td>代码 + 考卷全绿 + 质量门全绿</td><td>智能体</td><td>开发；本地验证</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>⑦ 交付证据</td><td>PR：CI 记录、风险、怎么回退</td><td>智能体填，人签字</td><td>PR 模板、验证记录</td><td><span class="tag tg-pub">普遍</span></td></tr></tbody></table></div><div class="key"><span class="lb">为什么课上每个任务都走完整七步</span><p><span class="tag tg-edu">课程</span>对刚入行的人，完整的七步不是负担，而是<b>打开黑盒的练习</b>。设计卡逼你先想清楚“这个模块要做成什么样”；考卷逼你把“做成什么样”写成能运行的判断；体检让你亲眼看到一份全绿的测试可能什么都拦不住；计划让你在代码出现之前就发现智能体理解错了哪里。</p><p>不走这一遍，最容易变成只会对智能体说“yes / no”的工程师：结果对不对说不清，错在哪看不出，只能再生成一次碰运气。走熟了，进企业以后你才知道<b>哪些步骤可以省、省掉以后风险落在哪里</b>，而不是因为不会才省。</p></div><h3 id="s4-3"><span class="no">4.3</span>① ② 弄清需求，写设计卡</h3><p class="tagline"><span class="tag tg-edu">课程</span><span class="tag tg-pub">普遍</span>设计卡是本课程的名字；企业里对应的是设计文档、接口评审、RFC，通常只给大改动和共享接口写。</p><p>设计卡把“别人会依赖的决定”写下来。卷一叫它模块卡，卷二叫它设计卡，是同一个东西。它最重要的一节是<b>调用示例</b>：先写出后面的人会怎么用它，接口从调用示例里推出来，而不是凭“这个模块应该有什么功能”去想。</p><div class="code cfg"><div class="ch"><span class="tt">设计卡模板（docs/cards/）</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code><span class="k"># 设计卡：&lt;步骤或模块名&gt;</span>
+
+<span class="k">## 1. 能力：做完以后多了什么能力（一句能验证的话）</span>
+<span class="k">## 2. 谁会用它：调用示例（后面的功能会怎样调用，三五行代码）</span>
+<span class="k">## 3. 位置：放在哪个包、哪个模块；谁能导入它、它不许导入谁；新建、修改哪些文件</span>
+<span class="k">## 4. 接口：名字、参数、返回类型、异常、报错文字（逐字）；会用到哪些已有接口</span>
+<span class="k">## 5. 不变量：无论怎么实现都必须成立的事（口径、数字、顺序、精度），每条写一句为什么</span>
+<span class="k">## 6. 证明：考卷是哪些测试；跑哪些命令；期望看到什么数字</span>
+<span class="k">## 7. 边界：这一步明确不做什么（留给哪一步）</span>
+<span class="k">## 8. 停点：遇到什么情况，智能体应该停下来问人</span>
+<span class="k">## 9. 审查项：考卷查不了、要人看 diff 的事</span></code></pre></div><p>卡上每一节都能对应到提示词或考卷的某一部分：能力和边界对应提示词的【任务】，接口和不变量对应考卷，证明就是验收命令，停点对应提示词的【停下】。<b>卡写清楚了，提示词几乎是照着填，考卷几乎是照着出。</b></p><h3 id="s4-4"><span class="no">4.4</span>③ 考卷：卡上每一行变成一条测试</h3><p class="tagline"><span class="tag tg-pub">普遍</span><span class="tag tg-edu">课程</span>测试先行、验收测试是普遍做法；“另开对话、只给卡出题”是本课程的练习。</p><div class="tw"><table><thead><tr><th>层</th><th>考什么</th><th>从卡的哪一节来</th></tr></thead><tbody><tr><td>用法测试</td><td>照着调用示例原样调用，断言结果；最接近真实使用，最难糊弄</td><td>调用示例</td></tr><tr><td>契约测试</td><td>名字、参数、返回类型、异常类型、报错文字</td><td>接口</td></tr><tr><td>性质测试</td><td>规则对一组系统生成的输入都成立：穷举所有顺序、逐个键改值、用 Hypothesis 一类的库生成大量输入</td><td>不变量</td></tr><tr><td>守卫测试</td><td>仓库的规矩：依赖方向、不写 type: ignore、两套工具文件一致</td><td>仓库约定</td></tr><tr><td>端到端 / 差分测试</td><td>真实流程跑一遍；迁移时新旧系统同输入对比，旧系统就是标准答案</td><td>能力、证明</td></tr></tbody></table></div><p>考卷可以让智能体起草，但要用<b>一个单独的对话</b>，只给它卡、不给实现：自己出题自己答，题目会不自觉地迁就答案。Claude Code 团队的经验也是一样，用一个独立的评分者按标准检查结果，比让写代码的那个自己检查效果好。</p><h3 id="s4-5"><span class="no">4.5</span>④ 体检：用错误实现考一考考卷</h3><p class="tagline"><span class="tag tg-adv">先进</span><span class="tag tg-edu">课程</span>变异测试有成熟工具，但日常使用的团队不多；课上每份考卷都体检。</p><p>考卷看起来很全，不等于它能拦人。体检的做法是：在对的实现上只改一处，故意违反卡上的某一行，造出“错误实现”，看考卷能不能把每一个都判红。放过了哪一个，就说明考卷漏了卡上的哪一行。</p><p>课上用老师的参考答案来造错误实现，所以体检能在交给智能体之前做。企业里通常没有参考答案，做法是：第一份通过考卷的实现交回来以后，在它上面造错误实现（Python 有 mutmut 这类工具，也可以让智能体按卡逐行造）。</p><div class="key"><span class="lb">好的错误实现要“看起来很像对的”</span><p>异常换成它的父类、排序换成登记顺序、<code>fullmatch</code> 换成 <code>match</code> 加 <code>^…$</code>、默认值悄悄变了。让模块一导入就报错的改法没有检验价值：任何考卷都抓得住。</p></div><h3 id="s4-6"><span class="no">4.6</span>⑤ 计划先行：先让它说，再让它做</h3><p class="tagline"><span class="tag tg-pub">普遍</span>plan mode 已经是主流工具的标配；企业里通常只在需求不清或影响面大时才要求人工确认计划。</p><p>在动手之前，让智能体只读不写，用二十行说出它的计划。十几行就能看出它理解错了哪里，比审几百行代码便宜得多。<b>越便宜的模型越需要这一步</b>：它们最容易在没写明的地方按自己的习惯补全。</p><div class="code py pw"><div class="ch"><span class="tt">计划提示词</span><span class="lang">提示词</span><button type="button" class="copy">复制</button></div><pre><code><span class="k">【只读，先别写代码】</span>你要在 &lt;仓库&gt; 里完成 &lt;这一步&gt;。
+先读：AGENTS.md、docs/interfaces.md、docs/cards/&lt;这一步的卡&gt;、tests/exam/&lt;这一步的考卷&gt;。
+读完以后不要改任何文件，用不超过 20 行回答：
+1. 要新建、修改哪些文件（逐个列出，标明新建或修改）；
+2. 每个新的公开类、函数、常量：名字、参数、返回类型、会抛什么；
+3. 会用到哪些已有接口；
+4. 打算怎么证明做对了：跑哪些命令，期望看到什么；
+5. 你认为不该碰的东西，以及没看懂或觉得有矛盾的地方。
+我确认以后你再动手。</code></pre></div><p>Claude Code 和 DeepSeek Harness 都有计划模式（<code>/plan</code> 或 plan mode）<span class="tag tg-ver">版本</span>。注意 DeepSeek Harness 的计划模式是提示性的：工具仍然可以调用，所以提示词里写明“只读，先别写代码”仍然有用。</p><h3 id="s4-7"><span class="no">4.7</span>⑥ 实现：一份短提示词，加上验证闭环</h3><p class="tagline"><span class="tag tg-pub">普遍</span>短提示词加验证闭环，在主流工具里都能用。</p><p>卡、考卷、规矩都在仓库里了，执行提示词只需要说清这一次才有的信息：</p><div class="code py pw"><div class="ch"><span class="tt">执行提示词</span><span class="lang">提示词</span><button type="button" class="copy">复制</button></div><pre><code><span class="k">【任务】</span>&lt;这一步&gt;：让 &lt;文件&gt; 符合设计卡 docs/cards/&lt;卡&gt;，考卷 tests/exam/&lt;考卷&gt; 全部通过；卡上的审查项一并做完。
+<span class="k">【为什么】</span>（一句话：后面谁会怎样用它，所以哪些东西不能再变）
+<span class="k">【范围】</span>（能改的文件；要加依赖就写明 uv add 命令）
+<span class="k">【先做】</span>按 AGENTS.md 第四节开工：照刚才确认过的计划改。
+<span class="k">【停下】</span>同一项检查修了三轮还红；要改范围以外的文件；觉得卡或考卷本身有问题。停下来说明，不要绕过。</code></pre></div><div class="tw"><table><thead><tr><th>会起反作用的写法</th><th>为什么</th><th>改成</th></tr></thead><tbody><tr><td>规定实现细节：用什么数据结构、循环怎么写</td><td>强模型会照字面执行，挡住它本来能想到的更好写法</td><td>只规定接口和规则，函数内部交给它</td></tr><tr><td>前后不一致，或者和考卷重复又写得不完全一样</td><td>模型会老老实实执行矛盾的那一句</td><td>接口只有一个出处：设计卡</td></tr><tr><td>大段“绝对不要”加强调语气</td><td>新模型对指令更敏感，会过度谨慎：该改的文件也不敢动</td><td>说清要做什么、为什么；禁止事项平平地写进 AGENTS.md</td></tr></tbody></table></div><p><b>验证闭环</b>写在 AGENTS.md 里：每改一轮跑考卷和质量门；同一项检查反复修不好就停下来。课上用“三轮”作上限，这是 Claude Code 团队的经验值，不是定律。长任务可以用 <code>/goal</code> <span class="tag tg-ver">版本</span> 把“考卷全部通过”设为目标，让智能体自己循环到达成为止。</p><div class="chk"><p class="lb">智能体交回来以后，人先看这几样（本地自查；最终以 CI 对这个提交的运行记录为准）</p><ul><li><code>git diff --stat</code>：有没有动范围以外的文件。</li><li><code>git diff --exit-code -- tests/exam docs/cards</code>：考卷和卡没被改（没有输出才对）。</li><li><code>git diff docs/interfaces.md</code>：已有接口的行没有被改或被删，只多出这一步新增的行。</li><li>自己跑一次 <code>uv run python scripts/ci.py</code>，不只看它贴的输出。</li></ul></div><h3 id="s4-8"><span class="no">4.8</span>⑦ 交付证据：PR 里写什么</h3><p class="tagline"><span class="tag tg-pub">普遍</span>PR 里写验证方式、风险和回退方法，是普遍做法。</p><p>Claude Code 团队的 PR 模板会问两件事：这个改动是怎么测试的，出了问题怎么回退。内容可以由智能体填，但提出这个改动的人要签字负责。注意：<b>聊天里贴的命令输出可以伪造，也未必对应当前的提交</b>；可信的证据是 CI 对具体提交 SHA 的运行记录、制品和部署结果，聊天输出只作辅助。</p><div class="code cfg"><div class="ch"><span class="tt">.github/pull_request_template.md</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code><span class="k">## 做了什么</span>
+（一两句：对应哪条需求、哪张设计卡）
+
+<span class="k">## 怎么验证的</span>
+- CI 运行链接（对应提交 SHA：……）：
+- 考卷 / 新增测试：
+- 冒烟测试 / 截图：
+
+<span class="k">## 风险</span>
+（会影响谁；属于低 / 中 / 高哪一档；有没有碰到需要指定的人批准的路径）
+
+<span class="k">## 怎么回退</span>
+（回退这个提交就行？还是要关一个开关、恢复一份配置？）
+
+<span class="k">## 智能体参与情况</span>
+（哪些是智能体写的；谁让它写的、谁读过证据）</code></pre></div><p>这门课的仓库按卷一的规矩不建 <code>.github/</code>（质量门只有 <code>scripts/ci.py</code> 一个，也没有服务器端 CI），所以课上把这份模板当作交付清单用：每一步交付时，按这几节贴出证据，老师在自己的电脑上复跑。</p><h3 id="s4-9"><span class="no">4.9</span>并行与对拍：几个智能体同时干活</h3><p class="tagline"><span class="tag tg-adv">先进</span><span class="tag tg-edu">课程</span>默认让几个智能体各做一遍再对拍或择优，是先进团队和本课程的做法，不是常态。</p><p>智能体便宜以后，同一件事可以让几个智能体同时做：用 git worktree 给每个智能体一个独立的工作目录，互不干扰。并行有三种用法：</p><div class="tw"><table><thead><tr><th>用法</th><th>怎么做</th><th>得到什么</th></tr></thead><tbody><tr><td>分工</td><td>一个任务拆成互不依赖的几块，各给一个智能体</td><td>更快，但审查和合并的负担也跟着涨</td></tr><tr><td>对拍</td><td>同一张卡、同一份考卷、同一份提示词，让三个智能体各做一份，比较公开接口快照</td><td>检验卡有没有把决定都钉住：三份接口逐行一样才算钉住；有不一样的地方，就是卡上漏写的决定</td></tr><tr><td>择优</td><td>同样做三份，挑考卷全过、改动最小、最好读的那份</td><td>质量更稳，成本翻几倍</td></tr></tbody></table></div><div class="answer"><span class="lb">这一部分的答案</span><p>先按风险选流程：低风险走最小闭环，普通改动写验收条件，高风险和共享接口才走完整的七个动作。课上每个任务都走全套，是为了打开黑盒、练出判断力。交付的证据以 CI 对具体提交的运行记录为准。</p></div><div class="bridge"><span class="lb">下一个问题</span><p>任务做完、PR 提出来了。它要经过哪些检查才能进主干？人在其中做什么？</p></div></section>
+<section class="part" id="sec-p5"><div class="parthead"><span class="big">5</span><div><p class="pn">第 5 部分</p><h2 id="p5">一个改动怎么进主干？</h2></div></div><p class="tagline"><span class="tag tg-adv">先进</span><span class="tag tg-pub">普遍</span>这一部分主要描述 Claude Code 团队的完整做法（先进）；每一层里哪些是普遍做法，表格里分别标出。</p><p>依据是 Claude Code 团队 2026 年 10 月的博客《How the Claude Code team does code review》。他们的目标写得很明确：<b>在不增加回滚和事故的前提下，让大多数 PR 最多只需要一个人参与</b>，这个人可以就是作者自己。这是一个先进团队的目标状态；多数企业的要求仍然是：重要分支必须经过 PR 和人工批准，敏感路径用 CODEOWNERS 保护，使用智能体并不会取消这些控制。</p><h3 id="s5-1"><span class="no">5.1</span>审查的目的变了</h3><p class="tagline"><span class="tag tg-pub">普遍</span></p><p>代码审查本来有两件事：在上线前发现问题；让团队互相了解代码。改动数量变多以后，“有没有人读过每一行”不再是好的衡量标准。更好的问题是：<b>这个改动可能出什么错，哪一种检查（自动的或人的）最适合抓住它？</b></p><p>这个问题也改变了审查发生的时间。以前审查是终点前的一道关卡；现在它越来越像拼写检查一样持续进行：改动在有人看之前，已经被智能体审过、改过至少一轮。</p><h3 id="s5-2"><span class="no">5.2</span>一个改动要过的几层</h3><figure class="fig"><div class="canvas"><svg viewBox="0 0 725 300" role="img" aria-label="一个改动进主干要经过的层" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="30" width="106" height="150" rx="9" class="bmt"/><text x="19" y="54" class="tmt" font-size="13" font-weight="700">提 PR 之前</text><text x="18" y="80" class="t2" font-size="10.5">智能体跑测试、</text><text x="18" y="98" class="t2" font-size="10.5">构建、lint；另一个</text><text x="18" y="116" class="t2" font-size="10.5">智能体重新审 diff</text><text x="63.0" y="168" class="tm" font-size="11" text-anchor="middle">自动</text><line x1="116" y1="105" x2="119.0" y2="105.0" class="ln"/><polygon points="126,105 119.0,101.4 119.0,108.6" class="ah"/><rect x="126" y="30" width="106" height="150" rx="9" class="baz"/><text x="135" y="54" class="taz" font-size="13" font-weight="700">每个 PR：CI</text><text x="134" y="80" class="t2" font-size="10.5">lint、类型、各平台</text><text x="134" y="98" class="t2" font-size="10.5">测试、构建</text><text x="134" y="116" class="t2" font-size="10.5">红了不能合并</text><text x="179.0" y="168" class="tm" font-size="11" text-anchor="middle">自动</text><line x1="232" y1="105" x2="235.0" y2="105.0" class="ln"/><polygon points="242,105 235.0,101.4 235.0,108.6" class="ah"/><rect x="242" y="30" width="106" height="150" rx="9" class="baz"/><text x="251" y="54" class="taz" font-size="13" font-weight="700">AI 审查</text><text x="250" y="80" class="t2" font-size="10.5">几个智能体找 bug</text><text x="250" y="98" class="t2" font-size="10.5">其他智能体投票</text><text x="250" y="116" class="t2" font-size="10.5">按严重程度排序</text><text x="295.0" y="168" class="tm" font-size="11" text-anchor="middle">自动</text><line x1="348" y1="105" x2="351.0" y2="105.0" class="ln"/><polygon points="358,105 351.0,101.4 351.0,108.6" class="ah"/><rect x="358" y="30" width="106" height="150" rx="9" class="baz"/><text x="367" y="54" class="taz" font-size="13" font-weight="700">安全审查</text><text x="366" y="80" class="t2" font-size="10.5">单独一遍</text><text x="366" y="98" class="t2" font-size="10.5">有未处理的发现</text><text x="366" y="116" class="t2" font-size="10.5">不能合并</text><text x="411.0" y="168" class="tm" font-size="11" text-anchor="middle">自动</text><line x1="464" y1="105" x2="467.0" y2="105.0" class="ln"/><polygon points="474,105 467.0,101.4 467.0,108.6" class="ah"/><rect x="474" y="30" width="106" height="150" rx="9" class="bpk"/><text x="483" y="54" class="tpk" font-size="13" font-weight="700">按风险找人</text><text x="482" y="80" class="t2" font-size="10.5">低：不用人</text><text x="482" y="98" class="t2" font-size="10.5">中：一个人</text><text x="482" y="116" class="t2" font-size="10.5">高：两个人</text><text x="527.0" y="168" class="tm" font-size="11" text-anchor="middle">人决定</text><line x1="580" y1="105" x2="583.0" y2="105.0" class="ln"/><polygon points="590,105 583.0,101.4 583.0,108.6" class="ah"/><rect x="590" y="30" width="106" height="150" rx="9" class="bor"/><text x="599" y="54" class="tor" font-size="13" font-weight="700">合并与之后</text><text x="598" y="80" class="t2" font-size="10.5">合并队列再跑一遍</text><text x="598" y="98" class="t2" font-size="10.5">开关、内部先用</text><text x="598" y="116" class="t2" font-size="10.5">分批发布、回滚</text><text x="643.0" y="168" class="tm" font-size="11" text-anchor="middle">恢复</text><rect x="10" y="200" width="705" height="80" rx="9" class="bsf"/><text x="26" y="226" class="t" font-size="13" font-weight="700">每一层都会漏掉一些，几层叠起来，很少有问题能全部穿过去；穿过去的，靠回滚兜底。</text><text x="26" y="252" class="t2" font-size="12">这是一个先进团队的完整流程。普遍水准是：CI 加一到两人审查、CODEOWNERS、分支保护，AI 审查作为建议。</text><text x="26" y="272" class="t2" font-size="12">审查器反复报同一类问题时，从源头修：改技能、加 lint 规则、更新 AGENTS.md 或 REVIEW.md。</text></svg></div><figcaption><b>图 4</b>一个改动从作者的电脑到用户手里要经过的几层检查（根据 Claude Code 团队 2026 年 10 月的工程博客整理）。</figcaption></figure><div class="tw"><table><thead><tr><th>层</th><th>做什么</th><th>你能马上用上的</th><th>标签</th></tr></thead><tbody><tr><td>提 PR 之前</td><td>智能体跑测试、构建、lint，贴出输出；再让另一个智能体在全新的上下文里审一遍 diff</td><td>verify 技能；review-diff 技能；Claude Code 的 <code>/code-review</code>、<code>/security-review</code></td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>CI</td><td>lint、类型、测试、构建、安全与依赖扫描；红了不能合并</td><td>本地和 CI 跑同一条质量门命令</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>AI 审查</td><td>普遍做法：AI 审查 diff，作为给人的建议。先进做法：几个智能体并行找 bug，再由其他智能体投票核实，只保留多数认为真实的发现</td><td>REVIEW.md 告诉审查器什么重要</td><td><span class="tag tg-pub">普遍</span><span class="tag tg-adv">先进</span></td></tr><tr><td>安全审查</td><td>单独一遍；有没处理的发现不能合并</td><td>每条发现要么修掉，要么写明理由关掉</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>按风险找人</td><td>见 5.3</td><td>CODEOWNERS 和分支保护</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>合并与之后</td><td>合并队列在最新主干上再跑一遍；新功能藏在开关后面、内部先用；分批发布；出问题一键回滚</td><td>小步提交，每一步都能回退</td><td><span class="tag tg-pub">普遍</span></td></tr></tbody></table></div><h3 id="s5-3"><span class="no">5.3</span>按风险决定要几个人看</h3><p class="tagline"><span class="tag tg-pub">普遍</span><span class="tag tg-adv">先进</span>按风险分级审查是普遍的；由 AI 分类器定档、低风险零人工合并是先进团队的做法。</p><div class="tw"><table><thead><tr><th>风险</th><th>例子</th><th>Claude Code 团队要几个人批准</th></tr></thead><tbody><tr><td>低</td><td>文档、文案、内部功能、藏在开关后面的新增功能</td><td>自动审查和安全检查全绿以后，不需要人（只限受信任的作者）<span class="tag tg-adv">先进</span></td></tr><tr><td>中</td><td>普通的产品改动；缓存、自动更新、系统提示词这类敏感区域</td><td>一个人</td></tr><tr class="hi"><td>高</td><td>风险最高的代码，以及少数永远需要两个人的路径</td><td>两个人</td></tr></tbody></table></div><ul><li><b>风险档由改动决定，不由作者决定。</b><span class="tag tg-pub">普遍</span>企业里通常由路径规则、服务等级、作者身份、合规要求共同决定。Claude Code 团队另外用一个 AI 分类器读改动、定档 <span class="tag tg-adv">先进</span>：分类器可能误判，也可能被改动里的恶意内容影响，所以只能作辅助。</li><li><b>只有受信任的作者才能走轻量路径。</b><span class="tag tg-adv">先进</span>在他们的流程里，不在信任名单上的作者一律需要第二个人批准。</li><li><b>智能体的批准永远不能代替人的批准。</b><span class="tag tg-pub">普遍</span>自动审查可以给建议，填不了要求人来批准的名额。</li><li><b>谁让智能体写的，谁就要负责。</b><span class="tag tg-pub">普遍</span>指挥智能体的人算作一个必须的审查者。</li><li><b>一次批准只对应一个提交。</b><span class="tag tg-pub">普遍</span>批准以后又来了新提交，要重新批准（常见的代码托管平台都能设置“新提交后撤销批准”）。</li><li><b>有些路径永远需要人</b><span class="tag tg-pub">普遍</span>：认证、计费、CI 和发布流程、安装程序，用 CODEOWNERS 和分支保护锁住。</li></ul><h3 id="s5-4"><span class="no">5.4</span>让审查收敛：轮数上限</h3><p class="tagline"><span class="tag tg-adv">先进</span><span class="tag tg-edu">课程</span>数字来自 Claude Code 团队；“三轮”在课上作为起点使用。</p><p>智能体作者和智能体审查者可以互相让对方一直忙下去。Claude Code 团队有一个 PR 一晚上来回审了五十多轮，直到作者喊停。他们回头查发现，审查器反复报的问题里约 59% 是第一轮之前就已经存在的老代码：审查器很少找到新 bug，只是每轮多找出几个旧的。于是他们改了规则：</p><div class="tw"><table><thead><tr><th>规则</th><th>效果（该团队内部 PR 的统计）</th></tr></thead><tbody><tr><td>三轮上限：三轮以后，审查器请作者退一步，重新考虑做法</td><td>一轮审查和修改就通过的比例从 65% 提高到 78%</td></tr><tr><td>前几轮以后只审新的 diff</td><td>需要五轮以上的 PR 从 8.9% 降到 1.5%</td></tr><tr><td>报一类问题，而不是一行问题，让作者把同类的都改掉</td><td>平均审查轮数从 2.08 降到 1.32</td></tr><tr><td>已经报过的问题不再重复报</td><td></td></tr></tbody></table></div><p>这条“三轮”和验证里的“反复修不好就找人”是同一个思路：<b>用“修不好的失败”来决定什么时候需要人</b>。具体是三轮还是五轮，按你团队的经验定。</p><h3 id="s5-5"><span class="no">5.5</span>REVIEW.md：告诉审查器什么重要</h3><p class="tagline"><span class="tag tg-pub">普遍</span><span class="tag tg-ver">版本</span>写一份审查要点是普遍做法；REVIEW.md 这个文件名和读取方式来自 Claude Code 的 Code Review。</p><p>REVIEW.md 由代码的所有者来写，告诉审查器（人或智能体）这部分代码里什么才算重要。好的 REVIEW.md 都很短：说清楚在这个仓库里“坏了”是什么样子，限制小问题的数量，列出可以跳过的路径，要求每条发现给出文件和行号作为证据，并要求总结第一句写数量、没问题就直说。</p><div class="code cfg"><div class="ch"><span class="tt">REVIEW.md 示例（按这门课的项目写）</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code><span class="k"># REVIEW.md：审查这个仓库时看什么</span>
+
+<span class="k">## 什么样算“坏了”</span>
+- 数据：口径和配置对不上；没核对指纹就读数据；禁用列进了模型。
+- 接口：docs/interfaces.md 里已有的行被改或被删。
+- 测试：考卷被改；断言被放宽；为了覆盖率 mock 不会发生的异常。
+
+<span class="k">## 怎么报</span>
+- 每条发现写明文件和行号作为证据，不要凭函数名猜。
+- 标明 Important（必须修）、Nit（小问题，最多 3 条）、Pre-existing（原本就有，不算作者的）。
+- 总结第一句写数量；没有要修的，直接说“没有要修的”。
+
+<span class="k">## 跳过</span>
+- uv.lock、docs/interfaces.md（由脚本生成）、data/ 下的任何文件。</code></pre></div><p>审查器反复报同一类问题时，从源头修：在技能里改、加一条 lint 规则，或者更新 AGENTS.md、REVIEW.md。规则也要放在改动碰不到的地方：Code Review 从主分支读 REVIEW.md，而不是从 PR 的改动里读。</p><h3 id="s5-6"><span class="no">5.6</span>人还负责什么</h3><p class="tagline"><span class="tag tg-pub">普遍</span></p><div class="tw"><table><thead><tr><th>人负责的</th><th>为什么交不出去</th></tr></thead><tbody><tr><td>决定做不做：方向、品味、范围</td><td>智能体让“开始做”变得很便宜，有些东西本来就不该落地</td></tr><tr><td>审查高风险代码：计费、权限、自动更新、CI 流程</td><td>一个漏掉的 bug 代价太大</td></tr><tr><td>审查会被别人照着抄的架构</td><td>一个模式会被复制几十次</td></tr><tr><td>读证据，并想清楚检查会漏掉什么</td><td>说不出这些检查会漏掉什么，就要求一次真正的审查，而不是快速批准</td></tr><tr><td>对结果负责</td><td>不管是谁敲的代码，上线的每个改动都有一个人负责</td></tr></tbody></table></div><p>代码审查的第二件事（让团队了解代码）不能丢。Claude Code 团队的做法是：想了解哪一块，就让智能体为那一块写一份讲解 <span class="tag tg-adv">先进</span>。这是有用的补充，但讲解本身也可能错，也替代不了团队的整体理解。</p><p>企业里更稳妥的做法是 <span class="tag tg-pub">普遍</span>：保留架构评审、代码所有权、值班轮换和关键代码的共读，智能体写的讲解作为补充。</p><div class="key"><span class="lb">“你落地的，你负责”</span><p><span class="tag tg-pub">普遍</span>你合并的中小改动出了问题，通常由你来修。前提是改动小、一切可回退、风险决定把关力度、回归能很快暴露，而且这不是追责：你修，是因为你最有上下文。</p></div><div class="answer"><span class="lb">这一部分的答案</span><p>一个改动进主干要过几层：提 PR 前的自我验证、CI、审查、安全检查、按风险找人、合并与分批发布，最后靠回滚兜底。普遍水准是 CI 加人工审查和 CODEOWNERS，AI 审查作为建议；AI 定风险档、低风险零人工合并是先进团队的做法。人负责决定做不做、看高风险改动、读证据、想清楚检查漏掉了什么，并对结果负责。</p></div><div class="bridge"><span class="lb">下一个问题</span><p>前面反复说“验证”。怎样才算验证过？测试该怎么组合，检查本身又怎么检查？</p></div></section>
+<section class="part" id="sec-p6"><div class="parthead"><span class="big">6</span><div><p class="pn">第 6 部分</p><h2 id="p6">怎样才算“验证过”？</h2></div></div><p class="tagline"><span class="tag tg-pub">普遍</span><span class="tag tg-adv">先进</span>这一部分结合 Claude Code 团队 2026 年 11 月的博客《How the Claude Code team thinks about verification》和这门课的工具。</p><p>Claude Code 团队的核心观点是：<b>验证闭环决定了你能放心交给智能体多少工作</b>。没有它，每样东西都得自己检查；有了它，才谈得上把更多工作交出去。他们同时并行几十个智能体 <span class="tag tg-adv">先进</span>，靠的就是这一点；对多数团队，先让一两个智能体的产出可靠，比并行更重要。</p><h3 id="s6-1"><span class="no">6.1</span>先避开两个坑</h3><p class="tagline"><span class="tag tg-pub">普遍</span></p><div class="tw"><table><thead><tr><th>坑</th><th>后果</th><th>办法</th></tr></thead><tbody><tr><td>测试不稳定（flaky）</td><td>智能体学会“再跑一次碰碰运气”，而不是去修代码</td><td>不许加 sleep、不许重试到碰巧通过；先<b>隔离</b>这条测试（不阻塞合并，但仍然在跑），指定负责人和修复期限。直接删掉会永久丢失这份回归保护</td></tr><tr><td>测试太慢</td><td>智能体跑得少，几批改动混在一起，出了问题难以定位</td><td>便宜的检查先跑；重的测试放到提交之前或 CI 上</td></tr></tbody></table></div><h3 id="s6-2"><span class="no">6.2</span>测试怎么组合</h3><p>没有哪一种测试适合所有系统。保持<b>单元、集成、契约、端到端测试的合理组合</b> <span class="tag tg-pub">普遍</span>，再按需要加几种针对性的检查：</p><div class="tw"><table><thead><tr><th>类型</th><th>做什么</th><th>为什么值得</th><th>标签</th></tr></thead><tbody><tr><td>单元、集成测试</td><td>函数和模块级别的行为</td><td>快、定位准，是测试组合的主体</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>契约测试</td><td>接口的名字、参数、返回、异常；服务之间的约定</td><td>跨团队、跨服务时最先坏的地方</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>端到端（用法）测试</td><td>按真实用户流程把系统跑一遍</td><td>很难被糊弄；Claude Code 团队偏爱这一类，但它慢、维护成本高，不是所有系统都适合多写</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>接口快照、守卫（架构）测试</td><td>把公开接口打印成固定格式逐行比；把仓库规矩写成测试</td><td>接口和规矩不靠人记</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>性质测试</td><td>写一条不可能被打破的约束，让工具生成大量输入去推翻它（Python 的 Hypothesis 等）</td><td>专找人想不到的边界情况；生成的输入不带写代码那个智能体的偏见</td><td><span class="tag tg-adv">先进</span><span class="tag tg-edu">课程</span></td></tr><tr><td>差分测试</td><td>迁移时，新旧系统喂同样的输入，比较输出</td><td>旧系统就是标准答案；这门课里，第 0 阶段的冻结数据就是标准答案</td><td><span class="tag tg-adv">先进</span></td></tr><tr><td>体检（变异测试）</td><td>用只错一处的实现考一考测试</td><td>检查“检查本身”：测试看起来全绿，不等于它能拦人</td><td><span class="tag tg-adv">先进</span><span class="tag tg-edu">课程</span></td></tr></tbody></table></div><h3 id="s6-3"><span class="no">6.3</span>验证就是把改动真正跑起来</h3><p class="tagline"><span class="tag tg-pub">普遍</span><span class="tag tg-ver">版本</span>改完要真跑一次是普遍的；写成 verify 技能是某些工具的用法。</p><p>端到端地把应用跑起来，比只看测试更接近真实：没人会不在模拟器里试一下就发布手机端的改动，智能体也一样。Claude Code 团队的做法是把“怎么启动、怎么跑”写成一个叫 verify 的技能放在仓库里，智能体提交前会用它。</p><p>这门课的项目是命令行和训练流水线，所以 verify 技能里的“跑起来”就是：用测试配置跑一次 <code>drisk prepare</code>、<code>drisk train</code>，看退出码和关键数字（见第 3.5 节的模板）。</p><h3 id="s6-4"><span class="no">6.4</span>把检查组织成一个系统</h3><div class="tw"><table><thead><tr><th>做法</th><th>说明</th><th>标签</th></tr></thead><tbody><tr><td>反复修不好就找人</td><td>智能体跑检查、尝试修复，同一项检查几轮还没通过，就停下来请人。Claude Code 团队用三轮</td><td><span class="tag tg-adv">先进</span><span class="tag tg-edu">课程</span></td></tr><tr><td>检查由代码的所有者来写</td><td>并不断打磨，直到它能标出所有者自己会标出的问题</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>可靠性清单按 diff 触发</td><td>Claude Code 团队维护一份 39 条的清单，每条都有一个能从 diff 里读出来的触发条件；每次只检查匹配的那几条，通常 3 到 10 条</td><td><span class="tag tg-adv">先进</span></td></tr><tr><td>改动不能修改评判它的检查</td><td>检查规则从主分支、受信任的配置里读；测试、CI 脚本、hooks、构建配置受 CODEOWNERS 保护</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>一次批准只对应一个提交</td><td>审查期间又有新推送，批准就作废</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>便宜的检查先跑</td><td>提 PR 之前在本地跑完测试、构建、lint</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>新的门禁先观察，再强制</td><td>新门禁先只记录“本来会拦下谁”，看过误报再真正拦截</td><td><span class="tag tg-pub">普遍</span></td></tr></tbody></table></div><h3 id="s6-5"><span class="no">6.5</span>检查检查者</h3><p class="tagline"><span class="tag tg-adv">先进</span><span class="tag tg-edu">课程</span></p><p>审查器、测试、门禁本身也会出错。Claude Code 团队把过去引发事故的 PR 和回滚收集起来，请熟悉那块代码的工程师确认每个 bug，组成评测集；审查器每天对它跑一遍，每改一次审查器都要重新打分，分数涨了才保留。他们还分别统计各阶段的召回率，看系统有没有把已经找到的 bug 又弄丢。这需要相当的投入，是先进团队的做法。</p><p>噪音也要量：把审查器留下的每条评论，按作者的反应分类（修了、说它错了、说是故意的、觉得不重要）。噪音对智能体作者代价更大：人看一眼就能忽略一个小问题，智能体会去改它，于是多一个提交、多一轮审查。</p><p>这门课里对应的就是<b>考卷体检</b> <span class="tag tg-edu">课程</span>：错误实现库是评测集，抓住率是分数；体检放过了哪个错误实现，就给考卷补哪一条测试。规模小得多，道理相同。</p><h3 id="s6-6"><span class="no">6.6</span>把漏网的问题变成规则</h3><div class="tw"><table><thead><tr><th>来源</th><th>怎么变成规则</th><th>规则放哪</th><th>标签</th></tr></thead><tbody><tr><td>事故和回滚</td><td>事故复盘，问“哪一层本该抓住它”</td><td>测试、门禁、REVIEW.md</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>人工审查意见</td><td>某个模式在多个 PR 里出现、并且能从 diff 识别，才写成规则；Claude Code 团队还先让几个智能体尝试推翻它，再由人批准</td><td>REVIEW.md、lint 规则</td><td><span class="tag tg-pub">普遍</span><span class="tag tg-adv">先进</span></td></tr><tr><td>体检放过的错误实现</td><td>给考卷补一条测试，再体检一次</td><td>tests/exam/</td><td><span class="tag tg-edu">课程</span></td></tr><tr><td>对拍发现的不一致</td><td>设计卡上补那个漏写的决定</td><td>docs/cards/</td><td><span class="tag tg-edu">课程</span></td></tr><tr><td>智能体同样的错犯了第二次</td><td>写进说明文件或技能</td><td>AGENTS.md、技能</td><td><span class="tag tg-pub">普遍</span></td></tr></tbody></table></div><p>规则也要修剪：测试套件、验证步骤、说明文件只会越积越多，要定期整理，删掉已经没用的，让留下来的每一条都值得跑。</p><div class="answer"><span class="lb">这一部分的答案</span><p>验证不是“测试越多越好”，而是一个系统：先避开不稳定和太慢两个坑（不稳定的测试隔离而不是删除）；保持单元、集成、契约、端到端的合理组合，再按需加性质、差分、快照和守卫测试；检查放在改动碰不到的地方；漏网的问题变成规则，规则定期修剪。事故评测集和体检是“检查检查者”，前者是先进团队的投入，后者是课上的小规模练习。</p></div><div class="bridge"><span class="lb">下一个问题</span><p>这些做法怎么从一个人开始，慢慢变成一个团队、一个组织的习惯？</p></div></section>
+<section class="part" id="sec-p7"><div class="parthead"><span class="big">7</span><div><p class="pn">第 7 部分</p><h2 id="p7">个人、团队、组织怎么一步步落地？</h2></div></div><p>不要试图一次把整套东西搬进团队。下面先给最小的起点，再按时间排，每一步都能单独带来好处。</p><h3 id="s7-1"><span class="no">7.1</span>最小可行起点：六件事</h3><p class="tagline"><span class="tag tg-pub">普遍</span>企业准备引入编程智能体时，先做好这六件就够了。</p><ol><li>一份短而准确的 AGENTS.md：项目是什么、怎么算完成、绝对不要做什么。</li><li>本地与 CI 共用的一条质量门命令。</li><li>分支保护和 CODEOWNERS：重要分支必须经过 PR 和人工批准，敏感路径必须由指定的人批准。</li><li>包含“怎么验证的、风险、怎么回退”的 PR 模板。</li><li>智能体的最小权限、沙箱和审计记录。</li><li>建立基线：引入之前先量一次第 7.2 节的指标，之后才知道是变好了还是变坏了。</li></ol><h3 id="s7-2"><span class="no">7.2</span>该量什么，别把什么当成绩</h3><p class="tagline"><span class="tag tg-pub">普遍</span></p><div class="tw"><table><thead><tr><th>该量的</th><th>为什么</th></tr></thead><tbody><tr><td>交付周期（从开始到上线）</td><td>整条链路快了没有，而不只是写代码快了</td></tr><tr><td>审查等待时间</td><td>人的注意力是不是成了新瓶颈</td></tr><tr><td>返工</td><td>智能体写的东西有多少要推倒重来</td></tr><tr><td>变更失败率</td><td>上线的改动里有多少引发问题、需要回滚或热修</td></tr><tr><td>线上缺陷</td><td>用户实际遇到的问题</td></tr><tr><td>恢复时间</td><td>出了问题多快能恢复</td></tr><tr><td>每个有效改动的成本</td><td>包括模型调用、CI 和人的时间</td></tr></tbody></table></div><div class="key"><span class="lb">别当成绩的</span><p><b>AI 写的代码占比、PR 数量、同时运行的智能体数量、生成了多少行代码。</b>这些数字很容易涨，涨了也不说明交付变好了，甚至可能掩盖问题：DORA 的研究发现，AI 让吞吐量上去的同时，交付的不稳定性也在上升。Claude Code 团队自己也是这样量的：他们关心的是人的时间，并用回滚率和事故率做护栏，<b>如果它们涨了，就说明没有省下时间，只是把审查的时间挪到了修 bug 上</b>。</p></div><h3 id="s7-3"><span class="no">7.3</span>按时间推进</h3><div class="tw"><table><thead><tr><th>阶段</th><th>做什么</th><th>做完以后多了什么</th><th>标签</th></tr></thead><tbody><tr><td>第一周（个人）</td><td>写一份短的 AGENTS.md；写一个 verify 技能；不清楚的任务先要计划再动手；交付要求贴命令输出</td><td>智能体不再每次从零理解项目；“做完了”变成“这是证据”</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>第一个月（团队）</td><td>质量门在本地和 CI 跑同一条命令；PR 模板加“怎么验证的、风险、怎么回退”；共享接口写设计文档、先写验收测试；加一份审查要点</td><td>同一个需求，每个人得到同样的接口；审查从读代码变成读证据</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>第一个季度（团队到组织）</td><td>引入 AI 审查，先在一个仓库调几周再推广；写下风险分档，从严开始、有证据再放宽；高风险路径用 CODEOWNERS 锁住</td><td>人的注意力集中在风险上</td><td><span class="tag tg-pub">普遍</span></td></tr><tr><td>更进一步</td><td>AI 定风险档、低风险零人工合并；事故评测集每天给审查器打分；大规模并行智能体</td><td>更多工作可以交给机器，但需要很好的回滚和监控</td><td><span class="tag tg-adv">先进</span></td></tr><tr><td>持续</td><td>量第 7.2 节的指标，用回滚率和事故率做护栏；定期修剪规则</td><td>知道这套东西是在省时间，还是只把时间挪到了修 bug 上</td><td><span class="tag tg-pub">普遍</span></td></tr></tbody></table></div><h3 id="s7-4"><span class="no">7.4</span>进了新公司，第一周看什么</h3><div class="chk"><p class="lb">进一个新团队，先找这几样东西（找不到的，就是你可以帮团队补上的）</p><ul><li>说明文件：AGENTS.md、CLAUDE.md 或公司自己的同类文件。读一遍，知道“怎么算完成”。</li><li>质量门：一条命令判定合格不合格。先在本地跑通它，再看 CI 上是怎么跑的。</li><li>允许用哪些模型和工具、哪些代码和数据不能发出去。</li><li>PR 模板和审查规则：审查要点、CODEOWNERS、风险分档。</li><li>设计文档和决策记录：为什么这样设计，在哪里能查到。</li><li>权限边界：智能体能做什么、不能做什么；密钥放在哪。</li></ul></div><div class="answer"><span class="lb">这一部分的答案</span><p>先做好六件事：短的 AGENTS.md、共用的质量门、分支保护和 CODEOWNERS、PR 模板、智能体的最小权限与审计、指标基线。量交付周期、审查等待、返工、变更失败率、线上缺陷、恢复时间和成本；AI 代码占比、PR 数量、智能体数量不是成绩。先进团队的做法，等基础和需要都到了再考虑。</p></div><div class="bridge"><span class="lb">下一个问题</span><p>这门课的做法和企业里的做法，哪些一样，哪些不一样？</p></div></section>
+<section class="part" id="sec-p8"><div class="parthead"><span class="big">8</span><div><p class="pn">第 8 部分</p><h2 id="p8">教学和企业有什么不同？</h2></div></div><p>这门课用的是同一套思路，但为了教学做了几处调整。知道差别在哪，进公司以后就知道哪些可以原样照搬、哪些要换个做法。</p><div class="tw"><table><thead><tr><th>方面</th><th>课上</th><th>企业里</th><th>为什么不同</th></tr></thead><tbody><tr><td>流程的重量</td><td>每个任务都走完整的七个动作</td><td>按风险选：普通改动写验收条件，高风险和共享接口才走全套</td><td>课上练判断力；企业里要平衡成本</td></tr><tr><td>设计卡和考卷</td><td>老师写好发给大家，学生学会读、学会对照，再学会让智能体起草</td><td>由“要用它的人”（代码所有者、下游团队）写，只给重要的改动写</td><td>先学会读，才会写</td></tr><tr><td>体检</td><td>用老师的参考答案造错误实现，在交给智能体之前做</td><td>少数团队在实现上做变异测试</td><td>企业里没有现成的参考答案</td></tr><tr><td>提示词</td><td>给出完整的计划提示词和执行提示词，照抄就能用</td><td>团队有模板和技能，每个人按任务写</td><td>先照着做，再自己写</td></tr><tr><td>证据</td><td>本地命令输出，老师复跑</td><td>CI 对具体提交的运行记录</td><td>课上没有服务器端 CI</td></tr><tr><td>审查</td><td>老师看五样证据</td><td>CI 加人工审查和 CODEOWNERS，按风险分层</td><td>课上的改动都在一个人的仓库里</td></tr><tr><td>失败</td><td>停下来问老师</td><td>停下来找代码所有者或值班的人</td><td>一样：修不好就找人</td></tr><tr><td>数据</td><td>冻结的数据和指纹，结果逐位可复现</td><td>数据在变，靠数据清单和指纹追踪</td><td>可复现是教学和审计的共同需要</td></tr></tbody></table></div><div class="key"><span class="lb">为什么课上要“重”，企业里可以“轻”</span><p><span class="tag tg-edu">课程</span>新人最大的风险不是慢，而是<b>不知道智能体做对了没有</b>。每个任务都写设计卡、出考卷、做体检，看起来繁琐，练的却是三种在任何公司都值钱的能力：把需求说清楚、把“对”写成能运行的判断、看出一份检查能拦住什么拦不住什么。</p><p>有了这三种能力，进企业以后按风险省步骤，你知道省掉的是什么、风险落在哪里；没有这三种能力，就只能把结果交给智能体和运气。</p></div><p><b>可以原样带走的</b> <span class="tag tg-pub">普遍</span>：规矩写进仓库；说明和强制分开；先写验收条件；计划先行；小步、可回退；交付带证据；漏网的变成规则。</p><p><b>要按风险选用的</b> <span class="tag tg-edu">课程</span>：完整的设计卡、独立出题的考卷、体检、三份对拍。它们在共享接口、复杂业务、高风险改动上仍然很值。</p><p><b>知道就好、别照搬的</b> <span class="tag tg-adv">先进</span>：AI 定风险档、零人工合并、事故评测集、几十个智能体并行。</p><div class="answer"><span class="lb">这一部分的答案</span><p>课上用的是同一套思路，但更“重”：每个任务都走全套，是为了练出说清需求、写出判据、判断检查强弱这三种能力。企业里按风险选流程，证据以 CI 为准，审查按风险分层。</p></div><div class="bridge"><span class="lb">下一个问题</span><p>最后：接下来几年，什么可能会变，什么不会变？</p></div></section>
+<section class="part" id="sec-p9"><div class="parthead"><span class="big">9</span><div><p class="pn">第 9 部分</p><h2 id="p9">接下来几年可能会怎么变？</h2></div></div><h3 id="s9-1"><span class="no">9.1</span>正在出现的迹象</h3><p class="tagline"><span class="tag tg-adv">先进</span>下面是在先进团队和工具里看到的迹象，不是已经普及的事实。</p><div class="tw"><table><thead><tr><th>迹象</th><th>现在能看到的</th><th>对你意味着什么</th></tr></thead><tbody><tr><td>更多智能体在后台工作</td><td>智能体在 Slack 里被叫起来干活、晚上自己处理 PR 上的审查意见；Claude Code 有定时运行的 routines</td><td>“分活、看证据”的能力越来越重要</td></tr><tr><td>工具之间互相调用</td><td>DeepSeek Harness 可以把 Claude Code、Codex 当作子智能体调用；技能有开放格式</td><td>仓库尽量保持工具中立：规矩和判据放在多数工具都认的地方</td></tr><tr><td>更多改动零人工合并</td><td>少数团队已经让所有者决定哪些低风险改动只靠自动检查就能合并</td><td>风险分档、回滚能力、审计会更重要</td></tr><tr><td>验收测试和评测集成为核心资产</td><td>审查器每天对着事故评测集打分；接口快照由测试守着</td><td>写清楚“要什么”、写出能验证的检查，是越来越值钱的能力</td></tr></tbody></table></div><h3 id="s9-2"><span class="no">9.2</span>不会变的东西</h3><ul><li><b>有人对结果负责。</b>不管代码是谁敲的，上线的每一个改动都有一个人签字。</li><li><b>决定要有人做。</b>做不做、做成什么样、接口长什么样，模型可以建议，不能替你决定。</li><li><b>小步、可回退。</b>改动越快，回退能力越重要。</li><li><b>证据胜过信心。</b>“我觉得没问题”在任何时代都不是验收标准。</li><li><b>基础决定放大的方向。</b>AI 放大的是团队已有的长处和问题。</li></ul><div class="key"><span class="lb">给你的一句话</span><p>工具会换，模型会换，提示词的写法也会换，先进团队的做法也会一批批变成普遍做法或被放弃。<b>把决定写清楚、把能验证的交给机器、把注意力花在风险上、对结果负责</b>，这几件事在可以预见的将来都不会过时。</p></div></section>
+<section class="part" id="sec-pA"><div class="parthead"><span class="big">A</span><div><p class="pn">附录</p><h2 id="pA">附录 A：模板合集</h2></div></div><p>全部模板都按这门课的项目写，换成你自己的项目时改掉项目相关的部分即可。代码块右上角都可以复制。模板本身的标签：AGENTS.md、PR 模板 <span class="tag tg-pub">普遍</span>；CLAUDE.md、技能 <span class="tag tg-ver">版本</span>；设计卡、计划与执行提示词 <span class="tag tg-edu">课程</span>。</p><div class="code cfg"><div class="ch"><span class="tt">AGENTS.md</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code><span class="k"># AGENTS.md：给编程智能体（和新同事）的规矩</span>
+
+&gt; 只写每次开工都要知道的事。多步骤的流程写成技能（.agents/skills/），某个模块的细节写进它的模块卡（docs/cards/）。
+
+<span class="k">## 一、这是什么项目</span>
+- 一句话说明项目；三个包各管什么；依赖方向（谁不许导入谁）。
+- 读接口先看 docs/interfaces.md：里面的名字、参数、返回类型就是已有接口，只能用、不能改。
+
+<span class="k">## 二、怎么算完成</span>
+- 唯一标准：<span class="s">`uv run python scripts/ci.py`</span> 全绿。
+- 跑质量门前先 <span class="s">`uv run ruff format .`</span> 和 <span class="s">`uv run ruff check --fix .`</span>。
+- 交付时贴出命令和输出原文；验证不了的话不写。
+
+<span class="k">## 三、绝对不要做</span>
+1. 不改 tests/exam/ 下的考卷、docs/cards/ 下的模块卡、门槛和分层契约；觉得它们有问题，停下来说明。
+2. 不删除、不放宽已有断言；不写 type: ignore、noqa、pragma: no cover。
+3. 不加卡上没有的公开名字（别名、兼容层、预留函数、TODO）。
+4. 加依赖只用 uv add，不手改 uv.lock；密钥不进 Git。
+
+<span class="k">## 四、怎么干活</span>
+1. 开工先读：本文件、这一步的模块卡、这一步的考卷。
+2. 先跑一次考卷，说清哪些红、为什么红，列出计划，等人确认再动手。
+3. 每改一轮：考卷 → 格式化 → 质量门。
+4. 同一项检查修了三轮还红，停下来报告：贴出失败输出和试过的办法。要改范围以外的文件，也先停下来。
+5. 交付顺序：改了哪些文件；git status --short 与 git diff --stat 原文；考卷和质量门的最后几行原文。
+
+<span class="k">## 五、仓库约定</span>
+- 目录：考卷 tests/exam/，模块卡 docs/cards/，决策 docs/adr/，步骤说明 docs/steps/（目标、验收、不做三行）。
+- 运行时依赖 <span class="s">`uv add --package &lt;发行名&gt;`</span>，开发工具 <span class="s">`uv add --dev`</span>。
+- 测试数据在测试里现造，不读 data/ 下的真实文件。
+
+<span class="k">## 六、各步骤追加的规则</span>
+（每一步做完，在这里追加这一步留下的规矩；不提前写后面步骤的规则。）</code></pre></div><div class="code cfg"><div class="ch"><span class="tt">CLAUDE.md</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code>@AGENTS.md
+
+<span class="k">## 只给 Claude Code 的补充</span>
+- 改 packages/core/ 之前先进 plan mode，计划经人确认再动手。
+- 交付前运行 verify 技能（.claude/skills/verify）。</code></pre></div><div class="code cfg"><div class="ch"><span class="tt">.agents/skills/verify/SKILL.md</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code>---
+name: verify
+description: 提交前验证本次改动：跑这一步的考卷、质量门，必要时把命令行跑一遍做冒烟测试。用户说“验证一下”“提交前检查”或准备提交时使用。
+---
+
+<span class="k"># verify：提交前的验证</span>
+
+按顺序做，每一步贴出命令和输出的最后几行，不要只说“通过了”。
+
+1. 找到这一步的考卷：看 docs/steps/ 里最新一步的“验收”行，或问人。运行：
+   <span class="s">`uv run pytest tests/exam/&lt;这一步的考卷&gt; -q`</span>
+2. 格式化并跑质量门：
+   <span class="s">`uv run ruff format . &amp;&amp; uv run ruff check --fix . &amp;&amp; uv run python scripts/ci.py`</span>
+3. 如果这一步改了命令行（drisk prepare / drisk train），用测试配置真跑一次，确认退出码是 0、关键输出和卡上写的一致。
+4. 检查有没有越界：
+   <span class="s">`git diff --stat`</span>（只动了范围里的文件）
+   <span class="s">`git diff --exit-code -- tests/exam docs/cards`</span>（考卷和卡没被改，应当没有输出）
+5. 任何一步失败：修复后从第 1 步重来。同一项失败三轮还没修好，停下来，贴出失败输出和已经试过的办法。</code></pre></div><div class="code cfg"><div class="ch"><span class="tt">REVIEW.md</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code><span class="k"># REVIEW.md：审查这个仓库时看什么</span>
+
+<span class="k">## 什么样算“坏了”</span>
+- 数据：口径和配置对不上；没核对指纹就读数据；禁用列进了模型。
+- 接口：docs/interfaces.md 里已有的行被改或被删。
+- 测试：考卷被改；断言被放宽；为了覆盖率 mock 不会发生的异常。
+
+<span class="k">## 怎么报</span>
+- 每条发现写明文件和行号作为证据，不要凭函数名猜。
+- 标明 Important（必须修）、Nit（小问题，最多 3 条）、Pre-existing（原本就有，不算作者的）。
+- 总结第一句写数量；没有要修的，直接说“没有要修的”。
+
+<span class="k">## 跳过</span>
+- uv.lock、docs/interfaces.md（由脚本生成）、data/ 下的任何文件。</code></pre></div><div class="code cfg"><div class="ch"><span class="tt">设计卡 docs/cards/</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code><span class="k"># 设计卡：&lt;步骤或模块名&gt;</span>
+
+<span class="k">## 1. 能力：做完以后多了什么能力（一句能验证的话）</span>
+<span class="k">## 2. 谁会用它：调用示例（后面的功能会怎样调用，三五行代码）</span>
+<span class="k">## 3. 位置：放在哪个包、哪个模块；谁能导入它、它不许导入谁；新建、修改哪些文件</span>
+<span class="k">## 4. 接口：名字、参数、返回类型、异常、报错文字（逐字）；会用到哪些已有接口</span>
+<span class="k">## 5. 不变量：无论怎么实现都必须成立的事（口径、数字、顺序、精度），每条写一句为什么</span>
+<span class="k">## 6. 证明：考卷是哪些测试；跑哪些命令；期望看到什么数字</span>
+<span class="k">## 7. 边界：这一步明确不做什么（留给哪一步）</span>
+<span class="k">## 8. 停点：遇到什么情况，智能体应该停下来问人</span>
+<span class="k">## 9. 审查项：考卷查不了、要人看 diff 的事</span></code></pre></div><div class="code py pw"><div class="ch"><span class="tt">计划提示词</span><span class="lang">提示词</span><button type="button" class="copy">复制</button></div><pre><code><span class="k">【只读，先别写代码】</span>你要在 &lt;仓库&gt; 里完成 &lt;这一步&gt;。
+先读：AGENTS.md、docs/interfaces.md、docs/cards/&lt;这一步的卡&gt;、tests/exam/&lt;这一步的考卷&gt;。
+读完以后不要改任何文件，用不超过 20 行回答：
+1. 要新建、修改哪些文件（逐个列出，标明新建或修改）；
+2. 每个新的公开类、函数、常量：名字、参数、返回类型、会抛什么；
+3. 会用到哪些已有接口；
+4. 打算怎么证明做对了：跑哪些命令，期望看到什么；
+5. 你认为不该碰的东西，以及没看懂或觉得有矛盾的地方。
+我确认以后你再动手。</code></pre></div><div class="code py pw"><div class="ch"><span class="tt">执行提示词</span><span class="lang">提示词</span><button type="button" class="copy">复制</button></div><pre><code><span class="k">【任务】</span>&lt;这一步&gt;：让 &lt;文件&gt; 符合设计卡 docs/cards/&lt;卡&gt;，考卷 tests/exam/&lt;考卷&gt; 全部通过；卡上的审查项一并做完。
+<span class="k">【为什么】</span>（一句话：后面谁会怎样用它，所以哪些东西不能再变）
+<span class="k">【范围】</span>（能改的文件；要加依赖就写明 uv add 命令）
+<span class="k">【先做】</span>按 AGENTS.md 第四节开工：照刚才确认过的计划改。
+<span class="k">【停下】</span>同一项检查修了三轮还红；要改范围以外的文件；觉得卡或考卷本身有问题。停下来说明，不要绕过。</code></pre></div><div class="code cfg"><div class="ch"><span class="tt">.github/pull_request_template.md</span><span class="lang">Markdown</span><button type="button" class="copy">复制</button></div><pre><code><span class="k">## 做了什么</span>
+（一两句：对应哪条需求、哪张设计卡）
+
+<span class="k">## 怎么验证的</span>
+- CI 运行链接（对应提交 SHA：……）：
+- 考卷 / 新增测试：
+- 冒烟测试 / 截图：
+
+<span class="k">## 风险</span>
+（会影响谁；属于低 / 中 / 高哪一档；有没有碰到需要指定的人批准的路径）
+
+<span class="k">## 怎么回退</span>
+（回退这个提交就行？还是要关一个开关、恢复一份配置？）
+
+<span class="k">## 智能体参与情况</span>
+（哪些是智能体写的；谁让它写的、谁读过证据）</code></pre></div></section>
+<section class="part" id="sec-pB"><div class="parthead"><span class="big">B</span><div><p class="pn">附录</p><h2 id="pB">附录 B：术语</h2></div></div><div class="tw"><table><thead><tr><th>术语</th><th>意思</th></tr></thead><tbody><tr><td>编程智能体（coding agent）</td><td>能读写文件、运行命令、自己循环修改直到完成任务的 AI 工具</td></tr><tr><td>harness</td><td>把模型变成智能体的那一层：组织上下文、调用工具、跑循环、保存状态。DeepSeek Harness、Claude Code 都是 harness</td></tr><tr><td>AGENTS.md</td><td>很多编程智能体都支持的项目说明文件约定</td></tr><tr><td>技能（skill）</td><td>一个文件夹加一个 SKILL.md，写一类任务的流程；用到才加载；有开放格式，各工具支持程度不同</td></tr><tr><td>验收条件</td><td>这个改动做到什么程度算完成，最好能写成测试</td></tr><tr><td>设计卡 / 模块卡 <span class="tag tg-edu">课程</span></td><td>本课程的名字：写下别人会依赖的决定，包括调用示例、接口、不变量、验收</td></tr><tr><td>考卷 <span class="tag tg-edu">课程</span></td><td>本课程的名字：在实现之前进仓库、由人维护、智能体只读的测试</td></tr><tr><td>体检 / 变异测试</td><td>用只错一处的实现考一考测试，看它能不能拦住</td></tr><tr><td>对拍 <span class="tag tg-edu">课程</span></td><td>同一套材料让几个智能体各做一份，比较公开接口，找出设计卡上漏写的决定</td></tr><tr><td>质量门</td><td>一条命令判定仓库合格不合格</td></tr><tr><td>风险分档</td><td>按改动的风险决定审查力度和要几个人批准</td></tr><tr><td>DORA</td><td>Google Cloud 主持的软件交付研究项目，每年发布行业报告</td></tr></tbody></table></div></section>
+<section class="part" id="sec-pC"><div class="parthead"><span class="big">C</span><div><p class="pn">附录</p><h2 id="pC">附录 C：参考资料</h2></div></div><div class="tw"><table><thead><tr><th>资料</th><th>作者与来源</th><th>链接</th></tr></thead><tbody><tr><td>How the Claude Code team does code review</td><td>Addy Osmani、Morgan Westlee Lunt、Qing Wang，claude.dev 博客，2026-10-15</td><td><a href="https://claude.dev/blog/solving-code-review-at-anthropic/">https://claude.dev/blog/solving-code-review-at-anthropic/</a></td></tr><tr><td>How the Claude Code team thinks about verification</td><td>Addy Osmani，claude.dev 博客，2026-11-16</td><td><a href="https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/">https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/</a></td></tr><tr><td>2025 DORA State of AI-assisted Software Development</td><td>Google Cloud DORA，2025-09</td><td><a href="https://cloud.google.com/resources/content/2025-dora-ai-assisted-software-development-report">https://cloud.google.com/resources/content/2025-dora-ai-assisted-software-development-report</a></td></tr><tr><td>How Claude remembers your project（CLAUDE.md、AGENTS.md、规则）</td><td>Claude Code 官方文档</td><td><a href="https://code.claude.com/docs/en/memory">https://code.claude.com/docs/en/memory</a></td></tr><tr><td>Extend Claude with skills</td><td>Claude Code 官方文档</td><td><a href="https://code.claude.com/docs/en/skills">https://code.claude.com/docs/en/skills</a></td></tr><tr><td>Agent Skills 开放格式</td><td>agentskills.io</td><td><a href="https://agentskills.io">https://agentskills.io</a></td></tr><tr><td>DeepSeek Harness 仓库与 AGENTS.md</td><td>deepseek-ai/deepseek-harness（开发者预览）</td><td><a href="https://github.com/deepseek-ai/deepseek-harness">https://github.com/deepseek-ai/deepseek-harness</a></td></tr></tbody></table></div><p>两个工具的具体配置（文件位置、命令、权限）以你所用版本的官方文档为准；本教程按 2026 年 11 月的资料整理。</p></section>
+
+<footer class="foot">
+<p>本教程依据 Claude Code 团队的两篇工程博客（2026 年 10 月、11 月）、DORA 2025 年行业报告、Claude Code 官方文档，以及 DeepSeek Harness 的仓库、文档和社区资料整理，2026 年 11 月核对。修订版吸收了外部评审意见：每条做法标明是大众水准、先进团队的探索、本课程的练习还是版本相关的用法；先进团队的数字是其自行披露的内部数据，不代表行业平均；三轮、两百行、三个智能体等阈值是经验起点。两个工具的具体配置以你所用版本的官方文档为准。同步脚本和守卫测试在编写时实际运行过。</p>
+</footer>
+</main>
+</div>
+<script>
+
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* 目录：手机上折叠 */
+  var toc = $("#toc"), tocBtn = $("#tocBtn");
+  if (tocBtn) {
+    tocBtn.addEventListener("click", function () {
+      var open = toc.classList.toggle("open");
+      tocBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    toc.addEventListener("click", function (e) {
+      if (e.target.closest("a") && window.matchMedia("(max-width:1040px)").matches) {
+        toc.classList.remove("open"); tocBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  /* 进度条 + 当前位置 */
+  var bar = $("#bar"), crumb = $("#crumb");
+  var links = $$(".toc a[href^='#']");
+  var lastCur = -1;
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    if (bar) bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+    var cur = -1;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i] && targets[i].getBoundingClientRect().top < 120) cur = i;
+    }
+    links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+    if (cur >= 0 && cur !== lastCur && toc && !window.matchMedia("(max-width:1040px)").matches) {
+      var la = links[cur], tr = toc.getBoundingClientRect(), ar = la.getBoundingClientRect();
+      if (ar.top < tr.top + 40 || ar.bottom > tr.bottom - 40) toc.scrollTop += ar.top - tr.top - tr.height / 3;
+    }
+    lastCur = cur;
+    if (cur >= 0 && crumb) {
+      var a = links[cur];
+      var l1 = a.closest(".l1");
+      var top = l1 ? l1.querySelector(":scope > a span:last-child") : null;
+      var t = top ? top.textContent : "";
+      var no = a.querySelector(".no");
+      var sub = a.closest(".l2") ? (no ? no.textContent + "　" : "") + a.textContent.replace(no ? no.textContent : "", "") : "";
+      crumb.innerHTML = t ? "<b>" + t + "</b>" + (sub ? "　" + sub : "") : "";
+    }
+  }
+  var ticking = false;
+  window.addEventListener("scroll", function () {
+    if (!ticking) { window.requestAnimationFrame(function () { onScroll(); ticking = false; }); ticking = true; }
+  }, { passive: true });
+  onScroll();
+
+  /* 复制代码 */
+  function copyText(t, btn) {
+    var done = function () { var o = btn.textContent; btn.textContent = "已复制"; setTimeout(function () { btn.textContent = o; }, 1200); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(t).then(done, function () { fallback(t); done(); });
+    } else { fallback(t); done(); }
+  }
+  function fallback(t) {
+    var ta = document.createElement("textarea");
+    ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) { /* 忽略 */ }
+    document.body.removeChild(ta);
+  }
+  $$(".code .copy").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var pre = b.closest(".code").querySelector("pre");
+      copyText(pre.innerText, b);
+    });
+  });
+
+  /* 表格：复制为 Markdown */
+  function mdInline(node) {
+    var out = "";
+    Array.prototype.forEach.call(node.childNodes, function (n) {
+      if (n.nodeType === 3) { out += n.nodeValue; return; }
+      if (n.nodeType !== 1) return;
+      var tag = n.tagName.toLowerCase();
+      if (tag === "code") {
+        var t = n.textContent;
+        out += t.indexOf("`") >= 0 ? "`` " + t + " ``" : "`" + t + "`";
+      } else if (tag === "b" || tag === "strong") {
+        var inner = mdInline(n).trim();
+        if (inner) out += "**" + inner + "**";
+      } else if (tag === "a") {
+        out += "[" + mdInline(n).trim() + "](" + (n.getAttribute("href") || "") + ")";
+      } else if (tag === "br") {
+        out += "<br>";
+      } else if (n.classList.contains("pill")) {
+        var next = n.nextSibling;
+        out += n.textContent + (next && next.nodeType === 1 && next.classList.contains("pill") ? " " : "");
+      } else {
+        out += mdInline(n);
+      }
+    });
+    return out;
+  }
+  function mdCell(cell) {
+    return mdInline(cell).replace(/\s+/g, " ").trim().replace(/\|/g, "\\|");
+  }
+  function tableToMd(table) {
+    var rows = Array.prototype.slice.call(table.rows);
+    if (!rows.length) return "";
+    var right = [];
+    var grid = rows.map(function (tr) {
+      var cells = [];
+      Array.prototype.forEach.call(tr.cells, function (c) {
+        if (c.classList.contains("r")) right[cells.length] = true;
+        cells.push(mdCell(c));
+        for (var k = 1; k < (c.colSpan || 1); k++) cells.push("");
+      });
+      return cells;
+    });
+    var width = Math.max.apply(null, grid.map(function (r) { return r.length; }));
+    grid.forEach(function (r) { while (r.length < width) r.push(""); });
+    var line = function (r) { return "| " + r.join(" | ") + " |"; };
+    var sep = [];
+    for (var i = 0; i < width; i++) sep.push(right[i] ? "---:" : "---");
+    var md = [line(grid[0]), line(sep)];
+    grid.slice(1).forEach(function (r) { md.push(line(r)); });
+    return md.join("\n") + "\n";
+  }
+  $$("main table").forEach(function (t) {
+    var host = t.closest(".tw") || t;
+    var bar = document.createElement("div");
+    bar.className = "mdbar";
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "mdcopy";
+    b.textContent = "复制为 Markdown";
+    b.setAttribute("aria-label", "把这张表复制为 Markdown 表格");
+    b.addEventListener("click", function () { copyText(tableToMd(t), b); });
+    bar.appendChild(b);
+    host.parentNode.insertBefore(bar, host);
+  });
+
+  /* 展开全部“读代码” */
+  var xpAll = $("#xpAll");
+  if (xpAll) {
+    xpAll.addEventListener("click", function () {
+      var all = $$("details.xp");
+      var anyClosed = all.some(function (d) { return !d.open; });
+      all.forEach(function (d) { d.open = anyClosed; });
+      xpAll.textContent = anyClosed ? "收起全部“读代码”" : "展开全部“读代码”";
+    });
+  }
+
+  /* 0.98 一刀一刀拆 */
+  var st = $("#stepper");
+  if (st) {
+    var lo = 0.6, hi = 1.0;
+    var say = [
+      "上午的 v1：全人群、随机切分、25 列自动选。AUC 0.9819，AP 0.9506。",
+      "拿掉已确诊的那 17% 随访：患病率 29.9% → 14.3%，AP 掉了 0.056。模型原来学的是“识别病人”。",
+      "换一个方向：人群不动，只拿掉 chronic_mgmt_tag。AUC 0.9704、AP 0.9330，单独看比想象的小。",
+      "两刀都下：AUC 0.9418，AP 0.8123。叠在一起，AP 比 v1 低了 0.138。",
+      "再把随机切分换成时点切分：AUC 0.9317，AP 0.7643。模型一行没改，AP 一共掉了 0.186。"
+    ];
+    var rows = $$(".bar", st), sayEl = $(".say", st), step = 0;
+    var nextBtn = $("[data-act=next]", st);
+    function paint() {
+      rows.forEach(function (r, i) {
+        var show = i <= step;
+        r.classList.toggle("off", !show);
+        $$("i[data-w]", r).forEach(function (el) {
+          var v = parseFloat(el.getAttribute("data-w"));
+          el.style.width = show ? (Math.max(0, (v - lo) / (hi - lo)) * 84).toFixed(1) + "%" : "0%";
+        });
+      });
+      sayEl.textContent = say[Math.min(step, say.length - 1)];
+      nextBtn.disabled = step >= rows.length - 1;
+    }
+    st.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-act]");
+      if (!b) return;
+      var act = b.getAttribute("data-act");
+      if (act === "next" && step < rows.length - 1) step++;
+      if (act === "all") step = rows.length - 1;
+      if (act === "reset") step = 0;
+      paint();
+    });
+    paint();
+  }
+})();
+
+
+</script>
+</body>
+</html>

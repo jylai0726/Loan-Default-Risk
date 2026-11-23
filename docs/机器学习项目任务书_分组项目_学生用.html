@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>机器学习项目任务书（分组项目）</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='14' y='54' width='40' height='30' rx='6' fill='%23F39A55'/><rect x='46' y='20' width='40' height='30' rx='6' fill='%233DB29F'/></svg>">
+<style>
+/* ==========================================================
+   字体与配色沿用《第 4 讲 逻辑回归》教师版：蔚蓝为主，浅粉和杏橙点缀
+   正文：西文 Times New Roman，中文华文宋体（STSong）→ 宋体 → 宋体-简
+   ========================================================== */
+:root{
+  --font-body:"Times New Roman","STSong","Songti SC","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif;
+  --font-mono:Consolas,"JetBrains Mono",Menlo,"Courier New","STSong","SimSun",monospace;
+  --ink:#2A3550; --ink2:#55617A; --mute:#8591A7; --rule:#E2E8F1; --bg:#FAFCFF; --card:#FFFFFF; --soft:#F1F3F7;
+  --azure:#3E8EDE; --azure-d:#1F5FA6; --azure-s:#E8F2FC; --azure-m:#BBD7F4;
+  --pink:#EC7FA3;  --pink-d:#C94E78;  --pink-s:#FDEEF3;  --pink-m:#F6C6D6;
+  --orange:#F39A55;--orange-d:#C06A22;--orange-s:#FEF2E7;--orange-m:#F9D3B1;
+  --mint:#3DB29F;  --mint-d:#1E8574;  --mint-s:#E5F6F2;  --mint-m:#BFE6DE;
+  --lav:#8F80DB;   --lav-d:#6153B5;   --lav-s:#F0EEFB;   --lav-m:#E3DEF7;
+  --code-bg:#F4F8FD; --code-ink:#24324A; --hl-k:#B8457A; --hl-s:#1E8574; --hl-c:#8A94A8; --hl-m:#C06A22;
+  --out-bg:#FBFCFE; --out-ink:#3B4660;
+  --tnote-bg:#FFF8EF; --plan-bg:#F5F9FE; --topbar:rgba(250,252,255,.94); --on:#FFFFFF;
+  --r-lg:16px; --r-md:12px; --r-sm:8px;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ink:#E3E8F2; --ink2:#B3BDCF; --mute:#8792A8; --rule:#2C3550; --bg:#131826; --card:#1A2132; --soft:#222A3D;
+    --azure:#5CA3EC; --azure-d:#8EC1F5; --azure-s:#1C2D47; --azure-m:#2F4D74;
+    --pink:#F08FB0;  --pink-d:#F5A9C3;  --pink-s:#3A2130;  --pink-m:#5E3348;
+    --orange:#F5A86B;--orange-d:#F6BC8C;--orange-s:#3A2A1C;--orange-m:#5E432B;
+    --mint:#4CC2AE;  --mint-d:#7FD8C8;  --mint-s:#17322E;  --mint-m:#2A5A52;
+    --lav:#A497E6;   --lav-d:#C2B8F2;   --lav-s:#262340;   --lav-m:#3D3766;
+    --code-bg:#161D2C; --code-ink:#DCE3EF; --hl-k:#F29BBE; --hl-s:#7FD8C8; --hl-c:#7C879C; --hl-m:#F6BC8C;
+    --out-bg:#151B28; --out-ink:#C5CEDD;
+    --tnote-bg:#2B2418; --plan-bg:#18233A; --topbar:rgba(19,24,38,.94);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ink:#E3E8F2; --ink2:#B3BDCF; --mute:#8792A8; --rule:#2C3550; --bg:#131826; --card:#1A2132; --soft:#222A3D;
+  --azure:#5CA3EC; --azure-d:#8EC1F5; --azure-s:#1C2D47; --azure-m:#2F4D74;
+  --pink:#F08FB0;  --pink-d:#F5A9C3;  --pink-s:#3A2130;  --pink-m:#5E3348;
+  --orange:#F5A86B;--orange-d:#F6BC8C;--orange-s:#3A2A1C;--orange-m:#5E432B;
+  --mint:#4CC2AE;  --mint-d:#7FD8C8;  --mint-s:#17322E;  --mint-m:#2A5A52;
+  --lav:#A497E6;   --lav-d:#C2B8F2;   --lav-s:#262340;   --lav-m:#3D3766;
+  --code-bg:#161D2C; --code-ink:#DCE3EF; --hl-k:#F29BBE; --hl-s:#7FD8C8; --hl-c:#7C879C; --hl-m:#F6BC8C;
+  --out-bg:#151B28; --out-ink:#C5CEDD;
+  --tnote-bg:#2B2418; --plan-bg:#18233A; --topbar:rgba(19,24,38,.94);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:17.5px;line-height:1.95;
+  font-kerning:normal;text-rendering:optimizeLegibility}
+a{color:var(--azure-d);text-underline-offset:3px;text-decoration-color:var(--azure-m)}
+a:hover{text-decoration-color:var(--azure-d)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:4px}
+button{font:inherit;color:inherit}
+b,strong{font-weight:700}
+:not(pre)>code{font-family:var(--font-mono);font-size:.86em;background:var(--azure-s);color:var(--azure-d);border-radius:5px;padding:.08em .38em;overflow-wrap:anywhere}
+
+/* ---------- 顶栏 ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:var(--topbar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--rule)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:41;background:var(--topbar)}
+.topbar-in{display:flex;align-items:center;gap:1rem;max-width:1280px;margin:0 auto;padding:.5rem 1.5rem;min-height:52px}
+.brand{font-weight:700;font-size:16.5px;white-space:nowrap;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis}
+.brand small{font-weight:400;color:var(--mute);font-size:14px;margin-left:.5rem}
+.crumb{flex:1;min-width:0;font-size:14.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb b{color:var(--pink-d);font-weight:700}
+.ver{font-size:13px;padding:.12rem .7rem;border-radius:999px;white-space:nowrap;font-weight:700;background:var(--orange-s);color:var(--orange-d)}
+.tocbtn{display:none;border:1px solid var(--rule);background:var(--card);border-radius:999px;padding:.2rem .8rem;font-size:14px;cursor:pointer}
+.progress{height:3px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--azure),var(--pink) 60%,var(--orange));border-radius:0 3px 3px 0}
+
+/* ---------- 版式 ---------- */
+.layout{display:grid;grid-template-columns:262px minmax(0,1fr);gap:3.2rem;max-width:1280px;margin:0 auto;padding:0 1.5rem}
+main{min-width:0;max-width:800px;padding:1.6rem 0 5rem}
+
+/* ---------- 目录 ---------- */
+.toc{position:sticky;top:64px;align-self:start;max-height:calc(100vh - 76px);overflow-y:auto;padding:1.6rem .4rem 2rem 0;scrollbar-width:thin}
+.toc h2{font-size:15px;margin:0 0 .6rem;color:var(--ink2);font-weight:700}
+.toc ol{list-style:none;margin:0;padding:0}
+.toc a{display:block;text-decoration:none;color:var(--ink2);border-radius:var(--r-sm);line-height:1.5}
+.toc .l1>a{display:grid;grid-template-columns:1.9rem 1fr;align-items:baseline;padding:.34rem .5rem;font-size:15px;font-weight:700;color:var(--ink)}
+.toc .l1>a .no{font-size:14px;color:var(--azure-d)}
+.toc .l2{margin:.05rem 0 .35rem 1.15rem;padding-left:.75rem;border-left:1.5px solid var(--rule)}
+.toc .l2 a{padding:.2rem .5rem;font-size:14px}
+.toc .l2 a .no{color:var(--mute);margin-right:.35rem;font-size:13px}
+.toc a:hover{background:var(--azure-s);color:var(--ink)}
+.toc .side a{display:inline;padding:0;color:var(--azure-d);text-decoration:underline;text-decoration-color:var(--azure-m)}
+.toc a.on{background:var(--pink-s);color:var(--pink-d)}
+.toc a.on .no{color:var(--pink-d)}
+.toc .side{margin-top:1.2rem;padding:.8rem .9rem;border-radius:var(--r-md);background:var(--azure-s);font-size:14px;line-height:1.7;color:var(--ink2)}
+.xpall{margin-top:.6rem;border:1px solid var(--azure-m);background:var(--card);color:var(--azure-d);border-radius:999px;font-size:13px;padding:.1rem .8rem;cursor:pointer}
+
+/* ---------- 封面 ---------- */
+.hero{position:relative;margin:.4rem 0 0;padding:2rem 2rem 1.8rem;border-radius:22px;overflow:hidden;
+  background:linear-gradient(125deg,var(--azure-s) 0%,var(--lav-s) 55%,var(--orange-s) 100%)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:1.2rem;align-items:center}
+.hero .kick{font-size:15px;color:var(--azure-d);margin:0 0 .3rem;font-weight:700}
+.hero h1{font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.22;margin:0 0 .6rem;letter-spacing:.02em}
+.hero .sub{font-size:clamp(18px,2.3vw,22px);color:var(--ink2);margin:0;line-height:1.7}
+.hero svg{width:100%;height:auto;display:block}
+.lead{font-size:18.5px;line-height:1.95;margin-top:1.6rem}
+
+.journey{margin:1.6rem 0 .8rem;padding:1.2rem 1.3rem 1.1rem;border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--card)}
+.journey h3{margin:0 0 .9rem;font-size:15.5px;color:var(--ink2);font-weight:700}
+ol.nine{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
+ol.nine li{font-size:13.5px;line-height:1.4;padding:.45rem .45rem;border-radius:10px;background:var(--soft);color:var(--mute);border:1px solid transparent}
+ol.nine li.on{background:var(--pink-s);color:var(--pink-d);font-weight:700;border-color:var(--pink-m)}
+ol.nine li.ops{background:var(--orange-s);color:var(--orange-d);font-weight:700;border-color:var(--orange-m)}
+ol.nine small{display:block;font-weight:400;font-size:12px;opacity:.9;margin-top:.1rem}
+.legend9{display:flex;flex-wrap:wrap;gap:.2rem 1.2rem;font-size:13.5px;color:var(--ink2);margin:.55rem 0 0}
+.legend9 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+
+.qchain{counter-reset:q;margin:1.3rem 0 0;padding:1.1rem 1.2rem 1.2rem;border-radius:var(--r-lg);background:linear-gradient(120deg,var(--lav-s),var(--card) 65%);border:1px solid var(--lav-m)}
+.qchain .ttl{margin:0 0 .7rem;font-weight:700;color:var(--lav-d);font-size:15.5px}
+.qchain ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem .8rem}
+.qchain li{position:relative;padding:.55rem .75rem .6rem 2.4rem;background:var(--card);border:1px solid var(--rule);border-radius:var(--r-md);line-height:1.5}
+.qchain li::before{counter-increment:q;content:counter(q);position:absolute;left:.65rem;top:.6rem;width:1.35rem;height:1.35rem;border-radius:50%;background:var(--lav);color:var(--on);font-size:12.5px;font-weight:700;display:grid;place-items:center}
+.qchain li a{font-weight:700;color:var(--ink);text-decoration:none}
+.qchain li a:hover{color:var(--lav-d)}
+.qchain li small{display:block;margin-top:.15rem;font-size:13px;color:var(--ink2)}
+.qchain li.mid{grid-column:1/-1;display:flex;align-items:center;gap:.8rem;margin:.35rem 0 .1rem;padding:.2rem 0;background:none;border:0;color:var(--mint-d);font-size:13.5px;font-weight:700}
+.qchain li.mid::before{display:none}
+.qchain li.mid span::before,.qchain li.mid span::after{content:""}
+.qchain li.mid::after{content:"";flex:1;border-top:1.5px dashed var(--mint-m)}
+.datacard{margin:1rem 0 0;padding:.9rem 1.1rem;border-radius:var(--r-md);background:var(--card);border:1px solid var(--rule)}
+.datacard b.h{display:block;margin-bottom:.4rem;color:var(--azure-d)}
+.datacard ul{margin:0;padding-left:1.2rem;line-height:1.75}
+
+/* ---------- 章节 ---------- */
+section.part{margin-top:3.6rem}
+.parthead{display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:center;padding:1rem 1.2rem;border-radius:var(--r-lg);
+  background:linear-gradient(100deg,var(--azure-s),var(--lav-s) 70%,var(--pink-s));margin-bottom:1.2rem}
+.parthead .big{font-size:44px;line-height:1;font-weight:700;color:var(--azure);font-family:"Times New Roman",serif;min-width:1.2em;text-align:center}
+.parthead .pn{font-size:14px;color:var(--ink2);font-weight:700;margin:0 0 .1rem}
+.parthead h2{margin:0;font-size:clamp(24px,3.2vw,30px);line-height:1.35;font-weight:700}
+.parthead.pm{background:linear-gradient(100deg,var(--orange-s),var(--pink-s) 70%,var(--lav-s))}
+.parthead.pm .big{color:var(--orange)}
+h3{font-size:22px;line-height:1.5;margin:2.6rem 0 .7rem;font-weight:700}
+h3 .no{color:var(--azure-d);margin-right:.55rem;font-family:"Times New Roman",serif}
+h4{font-size:18px;margin:1.4rem 0 .4rem;font-weight:700}
+p{margin:.85em 0}
+main ul,main ol{padding-left:1.4em}
+main li{margin:.25rem 0}
+.note{font-size:14.5px;color:var(--mute);line-height:1.75}
+.qlead{display:flex;gap:.6rem;align-items:baseline;margin:.35rem 0 1rem;padding:.6rem .9rem;border-left:3px solid var(--lav);background:var(--lav-s);border-radius:0 var(--r-sm) var(--r-sm) 0;line-height:1.7}
+.qlead .lb{flex:none;font-size:12.5px;font-weight:700;color:var(--on);background:var(--lav);border-radius:999px;padding:.02rem .6rem}
+blockquote{margin:1.3rem 0;padding:.9rem 1.2rem;border-radius:var(--r-md);background:var(--azure-s);font-size:18.5px;line-height:1.85}
+.key{margin:1.3rem 0;padding:.9rem 1.2rem;border-radius:var(--r-md);background:var(--pink-s);border:1px solid var(--pink-m)}
+.key .lb{display:block;font-size:14px;font-weight:700;color:var(--pink-d);margin-bottom:.15rem}
+.key p{margin:.3rem 0}
+.bridge{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:start;margin:2.4rem 0 0;padding:1rem 1.2rem;border-radius:var(--r-md);background:var(--orange-s)}
+.bridge .lb{font-size:13.5px;font-weight:700;color:var(--orange-d);background:var(--card);border-radius:999px;padding:.05rem .7rem;white-space:nowrap;margin-top:.2rem}
+.bridge p{margin:0;font-size:17.5px;line-height:1.85}
+.answer{display:grid;grid-template-columns:auto 1fr;gap:.8rem;align-items:start;margin:2.2rem 0 0;padding:1rem 1.2rem;border-radius:var(--r-md);background:var(--mint-s);border-left:4px solid var(--mint)}
+.answer .lb{font-size:13.5px;font-weight:700;color:var(--on);background:var(--mint-d);border-radius:999px;padding:.05rem .7rem;white-space:nowrap}
+:root[data-theme="dark"] .answer .lb{color:#0f1a18}
+.answer p{margin:0;line-height:1.8}
+.answer + .bridge{margin-top:.8rem}
+
+/* 教师版专有 */
+.tnote{margin:1.3rem 0;padding:.95rem 1.2rem 1rem;border-radius:var(--r-md);background:var(--tnote-bg);border:1px dashed var(--orange);font-size:16px;line-height:1.85}
+.tnote::before{content:"教学提示";display:inline-block;font-size:13px;font-weight:700;color:var(--on);background:var(--orange);border-radius:999px;padding:0 .65rem;margin-bottom:.35rem}
+.tnote p{margin:.4em 0}
+.tnote ul,.tnote ol{margin:.35rem 0 .2rem;padding-left:1.4rem}
+.tnote li{margin:.3rem 0}
+.tnote.plan{background:var(--plan-bg);border:1px solid var(--azure-m);border-left:4px solid var(--azure)}
+.tnote.plan::before{content:"白板与讲法";background:var(--azure)}
+.tnote .time{font-size:14px;color:var(--mute);margin-left:.5rem}
+.dlg{display:grid;gap:.3rem;margin:.5rem 0}
+.dlg p{display:grid;grid-template-columns:1.9em 1fr;gap:.6rem;margin:0;align-items:start}
+.who{font-weight:700;color:var(--on);background:var(--orange);border-radius:6px;text-align:center;font-size:13px;line-height:1.75;margin-top:.15rem}
+.who.s{background:var(--azure)}
+.tplan{margin:1.4rem 0 0;padding:1.3rem 1.4rem;border-radius:var(--r-lg);background:var(--tnote-bg);border:1px solid var(--orange-m)}
+.tplan h2{margin:0 0 .6rem;font-size:22px}
+.tplan h4{margin:1.1rem 0 .3rem;font-size:16.5px;color:var(--orange-d)}
+.tplan ul{margin:.2rem 0;padding-left:1.2em}
+.tplan li{margin:.15rem 0}
+
+/* ---------- 图 ---------- */
+figure.fig{margin:1.6rem 0;padding:0}
+figure.fig .canvas{border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--card);padding:1rem 1.1rem;overflow-x:auto}
+figure.fig figcaption{text-align:center;font-size:15px;color:var(--ink2);margin-top:.6rem;line-height:1.7}
+figure.fig figcaption b{margin-right:.5em;color:var(--ink)}
+figure.fig svg{display:block;width:100%;height:auto;min-width:560px}
+svg text{font-family:var(--font-body)}
+svg .t{fill:var(--ink)} svg .t2{fill:var(--ink2)} svg .tm{fill:var(--mute)}
+svg .tw{fill:var(--on)} svg .taz{fill:var(--azure-d)} svg .tpk{fill:var(--pink-d)} svg .tor{fill:var(--orange-d)} svg .tmt{fill:var(--mint-d)} svg .tlv{fill:var(--lav-d)}
+svg .bx{fill:var(--card);stroke:var(--rule);stroke-width:1.2}
+svg .baz{fill:var(--azure-s);stroke:var(--azure-m);stroke-width:1.2}
+svg .bpk{fill:var(--pink-s);stroke:var(--pink-m);stroke-width:1.2}
+svg .bor{fill:var(--orange-s);stroke:var(--orange-m);stroke-width:1.2}
+svg .bmt{fill:var(--mint-s);stroke:var(--mint-m);stroke-width:1.2}
+svg .blv{fill:var(--lav-s);stroke:var(--lav-m);stroke-width:1.2}
+svg .bsf{fill:var(--soft);stroke:var(--rule);stroke-width:1.2}
+svg .faz{fill:var(--azure)} svg .fpk{fill:var(--pink)} svg .for{fill:var(--orange)} svg .fmt{fill:var(--mint)} svg .flv{fill:var(--lav)} svg .fru{fill:var(--rule)} svg .fsf{fill:var(--soft)}
+svg .ln{stroke:var(--mute);stroke-width:1.5;fill:none}
+svg .lnaz{stroke:var(--azure);stroke-width:1.8;fill:none}
+svg .lnpk{stroke:var(--pink);stroke-width:1.8;fill:none}
+svg .lnor{stroke:var(--orange);stroke-width:1.8;fill:none}
+svg .lnmt{stroke:var(--mint);stroke-width:1.8;fill:none}
+svg .grid{stroke:var(--rule);stroke-width:1}
+svg .dash{stroke-dasharray:5 4}
+svg .ah{fill:var(--mute)} svg .ahaz{fill:var(--azure)} svg .ahpk{fill:var(--pink)} svg .ahor{fill:var(--orange)} svg .ahmt{fill:var(--mint)}
+
+/* ---------- 表格 ---------- */
+.tw{overflow-x:auto;margin:1.2rem 0;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:15.5px;line-height:1.7}
+th,td{padding:.55em .85em;text-align:left;vertical-align:top;border-bottom:1px solid var(--rule)}
+th{background:var(--azure-s);font-weight:700;font-size:14.5px;white-space:nowrap;color:var(--azure-d)}
+tbody tr:last-child td{border-bottom:0}
+td.nw{white-space:nowrap}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hi td{background:var(--pink-s)}
+tr.ok td{background:var(--mint-s)}
+tr.sep td{background:var(--soft);color:var(--ink2);font-size:14px;font-weight:700}
+
+/* ---------- 小部件 ---------- */
+.pill{display:inline-block;font-size:12.5px;line-height:1.55;padding:.02em .62em;border-radius:999px;white-space:nowrap;vertical-align:.12em;font-weight:700}
+.tw .pill,.stepc .pill{margin:0 .2rem .2rem 0}
+.pill.k{background:var(--pink-s);color:var(--pink-d);border:1px solid var(--pink-m)}
+.pill.e{background:var(--azure-s);color:var(--azure-d);border:1px solid var(--azure-m)}
+.pill.l1{background:var(--mint-s);color:var(--mint-d);border:1px solid var(--mint-m)}
+.pill.l2{background:var(--orange-s);color:var(--orange-d);border:1px solid var(--orange-m)}
+.pill.l3{background:var(--soft);color:var(--ink2);border:1px dashed var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin:1rem 0}
+.box{border:1px solid var(--rule);border-radius:var(--r-md);padding:.95rem 1.05rem;background:var(--card)}
+.box h4{margin:0 0 .25rem;font-size:17px}
+.box p{margin:.3rem 0;font-size:15.5px;line-height:1.8}
+.box ul{margin:.3rem 0;padding-left:1.2em;font-size:15.5px;line-height:1.75}
+.box.az{background:var(--azure-s);border-color:var(--azure-m)}
+.box.pk{background:var(--pink-s);border-color:var(--pink-m)}
+.box.or{background:var(--orange-s);border-color:var(--orange-m)}
+.box.mt{background:var(--mint-s);border-color:var(--mint-m)}
+.box .tag{display:inline-block;font-size:12.5px;font-weight:700;border-radius:999px;padding:0 .6rem;background:var(--card);color:var(--ink2);margin-bottom:.2rem}
+
+/* ---------- 代码块 ---------- */
+.code{margin:1.2rem 0;border-radius:var(--r-md);background:var(--code-bg);border:1px solid var(--azure-m);overflow:hidden}
+.code .ch{display:flex;gap:.6rem;justify-content:space-between;align-items:center;padding:.4rem 1rem;font-size:14px;color:var(--azure-d);background:var(--azure-s);border-bottom:1px solid var(--azure-m);font-weight:700}
+.code .tt{min-width:0;flex:1}
+.code .unit{display:inline-block;font-size:12.5px;color:var(--on);background:var(--azure);border-radius:999px;padding:0 .6rem;margin-right:.55rem;font-weight:700}
+.code .lang{font-size:12.5px;color:var(--mute);font-weight:400;white-space:nowrap}
+.code .copy{border:1px solid var(--azure-m);background:var(--card);color:var(--azure-d);border-radius:999px;font-size:12.5px;padding:0 .7rem;cursor:pointer;line-height:1.7;white-space:nowrap}
+.code .copy:hover{background:var(--azure-s)}
+.code pre{margin:0;padding:.9rem 1.1rem;overflow-x:auto;font-family:var(--font-mono);font-size:14px;line-height:1.75;color:var(--code-ink);background:transparent;tab-size:4}
+.code pre code{font-family:inherit;font-size:inherit;background:none;color:inherit;padding:0;border-radius:0}
+.code .k{color:var(--hl-k);font-weight:700}
+.code .s{color:var(--hl-s)}
+.code .c{color:var(--hl-c);font-style:italic}
+.code .m{color:var(--hl-m)}
+.code.sh{border-color:var(--orange-m)}
+.code.sh .ch{background:var(--orange-s);color:var(--orange-d);border-color:var(--orange-m)}
+.code.sh .unit{background:var(--orange)}
+.code.cfg{border-color:var(--lav-m)}
+.code.cfg .ch{background:var(--lav-s);color:var(--lav-d);border-color:var(--lav-m)}
+.code.cfg .unit{background:var(--lav)}
+.code.out{background:var(--out-bg);border-color:var(--rule);margin-top:-.6rem}
+.code.out .ch{background:var(--soft);color:var(--ink2);border-color:var(--rule);font-weight:400;font-size:13px;padding:.25rem 1rem}
+.code.out pre{color:var(--out-ink);font-size:13.5px;line-height:1.65}
+
+details.xp{margin:-.35rem 0 1.4rem;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card)}
+details.xp>summary{cursor:pointer;padding:.5rem 1rem;font-size:15px;color:var(--ink2);list-style:none;display:flex;gap:.6rem;align-items:baseline}
+details.xp>summary::-webkit-details-marker{display:none}
+details.xp>summary::before{content:"读代码";flex:none;font-size:12.5px;color:var(--on);background:var(--lav);border-radius:999px;padding:0 .6rem;font-weight:700}
+details.xp>summary::after{content:"展开";margin-left:auto;flex:none;font-size:13px;color:var(--azure-d)}
+details.xp[open]>summary::after{content:"收起"}
+details.xp .body{padding:.3rem 1.1rem .9rem;border-top:1px dashed var(--rule);font-size:16px;line-height:1.85}
+details.xp .body ul{margin:.3rem 0;padding-left:1.2rem}
+details.xp .body li{margin:.32rem 0}
+details.xp .try{margin:.7rem 0 0;padding:.55rem .85rem;border-radius:var(--r-sm);background:var(--mint-s)}
+details.xp .try>b{color:var(--mint-d);margin-right:.4rem}
+
+/* 练一练 */
+.ex{margin:1.6rem 0;padding:.9rem 1.2rem;border-radius:var(--r-md);background:var(--mint-s);border:1px solid var(--mint-m)}
+.ex .lb{display:block;font-size:14px;font-weight:700;color:var(--mint-d);margin-bottom:.1rem}
+.ex p{margin:.35rem 0}
+.ex ol{margin:.3rem 0;padding-left:1.4rem}
+details.ans{margin-top:.35rem}
+details.ans summary{cursor:pointer;color:var(--mint-d);font-weight:700;font-size:15px;width:fit-content;max-width:100%}
+details.ans[open] summary{margin-bottom:.3rem}
+details.ans p,details.ans li{font-size:16px}
+
+/* 0.98 拆解的逐步演示 */
+.stepper{margin:1.4rem 0;padding:1.1rem 1.2rem;border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--card)}
+.stepper .sh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.3rem 1rem;margin-bottom:.6rem}
+.stepper .sh h4{margin:0;font-size:17px}
+.stepper .sh span{font-size:14px;color:var(--mute)}
+.bars{display:grid;gap:.5rem}
+.bar{display:grid;grid-template-columns:10.5em 1fr;gap:.8rem;align-items:center;font-size:15px;transition:opacity .35s}
+.bar.off{opacity:.18}
+.bar .nm{line-height:1.4}
+.bar .nm small{display:block;color:var(--mute);font-size:12.5px}
+.bar .tracks{display:grid;gap:3px}
+.bar .tr{position:relative;height:18px;background:var(--soft);border-radius:5px;overflow:hidden}
+.bar .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;transition:width .5s ease-out}
+.bar .tr.auc i{background:var(--azure)}
+.bar .tr.ap i{background:var(--pink)}
+.bar .tr b{position:absolute;right:.4rem;top:0;font-family:var(--font-mono);font-size:12.5px;line-height:18px;color:var(--ink)}
+.stepper .ctl{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.8rem}
+.btn{font-size:15px;padding:.3rem 1rem;border-radius:999px;border:1px solid var(--azure);background:var(--card);color:var(--azure-d);cursor:pointer;line-height:1.55}
+.btn:hover{background:var(--azure-s)}
+.btn.primary{background:var(--azure);color:var(--on)}
+.btn:disabled{opacity:.45;cursor:default}
+.stepper .say{margin:.7rem 0 0;padding:.6rem .9rem;border-radius:var(--r-sm);background:var(--azure-s);font-size:16px;line-height:1.75;min-height:3.4em}
+.lg2{display:flex;gap:1.2rem;font-size:13.5px;color:var(--ink2)}
+.lg2 i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:.35rem;vertical-align:-1px}
+
+/* 小结、下一步、页脚 */
+.summary{list-style:none;padding:0;margin:1rem 0;display:grid;gap:.5rem}
+.summary li{display:grid;grid-template-columns:2rem 1fr;gap:.6rem;align-items:baseline;font-size:16.5px;line-height:1.8}
+.summary li .n{font-family:"Times New Roman",serif;font-weight:700;color:var(--azure-d);font-size:18px}
+.three{display:grid;gap:.7rem;margin:1.2rem 0;counter-reset:th}
+.three p{margin:0;padding:.8rem 1.1rem .8rem 3rem;position:relative;border-radius:var(--r-md);background:var(--card);border:1px solid var(--rule);font-size:18px;line-height:1.75}
+.three p::before{counter-increment:th;content:counter(th);position:absolute;left:1rem;top:.85rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--pink);color:var(--on);font-size:14px;font-weight:700;display:grid;place-items:center;font-family:"Times New Roman",serif}
+.nextcard{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;margin:1.6rem 0;padding:1.2rem 1.4rem;border-radius:var(--r-lg);
+  background:linear-gradient(110deg,var(--azure-s),var(--pink-s));color:var(--ink);border:1px solid var(--azure-m)}
+.nextcard h4{margin:0 0 .2rem;font-size:19px}
+.nextcard p{margin:0;font-size:16px;color:var(--ink2)}
+.nextcard .go{font-size:14.5px;font-weight:700;color:var(--on);background:var(--azure);border-radius:999px;padding:.35rem 1.1rem;white-space:nowrap}
+.closing{margin:2.4rem 0 0;text-align:center;font-size:20px;line-height:1.8}
+.closing::before,.closing::after{content:"";display:block;width:60px;height:2px;margin:1rem auto;background:linear-gradient(90deg,var(--azure),var(--pink))}
+footer.foot{margin-top:2.6rem;padding-top:1.2rem;border-top:1px solid var(--rule);font-size:14.5px;color:var(--mute);line-height:1.85}
+
+/* 宽屏时代码块向右多占一点，长行少滚动 */
+@media (min-width:1240px){main .code,main details.xp{margin-right:-70px}}
+@media (min-width:1360px){main .code,main details.xp{margin-right:-112px}}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1040px){
+  .layout{grid-template-columns:minmax(0,1fr);gap:0}
+  .toc{position:fixed;top:56px;left:0;bottom:0;width:min(320px,86vw);max-height:none;z-index:39;background:var(--bg);
+    border-right:1px solid var(--rule);padding:1rem 1rem 2rem;transform:translateX(-102%);transition:transform .25s;box-shadow:0 8px 30px rgba(0,0,0,.15)}
+  .toc.open{transform:none}
+  .tocbtn{display:inline-block}
+  main{max-width:none}
+}
+@media (max-width:720px){
+  body{font-size:16.5px}
+  .topbar-in{padding:.45rem .9rem;gap:.6rem}
+  .brand small,.crumb{display:none}
+  .brand{flex:1;font-size:15px}
+  .layout{padding:0 .9rem}
+  .hero{padding:1.4rem 1.2rem}
+  .hero-grid{grid-template-columns:minmax(0,1fr)}
+  .hero svg{max-width:260px}
+  ol.nine{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .qchain ol{grid-template-columns:minmax(0,1fr)}
+  .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
+  .bar{grid-template-columns:7.5em 1fr}
+  .nextcard{grid-template-columns:minmax(0,1fr)}
+  .parthead .big{font-size:34px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media print{
+  .topbar,.toc,.copy,.xpall,.stepper .ctl{display:none!important}
+  .layout{display:block}
+  main{max-width:none}
+  details.xp>summary::after{content:""}
+  .tnote,.tplan,.code,figure{break-inside:avoid}
+}
+
+/* diff 代码块 */
+.code.diff{border-color:var(--lav-m)}
+.code.diff .ch{background:var(--lav-s);color:var(--lav-d);border-color:var(--lav-m)}
+.code.diff .unit{background:var(--lav)}
+.code.diff .ad{color:var(--mint-d);background:var(--mint-s);display:inline-block;min-width:100%}
+.code.diff .dl{color:var(--pink-d);background:var(--pink-s);display:inline-block;min-width:100%}
+.code.diff .hk{color:var(--mute)}
+
+</style>
+<style>
+.prog{position:fixed;left:0;top:52px;height:3px;width:0;background:var(--azure);z-index:45;transition:width .15s linear}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1.4rem 0 0}
+.stat{border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card);padding:.85rem 1rem}
+.stat b{display:block;font-size:24px;line-height:1.2;color:var(--azure-d);font-family:var(--font-mono)}
+.stat span{display:block;font-size:14px;color:var(--mute);margin-top:.2rem}
+.fig{margin:1.6rem 0;padding:0}
+.fig .canvas{border:1px solid var(--rule);border-radius:var(--r-lg);background:var(--card);padding:1rem 1.1rem;overflow-x:auto}
+.fig figcaption{text-align:left;font-size:15px;color:var(--ink2);margin-top:.6rem;line-height:1.75}
+.fig figcaption b{margin-right:.6em;color:var(--ink)}
+.fig svg{display:block;width:100%;height:auto;min-width:600px}
+.tree{font-family:var(--font-mono);font-size:14px;line-height:1.85;background:var(--code-bg);border:1px solid var(--rule);border-radius:var(--r-md);padding:1rem 1.2rem;overflow-x:auto;white-space:pre;color:var(--code-ink);margin:1rem 0}
+.kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem;margin:1.1rem 0}
+.kit div{border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card);padding:.8rem .95rem;font-size:15px}
+.kit b{display:block;margin-bottom:.25rem}
+.kit span{color:var(--ink2);font-size:14.5px;line-height:1.9}
+.toc .l1>a{grid-template-columns:2.1rem 1fr}
+.toc .l2 a{display:grid;grid-template-columns:2.1rem 1fr}
+h3[id^="m"]{scroll-margin-top:72px;padding-top:.2rem;border-top:1px solid var(--rule);padding-top:1.6rem}
+h3 .no{font-family:var(--font-mono);font-size:.82em}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:.8rem;margin:.6rem 0 1.2rem}
+.topic{border:1px solid var(--rule);border-radius:var(--r-md);background:var(--card);padding:.8rem 1rem .85rem}
+.topic .th{display:grid;grid-template-columns:auto 1fr auto;gap:.55rem;align-items:baseline;margin-bottom:.35rem}
+.topic .tn{font-family:var(--font-mono);font-size:13px;color:var(--azure-d);background:var(--azure-s);border-radius:6px;padding:0 .45rem}
+.topic .th b{font-size:16.5px;line-height:1.5}
+.topic .st{color:var(--orange);font-size:13px;letter-spacing:.05em;white-space:nowrap}
+.topic dl{display:grid;grid-template-columns:3.6em 1fr;gap:.15rem .6rem;margin:0;font-size:14.5px;line-height:1.7}
+.topic dt{color:var(--mute)}
+.topic dd{margin:0;color:var(--ink2)}
+.topic dd.jd{color:var(--ink)}
+h4.tgrp{margin:1.6rem 0 .2rem;font-size:16px;color:var(--ink2)}
+.tw td:first-child{min-width:6.5em}
+@media print{.fig,.tw,.tree{page-break-inside:avoid}.toc,.topbar,.prog,.tocbtn{display:none!important}}
+</style>
+</head>
+<body>
+<div class="prog" id="pbar"></div>
+<div class="topbar"><div class="topbar-in">
+  <span class="brand">机器学习项目任务书</span>
+  <span class="crumb">分组项目 · 学生用</span>
+  <div style="flex:1"></div>
+  <button class="tocbtn" id="tocBtn" type="button">目录</button>
+</div></div>
+
+<div class="layout">
+<nav class="toc" id="toc"><h2>目录</h2><ol>
+<li class="l1"><a href="#p0"><span class="no">0</span>这份任务书怎么读</a></li>
+<li class="l1"><a href="#p1"><span class="no">1</span>成品长什么样</a></li>
+<li class="l1"><a href="#p2"><span class="no">2</span>九个模块的要求</a>
+  <ol class="l2">
+  <li><a href="#m1"><span class="no">M1</span>问题定义与口径</a></li>
+  <li><a href="#m2"><span class="no">M2</span>数据管道</a></li>
+  <li><a href="#m3"><span class="no">M3</span>训练与评估</a></li>
+  <li><a href="#m4"><span class="no">M4</span>模型包与版本</a></li>
+  <li><a href="#m5"><span class="no">M5</span>后端服务</a></li>
+  <li><a href="#m6"><span class="no">M6</span>前端页面</a></li>
+  <li><a href="#m7"><span class="no">M7</span>监控与回流</a></li>
+  <li><a href="#m8"><span class="no">M8</span>工程底座</a></li>
+  <li><a href="#m9"><span class="no">M9</span>设计文档与判断记录</a></li>
+  </ol></li>
+<li class="l1"><a href="#p3"><span class="no">3</span>五份契约</a></li>
+<li class="l1"><a href="#p4"><span class="no">4</span>选题与数据要求</a></li>
+<li class="l1"><a href="#p5"><span class="no">5</span>可选题目清单</a></li>
+<li class="l1"><a href="#p6"><span class="no">6</span>分组、里程碑与交付物</a></li>
+<li class="l1"><a href="#p7"><span class="no">7</span>答辩与评分</a></li>
+<li class="l1"><a href="#p8"><span class="no">8</span>常见问题</a></li>
+<li class="l1"><a href="#pA"><span class="no">A</span>附录：术语表</a></li>
+<li class="l1"><a href="#pB"><span class="no">B</span>附录：模板</a></li>
+<li class="l1"><a href="#pC"><span class="no">C</span>附录：提交前自检</a></li>
+</ol></nav>
+<main>
+
+<header class="hero">
+  <p class="kick">分组项目任务书 · 2026-11</p>
+  <h1>交一个能用的机器学习系统，并讲清楚它为什么这样设计</h1>
+  <p class="sub">方向自选，数据约 2 万行；从原始数据到网页上的一个分数，整条线都要通</p>
+  <p class="lead">这份任务书只说一件事：<strong>最后交上来的成品是什么样子</strong>。它包含哪几个模块，每个模块做到什么程度，用什么证明。怎么一步步开发，课上会讲；已经会的同学可以照这份任务书先做，遇到不熟的词查附录 A。</p>
+  <div class="stats">
+    <div class="stat"><b>9</b><span>个模块，一个都不能少</span></div>
+    <div class="stat"><b>2万</b><span>行左右的数据</span></div>
+    <div class="stat"><b>3–5</b><span>人一组</span></div>
+    <div class="stat"><b>10+5</b><span>分钟答辩：讲 + 问</span></div>
+  </div>
+</header>
+
+<!-- ============ 0 ============ -->
+<section class="part" id="p0">
+<div class="parthead"><div class="big">0</div><div><p class="pn">先读这一节</p><h2>这份任务书怎么读</h2></div></div>
+
+<p>成品由三样东西组成：<strong>一个能现场演示的系统</strong>、<strong>一套设计文档</strong>、<strong>一次答辩</strong>。考核重点是架构和判断，不是模型分数。</p>
+
+<h3>三种要求</h3>
+<p>第 2 节每一条要求前面都有一个标记。先看标记，再决定花多少力气。</p>
+<div class="tw"><table>
+<thead><tr><th>标记</th><th>意思</th><th>交什么作证据</th><th>答辩时怎么验</th></tr></thead>
+<tbody>
+<tr><td><span class="pill k">必须实现</span></td><td>真的做出来：代码能跑，或文档写完</td><td>命令输出、截图、文件</td><td>现场跑一遍或翻开看</td></tr>
+<tr><td><span class="pill e">必须设计</span></td><td>方案写进设计文档，可以不写代码，或只写接口和空实现</td><td>设计文档里的一节：接口、字段、流程图、失败时怎么办</td><td>讲清怎么做、为什么、代价是什么</td></tr>
+<tr><td><span class="pill l1">加分项</span></td><td>选做，能体现出来就算：一个最小演示或一张表</td><td>一段说明：做到哪一步、还差什么</td><td>说清楚就行</td></tr>
+</tbody></table></div>
+
+<div class="key"><span class="lb">过线标准</span>
+<p>所有<span class="pill k">必须实现</span>能演示，所有<span class="pill e">必须设计</span>有文档，<span class="pill l1">加分项</span>全组至少做 3 项。三条都满足，才进入打分。</p></div>
+
+<h3>参照图从哪来</h3>
+<p>文中的参照图大多来自课上的「社区糖尿病风险筛查」项目。<strong>结构照着做，名字换成你自己的</strong>：图里的 <code>incident.db</code> 换成你的数据源，"随访""化验"换成你的业务对象。图里出现的具体数字（日期、行数）只是那个项目的，你的项目要算出自己的。</p>
+
+<h3>明确不考的</h3>
+<ul>
+<li>模型分数高低。AP 0.6 讲得清，比 AP 0.95 讲不清好得多。</li>
+<li>Docker、K8s、GPU、云部署。</li>
+<li>页面好不好看。能填、能看结果、字段不写死就够了。</li>
+</ul>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="part" id="p1">
+<div class="parthead"><div class="big">1</div><div><p class="pn">先看全貌</p><h2>成品长什么样</h2></div></div>
+
+<p>成品是一个分了层的系统：数据进来，训练出模型包，服务加载模型包，页面调服务拿到分数；每一层只做一件事，层与层之间只通过约定好的"契约"对接。</p>
+
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 760 410" role="img"><rect x="8" y="8" width="744" height="392" rx="14" class="bsf"/><text x="20" y="38" class="tm" font-size="12">apps/admin-web</text><rect x="120" y="26" width="96" height="62" rx="9" class="bmt"/><text x="168.0" y="62.0" text-anchor="middle" class="t" font-size="15" font-weight="600">前端</text><rect x="232" y="26" width="120" height="62" rx="9" class="bx"/><text x="292.0" y="62.0" text-anchor="middle" class="t" font-size="13" font-weight="600">单条评估</text><rect x="364" y="26" width="120" height="62" rx="9" class="bx"/><text x="424.0" y="62.0" text-anchor="middle" class="t" font-size="13" font-weight="600">批量评估</text><rect x="496" y="26" width="120" height="62" rx="9" class="bx"/><text x="556.0" y="62.0" text-anchor="middle" class="t" font-size="13" font-weight="600">模型信息</text><rect x="232" y="26" width="384" height="62" rx="9" fill="none" stroke="none"/><text x="20" y="128" class="tm" font-size="12">services/api</text><rect x="120" y="116" width="96" height="62" rx="9" class="bor"/><text x="168.0" y="152.0" text-anchor="middle" class="t" font-size="15" font-weight="600">服务</text><rect x="232" y="116" width="120" height="62" rx="9" class="bx"/><text x="292.0" y="152.0" text-anchor="middle" class="t" font-size="13" font-weight="600">FastAPI 路由</text><rect x="364" y="116" width="120" height="62" rx="9" class="bx"/><text x="424.0" y="152.0" text-anchor="middle" class="t" font-size="13" font-weight="600">Predictor</text><rect x="496" y="116" width="120" height="62" rx="9" class="bx"/><text x="556.0" y="152.0" text-anchor="middle" class="t" font-size="13" font-weight="600">记录与指标</text><rect x="232" y="116" width="384" height="62" rx="9" fill="none" stroke="none"/><text x="20" y="218" class="tm" font-size="12">packages/training</text><rect x="120" y="206" width="96" height="62" rx="9" class="bpk"/><text x="168.0" y="242.0" text-anchor="middle" class="t" font-size="15" font-weight="600">训练</text><rect x="232" y="206" width="120" height="62" rx="9" class="bx"/><text x="292.0" y="242.0" text-anchor="middle" class="t" font-size="13" font-weight="600">prepare</text><rect x="364" y="206" width="120" height="62" rx="9" class="bx"/><text x="424.0" y="242.0" text-anchor="middle" class="t" font-size="13" font-weight="600">train</text><rect x="496" y="206" width="120" height="62" rx="9" class="bx"/><text x="556.0" y="242.0" text-anchor="middle" class="t" font-size="13" font-weight="600">export / release</text><rect x="232" y="206" width="384" height="62" rx="9" fill="none" stroke="none"/><text x="20" y="308" class="tm" font-size="12">data/</text><rect x="120" y="296" width="96" height="62" rx="9" class="baz"/><text x="168.0" y="332.0" text-anchor="middle" class="t" font-size="15" font-weight="600">数据</text><rect x="232" y="296" width="120" height="62" rx="9" class="bx"/><text x="292.0" y="332.0" text-anchor="middle" class="t" font-size="13" font-weight="600">incident.db</text><rect x="364" y="296" width="120" height="62" rx="9" class="bx"/><text x="424.0" y="332.0" text-anchor="middle" class="t" font-size="13" font-weight="600">processed/manifest</text><rect x="496" y="296" width="120" height="62" rx="9" class="bx"/><text x="556.0" y="332.0" text-anchor="middle" class="t" font-size="13" font-weight="600">frozen 只读</text><rect x="232" y="296" width="384" height="62" rx="9" fill="none" stroke="none"/><rect x="636" y="26" width="104" height="332" rx="10" class="bsf"/><text x="688" y="70" text-anchor="middle" class="t2" font-size="13">配置</text><text x="688" y="146" text-anchor="middle" class="t2" font-size="13">追踪</text><text x="688" y="222" text-anchor="middle" class="t2" font-size="13">审计</text><text x="688" y="298" text-anchor="middle" class="t2" font-size="13">质量门</text></svg></div><figcaption><b>参照图 1</b>总体分层（课上项目）：前端、服务、训练、数据四层，每层只做一件事，跨层只走契约；配置、追踪、审计、质量门横贯各层。把 incident.db 换成你的数据源，其余照搬。</figcaption></figure>
+
+<p>按模型的一生再切一刀，就是下面这个环：工程底座托着一切，数据、训练、发布、服务、监控首尾相接，监控发现问题再回到数据。环上的五个编号就是第 3 节的五份契约。</p>
+
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 780 348" role="img" aria-label="A 是地基，B 到 F 首尾相接成环；阶段之间只通过五份契约交互" xmlns="http://www.w3.org/2000/svg"><defs>
+<marker id="arch1-g2ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+<marker id="arch1-g2araz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahaz"/></marker>
+<marker id="arch1-g2arpk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahpk"/></marker>
+<marker id="arch1-g2aror" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahor"/></marker>
+<marker id="arch1-g2armt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahmt"/></marker>
+</defs><rect x="12" y="98" width="116" height="64" rx="12" class="baz"/><text x="70" y="124" class="taz" font-size="20" text-anchor="middle" font-weight="700">B</text><text x="70" y="148" class="t" font-size="14" text-anchor="middle">数据准备</text><rect x="162" y="98" width="116" height="64" rx="12" class="baz"/><text x="220" y="124" class="taz" font-size="20" text-anchor="middle" font-weight="700">C</text><text x="220" y="148" class="t" font-size="14" text-anchor="middle">训练与评估</text><rect x="312" y="98" width="116" height="64" rx="12" class="baz"/><text x="370" y="124" class="taz" font-size="20" text-anchor="middle" font-weight="700">D</text><text x="370" y="148" class="t" font-size="14" text-anchor="middle">发布与注册</text><rect x="462" y="98" width="116" height="64" rx="12" class="baz"/><text x="520" y="124" class="taz" font-size="20" text-anchor="middle" font-weight="700">E</text><text x="520" y="148" class="t" font-size="14" text-anchor="middle">服务与观测</text><rect x="612" y="98" width="116" height="64" rx="12" class="baz"/><text x="670" y="124" class="taz" font-size="20" text-anchor="middle" font-weight="700">F</text><text x="670" y="148" class="t" font-size="14" text-anchor="middle">监控与回流</text><line x1="128" y1="130" x2="160" y2="130" class="lnpk" marker-end="url(#arch1-g2arpk)"/><text x="145.0" y="86" class="t" font-size="12" text-anchor="middle"></text><line x1="278" y1="130" x2="310" y2="130" class="lnpk" marker-end="url(#arch1-g2arpk)"/><text x="295.0" y="86" class="t" font-size="12" text-anchor="middle"></text><line x1="428" y1="130" x2="460" y2="130" class="lnpk" marker-end="url(#arch1-g2arpk)"/><text x="445.0" y="86" class="t" font-size="12" text-anchor="middle"></text><line x1="578" y1="130" x2="610" y2="130" class="lnpk" marker-end="url(#arch1-g2arpk)"/><text x="595.0" y="86" class="t" font-size="12" text-anchor="middle"></text><text x="145.0" y="84" class="tpk" font-size="12.5" text-anchor="middle" font-weight="700">① 数据集 + manifest</text><line x1="145.0" y1="90" x2="145.0" y2="122" class="ln dash"/><text x="295.0" y="72" class="tpk" font-size="12.5" text-anchor="middle" font-weight="700">② 训练运行</text><line x1="295.0" y1="78" x2="295.0" y2="122" class="ln dash"/><text x="445.0" y="84" class="tpk" font-size="12.5" text-anchor="middle" font-weight="700">③ ModelBundle</text><line x1="445.0" y1="90" x2="445.0" y2="122" class="ln dash"/><text x="595.0" y="72" class="tpk" font-size="12.5" text-anchor="middle" font-weight="700">⑤ 预测记录</text><line x1="595.0" y1="78" x2="595.0" y2="122" class="ln dash"/><path d="M670 162 V 208 H 70 V 166" class="lnor" marker-end="url(#arch1-g2aror)"/><text x="370" y="202" class="tor" font-size="13" text-anchor="middle" font-weight="700">漂移报告 · 线上效果 → 决定是否重训，回到 B</text><rect x="462" y="236" width="116" height="40" rx="10" class="bmt"/><text x="520" y="261" class="tmt" font-size="14" text-anchor="middle" font-weight="700">前端</text><path d="M520 162 V 234" class="lnmt" marker-end="url(#arch1-g2armt)"/><text x="532" y="218" class="tmt" font-size="12.5" text-anchor="start" font-weight="700">④ OpenAPI</text><rect x="12" y="296" width="756" height="40" rx="10" class="bor"/><text x="390" y="321" class="tor" font-size="14" text-anchor="middle" font-weight="700">A 底层设施：仓库骨架 · 质量门 · 注册表 · 日志计时 · 配置 · 特征目录（所有阶段都依赖）</text></svg></div><figcaption><b>参照图 2</b>模块环与五份契约（课上项目）：A 是工程底座，B 到 F 首尾相接成环；模块之间只通过五份契约交互，监控结果决定是否重训、回到数据。</figcaption></figure>
+
+<p class="note">图中字母和本任务书模块的对应：A 底层设施 = M8 工程底座，B = M2 数据管道，C = M3 训练与评估，D = M4 模型包与版本，E = M5 后端服务，F = M7 监控与回流，前端 = M6。M1 问题定义和 M9 设计文档贯穿全部。</p>
+
+<h3>答辩时要现场走通的一条线</h3>
+<p>这条线就是"成品"的最低形态。每一步都对应一个或几个模块，走不通的那一步，就是还没做完的模块。</p>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>现场做什么</th><th>应该看到什么</th><th>模块</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>一条命令从原始数据生成训练集和验证集</td><td>打印行数、正例数、内容指纹；再跑一次，指纹不变</td><td>M2</td></tr>
+<tr><td>2</td><td>一条命令训练并导出模型包</td><td>打印基线和模型的指标表、名额人数；出现一个新的模型包目录</td><td>M3、M4</td></tr>
+<tr><td>3</td><td>一条命令起服务</td><td><code>/health</code> 返回 200，<code>/docs</code> 能打开接口文档</td><td>M5</td></tr>
+<tr><td>4</td><td>打开网页，填一条样本，点评估</td><td>分数、等级、主要因素、用途提示</td><td>M6</td></tr>
+<tr><td>5</td><td>故意填一个越界值</td><td>页面在那个字段上标出错误（后端返回 422）</td><td>M5、M6</td></tr>
+<tr><td>6</td><td>打开预测记录</td><td>刚才那次请求多了一行</td><td>M5</td></tr>
+<tr><td>7</td><td>对一段"线上"数据跑漂移检查</td><td>至少一个特征的 PSI</td><td>M7</td></tr>
+<tr><td>8</td><td>跑质量门</td><td>全绿</td><td>M8</td></tr>
+</tbody></table></div>
+
+<p>服务跑起来之后，各部分的关系是这样的：</p>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 760 390" role="img"><rect x="20" y="30" width="150" height="60" rx="9" class="bmt"/><text x="95.0" y="56.0" text-anchor="middle" class="t" font-size="14" font-weight="600">浏览器</text><text x="95.0" y="75.0" text-anchor="middle" class="t2" font-size="12.5">admin-web</text><rect x="240" y="30" width="150" height="60" rx="9" class="bor"/><text x="315.0" y="56.0" text-anchor="middle" class="t" font-size="13" font-weight="600">FastAPI</text><text x="315.0" y="75.0" text-anchor="middle" class="t2" font-size="12.5">drisk_api :8000</text><rect x="240" y="140" width="150" height="60" rx="9" class="baz"/><text x="315.0" y="166.0" text-anchor="middle" class="t" font-size="13" font-weight="600">模型包</text><text x="315.0" y="185.0" text-anchor="middle" class="t2" font-size="12.5">models/serving</text><rect x="240" y="250" width="150" height="60" rx="9" class="bsf"/><text x="315.0" y="276.0" text-anchor="middle" class="t" font-size="13" font-weight="600">数据</text><text x="315.0" y="295.0" text-anchor="middle" class="t2" font-size="12.5">processed / raw</text><line x1="315.0" y1="248.0" x2="315.0" y2="212.0" class="ln" class="dash"/><polygon points="315.0,202.0 320.5,212.0 309.5,212.0" class="ah"/><text x="330" y="228" class="tm" font-size="11">离线产出模型包</text><rect x="460" y="30" width="140" height="60" rx="9" class="blv"/><text x="530.0" y="56.0" text-anchor="middle" class="t" font-size="13" font-weight="600">MLflow</text><text x="530.0" y="75.0" text-anchor="middle" class="t2" font-size="12.5">sqlite 本地</text><rect x="460" y="140" width="140" height="60" rx="9" class="bsf"/><text x="530.0" y="166.0" text-anchor="middle" class="t" font-size="12" font-weight="600">日志</text><text x="530.0" y="185.0" text-anchor="middle" class="t2" font-size="12.5">predictions.jsonl</text><rect x="460" y="250" width="140" height="60" rx="9" class="bsf"/><text x="530.0" y="276.0" text-anchor="middle" class="t" font-size="13" font-weight="600">审计</text><text x="530.0" y="295.0" text-anchor="middle" class="t2" font-size="12.5">audit.jsonl</text><line x1="170.0" y1="60.0" x2="228.0" y2="60.0" class="lnor"/><polygon points="238.0,60.0 228.0,65.5 228.0,54.5" class="ahor"/><text x="204" y="50" text-anchor="middle" class="tm" font-size="11">/api</text><line x1="315.0" y1="90.0" x2="315.0" y2="128.0" class="lnaz"/><polygon points="315.0,138.0 309.5,128.0 320.5,128.0" class="ahaz"/><text x="340" y="118" class="tm" font-size="11">load_bundle</text><line x1="390.0" y1="60.0" x2="448.0" y2="60.0" class="ln" class="dash"/><polygon points="458.0,60.0 448.0,65.5 448.0,54.5" class="ah"/><text x="424" y="50" text-anchor="middle" class="tm" font-size="11">追踪</text><line x1="390.0" y1="170.0" x2="448.0" y2="170.0" class="ln" class="dash"/><polygon points="458.0,170.0 448.0,175.5 448.0,164.5" class="ah"/><line x1="390.0" y1="280.0" x2="448.0" y2="280.0" class="ln" class="dash"/><polygon points="458.0,280.0 448.0,285.5 448.0,274.5" class="ah"/><text x="370" y="370" text-anchor="middle" class="tm" font-size="12">服务进程只读模型包；写操作只有日志与审计两个追加文件</text></svg></div><figcaption><b>参照图 3</b>运行时（课上项目）：服务只读模型包；写操作只有预测记录和审计两个追加文件。课上不要求 Docker，一个服务进程加一个前端目录就能跑完整条线。</figcaption></figure>
+
+<h3>九个模块一览</h3>
+<p>下面这张表是整份任务书的目录。每个模块的详细要求在第 2 节。</p>
+<div class="tw"><table>
+<thead><tr><th>模块</th><th>负责什么</th><th><span class="pill k">必须实现</span></th><th><span class="pill e">必须设计</span></th><th><span class="pill l1">加分项</span> 举例</th></tr></thead>
+<tbody>
+<tr><td class="nw"><a href="#m1">M1 问题定义与口径</a></td><td>预测什么、什么时候预测、分数拿来干什么</td><td>一句话定义、口径规格表、禁用列、数据卡、朴素版与规范版对照、踩坑清单</td><td>成功标准与非目标</td><td>—</td></tr>
+<tr><td class="nw"><a href="#m2">M2 数据管道</a></td><td>原始数据 → 训练集和验证集</td><td>清洗、标签、切分、指纹、冻结、manifest</td><td>重建对账</td><td>数据源插件、DVC</td></tr>
+<tr><td class="nw"><a href="#m3">M3 训练与评估</a></td><td>基线、模型、指标、决策规则</td><td>两条基线、Pipeline、名额或阈值、指标、运行记录、单条解释、模型卡</td><td>多模型对比</td><td>置信区间、切片、校准</td></tr>
+<tr><td class="nw"><a href="#m4">M4 模型包与版本</a></td><td>把模型连同说明书一起交给服务</td><td>模型包六项、统一加载、缺列拒绝</td><td>发布门禁、版本状态机与回退</td><td>封存集、审计日志</td></tr>
+<tr><td class="nw"><a href="#m5">M5 后端服务</a></td><td>接收请求、校验、打分、留记录</td><td>健康检查、单条预测、模型信息、预测记录</td><td>批量接口、503 / 500</td><td>服务指标、热加载</td></tr>
+<tr><td class="nw"><a href="#m6">M6 前端页面</a></td><td>人怎么用</td><td>单条评估页、结果卡、字段级错误、服务状态提示</td><td>模型信息页</td><td>批量评估页、mock 模式</td></tr>
+<tr><td class="nw"><a href="#m7">M7 监控与回流</a></td><td>上线后怎么知道数据变了</td><td>漂移检查</td><td>标签回流、对照组、重训条件</td><td>注入漂移测报警</td></tr>
+<tr><td class="nw"><a href="#m8">M8 工程底座</a></td><td>仓库、配置、特征目录、质量门</td><td>分包与依赖方向、配置、特征目录、注册表、质量门、测试、README</td><td>—</td><td>Docker</td></tr>
+<tr><td class="nw"><a href="#m9">M9 设计文档与判断记录</a></td><td>把每个决定和理由写下来</td><td>架构设计文档、决策记录、模块卡</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="part" id="p2">
+<div class="parthead"><div class="big">2</div><div><p class="pn">逐个模块</p><h2>九个模块的要求</h2></div></div>
+<p>每个模块先说它为什么存在，再列要求。"做到什么程度"一栏是验收的尺子：做到这一栏写的，就算过。</p>
+
+<h3 id="m1"><span class="no">M1</span>问题定义与口径</h3>
+<p>这个模块决定后面所有事。同一份数据，口径写法不同，结论能差出一大截：课上那份数据，用最顺手的写法做出来 AP 0.98，把口径写对之后是 0.77，掉下去的那部分全是"作弊分"。你的项目也要找出自己的这部分。</p>
+<div class="tw"><table>
+<thead><tr><th>要求</th><th>标记</th><th>做到什么程度</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>一句话问题定义</td><td><span class="pill k">必须实现</span></td><td>按模板填满：在 [预测时点]，用 [那时能拿到的信息]，预测 [对象] 在 [时间窗口] 内会不会 [事件]；按 [名额或阈值] 决定 [动作]。组外同学读完能复述</td><td><code>docs/problem.md</code></td></tr>
+<tr><td>口径规格表</td><td><span class="pill k">必须实现</span></td><td>时点、人群、标签窗口与取值规则、抽样、切分与缓冲、决策方式，每一行写一个具体数字和一句理由（模板见附录 B）</td><td><code>docs/spec.md</code></td></tr>
+<tr><td>禁用列清单</td><td><span class="pill k">必须实现</span></td><td>事后才知道的列、和标签同源的列、编号与日期等元数据列，逐列写理由</td><td>特征目录里的 <code>forbidden</code></td></tr>
+<tr><td>数据卡</td><td><span class="pill k">必须实现</span></td><td>来源与许可、一行是什么、规模、时间列、分组列、已知问题</td><td><code>docs/data_card.md</code></td></tr>
+<tr><td>朴素版与规范版对照</td><td><span class="pill k">必须实现</span></td><td>先用最顺手的方式（Notebook、随机切分、全部列）做一版；再按口径规格表做一版；做一张"一次只改一处"的修正表，至少 3 处，每处记指标变化和原因</td><td>修正表 + 两版指标</td></tr>
+<tr><td>踩坑清单</td><td><span class="pill k">必须实现</span></td><td>至少 5 条：问题是什么、在数据里的证据（行数或例子）、最后由哪个机制守住、落在哪个模块</td><td><code>docs/pitfalls.md</code></td></tr>
+<tr><td>成功标准与非目标</td><td><span class="pill e">必须设计</span></td><td>主指标目标、一个反指标（如单条预测耗时、模型包大小）、三条明确不做的事；在看到结果之前写</td><td><code>docs/problem.md</code></td></tr>
+</tbody></table></div>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 780 170" role="img" aria-label="一条随访的标签窗口：随访后 90 天内的化验，取最早采样的一次" xmlns="http://www.w3.org/2000/svg"><defs>
+<marker id="s05-g3ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+<marker id="s05-g3araz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahaz"/></marker>
+<marker id="s05-g3arpk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahpk"/></marker>
+<marker id="s05-g3aror" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahor"/></marker>
+<marker id="s05-g3armt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahmt"/></marker>
+</defs><rect x="80.0" y="40" width="368.99999999999994" height="52" rx="6" class="bmt"/><line x1="60" y1="66" x2="720" y2="66" class="ln" marker-end="url(#s05-g3ar)"/><text x="264.5" y="28" class="tmt" font-size="13.5" text-anchor="middle" font-weight="700">观察窗：随访当天 ～ +90 天</text><line x1="80.0" y1="34" x2="80.0" y2="98" class="lnpk"/><line x1="448.99999999999994" y1="34" x2="448.99999999999994" y2="98" class="ln"/><text x="80.0" y="116" class="tpk" font-size="13" text-anchor="middle">visit_date</text><text x="448.99999999999994" y="116" class="tm" font-size="13" text-anchor="middle">+90 天</text><path d="M153.8 59 C 153.8 44, 186.6 44, 186.6 58" class="lnor dash" marker-end="url(#s05-g3aror)"/><circle cx="153.8" cy="66" r="6" class="for"/><rect x="181.6" y="61" width="10" height="10" class="faz"/><text x="153.8" y="116" class="tor" font-size="13" text-anchor="middle">第一次化验</text><path d="M326.0 59 C 326.0 44, 375.2 44, 375.2 58" class="lnor dash" marker-end="url(#s05-g3aror)"/><circle cx="326.0" cy="66" r="6" class="for"/><rect x="370.2" y="61" width="10" height="10" class="faz"/><text x="326.0" y="116" class="tor" font-size="13" text-anchor="middle">第二次化验</text><text x="195.6" y="83" class="taz" font-size="12" text-anchor="start">出报告</text><text x="551.5" y="58" class="t2" font-size="16" text-anchor="middle" font-weight="700">?</text><text x="716" y="116" class="tm" font-size="13" text-anchor="end">时间</text><text x="390" y="156" class="t2" font-size="13" text-anchor="middle">口径要写死：窗口多长、取窗口内哪一次、窗口内没有观测的样本怎么处理</text></svg></div><figcaption><b>参照图 4</b>标签窗口（课上项目）：从预测时点往后数多少天、取窗口内哪一次观测、没有观测怎么办，三件事都要写进口径规格表。</figcaption></figure>
+
+<h3 id="m2"><span class="no">M2</span>数据管道</h3>
+<p>目标是一条命令从原始数据生成训练集和验证集，并且能证明"还是那一份"。数据只在这里动一次，后面所有模块都只读它的产物。</p>
+<div class="tw"><table>
+<thead><tr><th>要求</th><th>标记</th><th>做到什么程度</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>单一原始入口</td><td><span class="pill k">必须实现</span></td><td>原始数据只有一个入口（一个库或一个目录），只读；所有派生表由命令生成，不手工改</td><td>构建命令</td></tr>
+<tr><td>清洗规则</td><td><span class="pill k">必须实现</span></td><td>至少 3 条，每条输出"命中多少行、做了什么"；不允许悄悄删行</td><td>清洗台账表</td></tr>
+<tr><td>标签构造</td><td><span class="pill k">必须实现</span></td><td>窗口和阈值来自配置；边界情况有单元测试（窗口最后一天、没有观测不等于阴性）</td><td>标签函数 + 测试</td></tr>
+<tr><td>切分与缓冲</td><td><span class="pill k">必须实现</span></td><td>按时间或按分组切；时间切要留缓冲；切分检查失败时报出条数和日期</td><td>打印的切分边界</td></tr>
+<tr><td>内容指纹与冻结</td><td><span class="pill k">必须实现</span></td><td>源文件指纹 + 两张表的内容指纹（按主键排序、统一精度后算 sha256），写进 <code>FROZEN.json</code>；组内两台机器重跑，指纹一致</td><td>两台机器的输出</td></tr>
+<tr><td>manifest</td><td><span class="pill k">必须实现</span></td><td>契约①，字段见第 3 节</td><td><code>manifest.json</code></td></tr>
+<tr><td>重建对账</td><td><span class="pill e">必须设计</span></td><td>写清：从原始数据用严格时点重建一遍，和冻结集逐项比哪几项、对不上怎么定位。真的做出来算加分</td><td>设计文档一节</td></tr>
+<tr><td>数据源插件</td><td><span class="pill l1">加分项</span></td><td>数据源也走注册表，比如 SQLite 和 CSV 各一个插件</td><td>插件代码</td></tr>
+<tr><td>DVC 管数据版本</td><td><span class="pill l1">加分项</span></td><td>冻结集交给 DVC，能按 git 标签取回对应版本</td><td>命令输出</td></tr>
+</tbody></table></div>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 760 250" role="img"><rect x="14" y="60" width="128" height="64" rx="9" class="bx"/><text x="78.0" y="88.0" text-anchor="middle" class="t" font-size="13" font-weight="600">incident.db</text><text x="78.0" y="107.0" text-anchor="middle" class="t2" font-size="12.5">20.3 MB · 36,000 人</text><rect x="162" y="60" width="128" height="64" rx="9" class="bx"/><text x="226.0" y="88.0" text-anchor="middle" class="t" font-size="13" font-weight="600">清洗</text><text x="226.0" y="107.0" text-anchor="middle" class="t2" font-size="12.5">单位 · 哨兵 · 越界</text><rect x="310" y="60" width="128" height="64" rx="9" class="bx"/><text x="374.0" y="88.0" text-anchor="middle" class="t" font-size="13" font-weight="600">标签</text><text x="374.0" y="107.0" text-anchor="middle" class="t2" font-size="12.5">90 天窗 · 首次化验</text><rect x="458" y="60" width="128" height="64" rx="9" class="bx"/><text x="522.0" y="88.0" text-anchor="middle" class="t" font-size="13" font-weight="600">切分</text><text x="522.0" y="107.0" text-anchor="middle" class="t2" font-size="12.5">时间切 + 120 天缓冲</text><rect x="606" y="60" width="128" height="64" rx="9" class="bx"/><text x="670.0" y="88.0" text-anchor="middle" class="t" font-size="13" font-weight="600">冻结</text><text x="670.0" y="107.0" text-anchor="middle" class="t2" font-size="12.5">两表 + FROZEN.json</text><line x1="142.0" y1="92.0" x2="151.0" y2="92.0" class="lnaz"/><polygon points="161.0,92.0 151.0,97.5 151.0,86.5" class="ahaz"/><line x1="290.0" y1="92.0" x2="299.0" y2="92.0" class="lnaz"/><polygon points="309.0,92.0 299.0,97.5 299.0,86.5" class="ahaz"/><line x1="438.0" y1="92.0" x2="447.0" y2="92.0" class="lnaz"/><polygon points="457.0,92.0 447.0,97.5 447.0,86.5" class="ahaz"/><line x1="586.0" y1="92.0" x2="595.0" y2="92.0" class="lnaz"/><polygon points="605.0,92.0 595.0,97.5 595.0,86.5" class="ahaz"/><text x="370" y="30" text-anchor="middle" class="t2" font-size="13">构建只做一次；之后所有环节只读</text><rect x="606" y="160" width="128" height="54" rx="9" class="bmt"/><text x="670.0" y="183.0" text-anchor="middle" class="t" font-size="13" font-weight="600">processed/</text><text x="670.0" y="202.0" text-anchor="middle" class="t2" font-size="12.5">manifest.json</text><line x1="670.0" y1="126.0" x2="670.0" y2="148.0" class="lnmt"/><polygon points="670.0,158.0 664.5,148.0 675.5,148.0" class="ahmt"/><text x="440" y="215" text-anchor="middle" class="tm" font-size="12">训练只读 manifest，不重算清洗，不改一个值</text></svg></div><figcaption><b>参照图 5</b>数据链（课上项目）：清洗、标签、切分、冻结只做一次；之后训练只读冻结结果和 manifest，不重算、不改值。</figcaption></figure>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 760 200" role="img"><line x1="30" y1="150" x2="740" y2="150" class="ln"/><rect x="30" y="70" width="300" height="56" rx="7" class="baz"/><text x="180.0" y="94" text-anchor="middle" class="t" font-size="13" font-weight="600">训练</text><text x="180.0" y="113" text-anchor="middle" class="t2" font-size="11">2023-01-01 – 2024-03-02</text><line x1="30" y1="126" x2="30" y2="148" class="ln dash"/><line x1="330" y1="126" x2="330" y2="148" class="ln dash"/><rect x="330" y="70" width="100" height="56" rx="7" class="bsf"/><text x="380.0" y="94" text-anchor="middle" class="t" font-size="13" font-weight="600">缓冲 120 天</text><text x="380.0" y="113" text-anchor="middle" class="t2" font-size="11">2024-03-03 – 06-30</text><line x1="330" y1="126" x2="330" y2="148" class="ln dash"/><line x1="430" y1="126" x2="430" y2="148" class="ln dash"/><rect x="430" y="70" width="160" height="56" rx="7" class="bmt"/><text x="510.0" y="94" text-anchor="middle" class="t" font-size="13" font-weight="600">验证</text><text x="510.0" y="113" text-anchor="middle" class="t2" font-size="11">2024-07-01 – 12-31</text><line x1="430" y1="126" x2="430" y2="148" class="ln dash"/><line x1="590" y1="126" x2="590" y2="148" class="ln dash"/><rect x="590" y="70" width="90" height="56" rx="7" class="bor"/><text x="635.0" y="94" text-anchor="middle" class="t" font-size="13" font-weight="600">封存集</text><text x="635.0" y="113" text-anchor="middle" class="t2" font-size="11">2025-01-01 – 03-02</text><line x1="590" y1="126" x2="590" y2="148" class="ln dash"/><line x1="680" y1="126" x2="680" y2="148" class="ln dash"/><text x="165" y="172" text-anchor="middle" class="tm" font-size="11">32,632 行</text><text x="510" y="172" text-anchor="middle" class="tm" font-size="11">13,067 行</text><text x="635" y="172" text-anchor="middle" class="tm" font-size="11">只开一次</text><text x="380" y="40" text-anchor="middle" class="t2" font-size="13">数据截止 2025-06-30；标签要等 120 天才成熟，所以缓冲段不能进训练也不能进验证</text></svg></div><figcaption><b>参照图 6</b>时间切分（课上项目）：训练、缓冲、验证、封存集四段。缓冲期等标签成熟，长度等于标签窗口加回报延迟；你的日期要按自己的数据算。</figcaption></figure>
+
+<h3 id="m3"><span class="no">M3</span>训练与评估</h3>
+<p>目标是训练可复现、指标能回答"值不值得用"、分数能变成动作。模型用逻辑回归就够，不比分数。</p>
+<div class="tw"><table>
+<thead><tr><th>要求</th><th>标记</th><th>做到什么程度</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>两条基线</td><td><span class="pill k">必须实现</span></td><td>规则打分 + 逻辑回归，同一验证集、同一指标、同一名额</td><td>指标表里的基线行</td></tr>
+<tr><td>Pipeline</td><td><span class="pill k">必须实现</span></td><td>填补、编码、标准化、派生特征都在 Pipeline 里，随模型一起保存；训练和服务走同一条代码路径；种子固定，跑两次指标一致</td><td>Pipeline 定义 + 一致性测试</td></tr>
+<tr><td>决策规则</td><td><span class="pill k">必须实现</span></td><td>名额或阈值二选一，写进配置；名额人数 = 验证集行数 × 比例，打印出来能对上。回归任务用分位数阈值</td><td>打印的人数</td></tr>
+<tr><td>指标带口径</td><td><span class="pill k">必须实现</span></td><td>二分类：AP、ROC-AUC、名额内精确率与召回率、Brier；回归：MAE、RMSE。每个数写清在哪个集合上算、名额多少</td><td>指标表</td></tr>
+<tr><td>训练运行记录</td><td><span class="pill k">必须实现</span></td><td>契约②：每次训练留下参数、数据指纹、指标、产物。用 MLflow 或 JSON 文件都行</td><td>一条运行记录</td></tr>
+<tr><td>单条解释</td><td><span class="pill k">必须实现</span></td><td>任意一条样本能给出前几个主要因素（逻辑回归用系数贡献即可），前端要用</td><td>一条样本的解释</td></tr>
+<tr><td>模型卡</td><td><span class="pill k">必须实现</span></td><td>用途、不可用于什么、输入、训练数据指纹、指标、已知限制（模板见附录 B）</td><td><code>docs/model_card.md</code></td></tr>
+<tr><td>多模型对比</td><td><span class="pill e">必须设计</span></td><td>同口径至少三个模型的对比方案和选择标准，训练时间、模型大小也算成本。真的跑出对比表算加分</td><td>对比方案</td></tr>
+<tr><td>置信区间</td><td><span class="pill l1">加分项</span></td><td>bootstrap 给主指标一个区间；差距小于区间就说"分不出高下"</td><td>区间输出</td></tr>
+<tr><td>切片诊断</td><td><span class="pill l1">加分项</span></td><td>按关键人群拆开看指标，并解释差异的原因，而不是直接下结论</td><td>切片表</td></tr>
+<tr><td>校准</td><td><span class="pill l1">加分项</span></td><td>校准前后的 Brier 或可靠性曲线</td><td>对比图</td></tr>
+</tbody></table></div>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 760 340" role="img"><rect x="8" y="14" width="104" height="34" rx="9" class="bx"/><text x="60.0" y="36.0" text-anchor="middle" class="t" font-size="12" font-weight="600">命令行</text><line x1="60" y1="48" x2="60" y2="300" class="ln dash"/><rect x="138" y="14" width="104" height="34" rx="9" class="bx"/><text x="190.0" y="36.0" text-anchor="middle" class="t" font-size="12" font-weight="600">RunContext</text><line x1="190" y1="48" x2="190" y2="300" class="ln dash"/><rect x="268" y="14" width="104" height="34" rx="9" class="bx"/><text x="320.0" y="36.0" text-anchor="middle" class="t" font-size="12" font-weight="600">prepare</text><line x1="320" y1="48" x2="320" y2="300" class="ln dash"/><rect x="398" y="14" width="104" height="34" rx="9" class="bx"/><text x="450.0" y="36.0" text-anchor="middle" class="t" font-size="12" font-weight="600">train</text><line x1="450" y1="48" x2="450" y2="300" class="ln dash"/><rect x="528" y="14" width="104" height="34" rx="9" class="bx"/><text x="580.0" y="36.0" text-anchor="middle" class="t" font-size="12" font-weight="600">Tracker</text><line x1="580" y1="48" x2="580" y2="300" class="ln dash"/><rect x="648" y="14" width="104" height="34" rx="9" class="bx"/><text x="700.0" y="36.0" text-anchor="middle" class="t" font-size="12" font-weight="600">工件</text><line x1="700" y1="48" x2="700" y2="300" class="ln dash"/><line x1="60.0" y1="76.0" x2="180.0" y2="76.0" class="lnaz"/><polygon points="190.0,76.0 180.0,81.5 180.0,70.5" class="ahaz"/><text x="125.0" y="70" text-anchor="middle" class="t2" font-size="11">load(config)</text><line x1="190.0" y1="108.0" x2="310.0" y2="108.0" class="lnaz"/><polygon points="320.0,108.0 310.0,113.5 310.0,102.5" class="ahaz"/><text x="255.0" y="102" text-anchor="middle" class="t2" font-size="11">run_prepare()</text><line x1="320.0" y1="140.0" x2="200.0" y2="140.0" class="lnaz"/><polygon points="190.0,140.0 200.0,134.5 200.0,145.5" class="ahaz"/><text x="255.0" y="134" text-anchor="middle" class="t2" font-size="11">manifest</text><line x1="190.0" y1="172.0" x2="440.0" y2="172.0" class="lnaz"/><polygon points="450.0,172.0 440.0,177.5 440.0,166.5" class="ahaz"/><text x="320.0" y="166" text-anchor="middle" class="t2" font-size="11">run_training()</text><line x1="450.0" y1="204.0" x2="570.0" y2="204.0" class="lnaz"/><polygon points="580.0,204.0 570.0,209.5 570.0,198.5" class="ahaz"/><text x="515.0" y="198" text-anchor="middle" class="t2" font-size="11">log_params / tags</text><line x1="450.0" y1="236.0" x2="690.0" y2="236.0" class="lnaz"/><polygon points="700.0,236.0 690.0,241.5 690.0,230.5" class="ahaz"/><text x="575.0" y="230" text-anchor="middle" class="t2" font-size="11">model_card / slices</text><line x1="450.0" y1="268.0" x2="200.0" y2="268.0" class="lnaz"/><polygon points="190.0,268.0 200.0,262.5 200.0,273.5" class="ahaz"/><text x="320.0" y="262" text-anchor="middle" class="t2" font-size="11">TrainResult</text><text x="380" y="326" text-anchor="middle" class="tm" font-size="12">一次训练的固定顺序；每一步失败都在当下报错，不留半成品</text></svg></div><figcaption><b>参照图 7</b>一次训练的固定顺序（课上项目）：读配置、读数据、训练、记录产物，每一步都留下可核对的东西，失败就在当下停。</figcaption></figure>
+
+<h3 id="m4"><span class="no">M4</span>模型包与版本</h3>
+<p>只存一个 <code>.pkl</code> 不够：接手的人不知道该喂哪些列、按什么规则出名单、这个模型是哪份数据训出来的。模型包把这些一起打包，服务只认模型包。</p>
+<div class="tw"><table>
+<thead><tr><th>要求</th><th>标记</th><th>做到什么程度</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>模型包六项</td><td><span class="pill k">必须实现</span></td><td>契约③：模型、输入列（顺序和类型）、决策规则、训练来源（数据指纹、配置指纹）、指标快照、校验和</td><td>包目录清单</td></tr>
+<tr><td>统一加载与拒绝</td><td><span class="pill k">必须实现</span></td><td>只能通过一个加载函数读包；文件被改过时校验和报错；缺列时拒绝预测并指出缺哪列</td><td>篡改后的报错 + 缺列报错</td></tr>
+<tr><td>不覆盖旧版本</td><td><span class="pill k">必须实现</span></td><td>每次导出一个新目录，已有目录不覆盖</td><td>两次导出的目录名</td></tr>
+<tr><td>发布门禁</td><td><span class="pill e">必须设计</span></td><td>列出上线前必须过的检查（不低于基线、校准误差上限、输入列与特征目录一致、测试全绿）和失败时怎么办</td><td>设计文档一节</td></tr>
+<tr><td>版本状态机与回退</td><td><span class="pill e">必须设计</span></td><td>画出版本状态图，写清每条迁移的条件；回退是"把指针指回上一版"，不是重新部署</td><td>状态图 + 迁移表</td></tr>
+<tr><td>封存集与审计日志</td><td><span class="pill l1">加分项</span></td><td>留一段只在上线前打开一次的数据；每次打开、每次状态变化都先写审计</td><td>审计日志</td></tr>
+</tbody></table></div>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 760 210" role="img"><rect x="30" y="50" width="130" height="54" rx="9" class="bsf"/><text x="95.0" y="82.0" text-anchor="middle" class="t" font-size="13" font-weight="600">staging</text><rect x="230" y="50" width="130" height="54" rx="9" class="baz"/><text x="295.0" y="82.0" text-anchor="middle" class="t" font-size="13" font-weight="600">candidate</text><rect x="430" y="50" width="130" height="54" rx="9" class="bmt"/><text x="495.0" y="82.0" text-anchor="middle" class="t" font-size="13" font-weight="600">champion</text><rect x="630" y="50" width="100" height="54" rx="9" class="bsf"/><text x="680.0" y="82.0" text-anchor="middle" class="t" font-size="13" font-weight="600">retired</text><line x1="160.0" y1="77.0" x2="218.0" y2="77.0" class="lnaz"/><polygon points="228.0,77.0 218.0,82.5 218.0,71.5" class="ahaz"/><text x="194" y="68" text-anchor="middle" class="tm" font-size="11">release</text><line x1="360.0" y1="77.0" x2="418.0" y2="77.0" class="lnmt"/><polygon points="428.0,77.0 418.0,82.5 418.0,71.5" class="ahmt"/><text x="394" y="68" text-anchor="middle" class="tm" font-size="11">promote</text><line x1="560.0" y1="77.0" x2="618.0" y2="77.0" class="ln"/><polygon points="628.0,77.0 618.0,82.5 618.0,71.5" class="ah"/><text x="594" y="68" text-anchor="middle" class="tm" font-size="11">retire</text><path d="M495 108 C495 160 330 160 300 112" class="lnor" fill="none"/><polygon points="295,112 305,108 303,120" class="ahor"/><text x="400" y="176" text-anchor="middle" class="tor" font-size="12">rollback：回到上一个 champion，旧版本不删</text><text x="380" y="26" text-anchor="middle" class="t2" font-size="12">每次状态变化先写审计、再改状态；写不进去就取消操作</text></svg></div><figcaption><b>参照图 8</b>版本状态机（课上项目）：先写审计、后改状态；回退是把指针指回上一个正式版本，旧版本不删。M4 要求把它设计出来。</figcaption></figure>
+
+<h3 id="m5"><span class="no">M5</span>后端服务</h3>
+<p>目标是模型能被调用、错得明白、每次调用留痕。推荐 FastAPI，接口文档自动生成。</p>
+<div class="tw"><table>
+<thead><tr><th>要求</th><th>标记</th><th>做到什么程度</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td><code>GET /health</code>、<code>GET /ready</code></td><td><span class="pill k">必须实现</span></td><td>进程活着 health 返回 200；模型包没加载成功时 ready 不通过</td><td>两条请求</td></tr>
+<tr><td><code>POST /v1/predict</code></td><td><span class="pill k">必须实现</span></td><td>契约④：校验在入口，缺字段、类型错、越界返回 422 并指出字段；返回分数、等级、主要因素、模型版本</td><td>一条正常、一条 422</td></tr>
+<tr><td><code>GET /v1/model</code></td><td><span class="pill k">必须实现</span></td><td>返回模型版本、指标快照、字段说明（中文名、类型、范围、枚举），前端靠它生成表单</td><td>一条请求</td></tr>
+<tr><td>预测记录</td><td><span class="pill k">必须实现</span></td><td>契约⑤：每次预测追加一行；写失败只记日志，不让预测失败</td><td><code>predictions.jsonl</code></td></tr>
+<tr><td>只读模型包</td><td><span class="pill k">必须实现</span></td><td>服务只依赖核心包里的模型包契约，不导入训练代码</td><td>依赖检查输出</td></tr>
+<tr><td>批量接口与错误码</td><td><span class="pill e">必须设计</span></td><td><code>POST /v1/predict/batch</code> 的请求格式和条数上限；503（模型没就绪）、500（内部错误，不泄露堆栈）的触发条件</td><td>接口定义</td></tr>
+<tr><td>服务指标与热加载</td><td><span class="pill l1">加分项</span></td><td><code>/metrics</code> 能看请求数和耗时；换模型不停机，加载失败保留旧模型</td><td>演示或截图</td></tr>
+</tbody></table></div>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 760 300" role="img"><rect x="6" y="14" width="108" height="34" rx="9" class="bx"/><text x="60.0" y="36.0" text-anchor="middle" class="t" font-size="12" font-weight="600">页面</text><line x1="60" y1="48" x2="60" y2="250" class="ln dash"/><rect x="136" y="14" width="108" height="34" rx="9" class="bx"/><text x="190.0" y="36.0" text-anchor="middle" class="t" font-size="12" font-weight="600">/v1/predict</text><line x1="190" y1="48" x2="190" y2="250" class="ln dash"/><rect x="266" y="14" width="108" height="34" rx="9" class="bx"/><text x="320.0" y="36.0" text-anchor="middle" class="t" font-size="12" font-weight="600">Predictor</text><line x1="320" y1="48" x2="320" y2="250" class="ln dash"/><rect x="396" y="14" width="108" height="34" rx="9" class="bx"/><text x="450.0" y="36.0" text-anchor="middle" class="t" font-size="12" font-weight="600">Bundle</text><line x1="450" y1="48" x2="450" y2="250" class="ln dash"/><rect x="526" y="14" width="108" height="34" rx="9" class="bx"/><text x="580.0" y="36.0" text-anchor="middle" class="t" font-size="12" font-weight="600">记录</text><line x1="580" y1="48" x2="580" y2="250" class="ln dash"/><line x1="60.0" y1="72.0" x2="180.0" y2="72.0" class="lnaz"/><polygon points="190.0,72.0 180.0,77.5 180.0,66.5" class="ahaz"/><text x="125.0" y="66" text-anchor="middle" class="t2" font-size="11">19 个字段</text><line x1="190.0" y1="102.0" x2="310.0" y2="102.0" class="lnaz"/><polygon points="320.0,102.0 310.0,107.5 310.0,96.5" class="ahaz"/><text x="255.0" y="96" text-anchor="middle" class="t2" font-size="11">校验 + 补默认</text><line x1="320.0" y1="132.0" x2="440.0" y2="132.0" class="lnaz"/><polygon points="450.0,132.0 440.0,137.5 440.0,126.5" class="ahaz"/><text x="385.0" y="126" text-anchor="middle" class="t2" font-size="11">predict_one</text><line x1="450.0" y1="162.0" x2="330.0" y2="162.0" class="lnmt"/><polygon points="320.0,162.0 330.0,156.5 330.0,167.5" class="ahmt"/><text x="385.0" y="156" text-anchor="middle" class="t2" font-size="11">分数 · 等级 · 因素</text><line x1="320.0" y1="192.0" x2="570.0" y2="192.0" class="lnaz"/><polygon points="580.0,192.0 570.0,197.5 570.0,186.5" class="ahaz"/><text x="450.0" y="186" text-anchor="middle" class="t2" font-size="11">追加一行</text><line x1="320.0" y1="222.0" x2="70.0" y2="222.0" class="lnmt"/><polygon points="60.0,222.0 70.0,216.5 70.0,227.5" class="ahmt"/><text x="190.0" y="216" text-anchor="middle" class="t2" font-size="11">风险分数 + 处置建议</text><text x="380" y="276" text-anchor="middle" class="tm" font-size="12">越界与类型错误在入口就返回 422，不进模型；记录写失败不让预测失败</text></svg></div><figcaption><b>参照图 9</b>一次预测（课上项目）：校验在入口，越界直接 422 不进模型；解释在出口；记录写失败不影响这次预测。</figcaption></figure>
+
+<h3 id="m6"><span class="no">M6</span>前端页面</h3>
+<p>页面是给用户（医生、助教、调度员……）用的，只做三件事：填、看结果、看出错在哪。字段从后端拿，不写死，这样后端加一个字段，页面不用改。</p>
+<div class="tw"><table>
+<thead><tr><th>要求</th><th>标记</th><th>做到什么程度</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>单条评估页</td><td><span class="pill k">必须实现</span></td><td>表单按 <code>/v1/model</code> 返回的字段说明动态生成：数值框、下拉、是否开关；必填和范围有提示</td><td>页面截图 + 生成表单的代码位置</td></tr>
+<tr><td>结果卡</td><td><span class="pill k">必须实现</span></td><td>分数、等级、主要因素，以及一句固定的用途提示（例如"仅用于分诊，不构成诊断"）</td><td>页面截图</td></tr>
+<tr><td>字段级错误</td><td><span class="pill k">必须实现</span></td><td>后端返回 422 时，错误标在对应字段上</td><td>一次错误输入的截图</td></tr>
+<tr><td>服务状态提示</td><td><span class="pill k">必须实现</span></td><td>后端没起或模型没就绪时，页面给出明确提示，不白屏</td><td>截图</td></tr>
+<tr><td>只走接口</td><td><span class="pill k">必须实现</span></td><td>前端只通过 HTTP 调后端，不直接加载模型或读模型文件</td><td>代码结构</td></tr>
+<tr><td>模型信息页</td><td><span class="pill e">必须设计</span></td><td>线框图：版本、指标、训练数据指纹、上线时间。真的做出来算加分</td><td>线框图</td></tr>
+<tr><td>批量评估页</td><td><span class="pill l1">加分项</span></td><td>上传 CSV，逐行出结果，出错的行单独标出原因</td><td>截图</td></tr>
+<tr><td>mock 模式</td><td><span class="pill l1">加分项</span></td><td>后端没起时用本地样例数据也能开发和演示</td><td>切换开关</td></tr>
+</tbody></table></div>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 760 380" role="img" aria-label="单条评估页线框图">
+<rect x="8" y="8" width="744" height="364" rx="14" class="bsf"/>
+<rect x="24" y="22" width="96" height="30" rx="8" class="baz"/><text x="72" y="42" text-anchor="middle" class="taz" font-size="13" font-weight="600">单条评估</text>
+<rect x="128" y="22" width="96" height="30" rx="8" class="bx"/><text x="176" y="42" text-anchor="middle" class="t2" font-size="13">模型信息</text>
+<rect x="232" y="22" width="120" height="30" rx="8" class="bx dash"/><text x="292" y="42" text-anchor="middle" class="tm" font-size="13">批量评估（加分）</text>
+<rect x="548" y="22" width="188" height="30" rx="15" class="bmt"/><text x="642" y="42" text-anchor="middle" class="tmt" font-size="12.5" font-weight="600">服务正常 · 模型 v3</text>
+<rect x="24" y="66" width="340" height="290" rx="10" class="bx"/>
+<text x="40" y="94" class="t" font-size="13.5" font-weight="600">输入：按 /v1/model 的字段说明自动生成</text>
+<text x="40" y="122" class="t2" font-size="12.5">数值字段（中文名 · 范围 0–120）*</text>
+<rect x="40" y="130" width="308" height="30" rx="6" class="bx"/><text x="52" y="150" class="t" font-size="13">45</text>
+<text x="40" y="182" class="t2" font-size="12.5">类别字段（下拉，选项来自枚举）</text>
+<rect x="40" y="190" width="308" height="30" rx="6" class="bx"/><text x="52" y="210" class="tm" font-size="13">请选择</text><text x="334" y="210" text-anchor="end" class="tm" font-size="12">▾</text>
+<text x="40" y="242" class="t2" font-size="12.5">数值字段（中文名 · 范围 30–250）*</text>
+<rect x="40" y="250" width="308" height="30" rx="6" class="bpk"/><text x="52" y="270" class="t" font-size="13">999</text>
+<text x="40" y="298" class="tpk" font-size="12">超出范围 30–250（后端返回 422，标在这个字段上）</text>
+<rect x="40" y="312" width="112" height="32" rx="8" class="faz"/><text x="96" y="333" text-anchor="middle" class="tw" font-size="13.5" font-weight="600">评估</text>
+<rect x="388" y="66" width="348" height="290" rx="10" class="bx"/>
+<text x="404" y="94" class="t" font-size="13.5" font-weight="600">结果卡</text>
+<text x="404" y="142" class="taz" font-size="34" font-weight="700">0.73</text>
+<text x="482" y="138" class="tm" font-size="12.5">分数</text>
+<rect x="590" y="116" width="130" height="30" rx="15" class="bpk"/><text x="655" y="136" text-anchor="middle" class="tpk" font-size="12.5" font-weight="600">高风险 · 名额内</text>
+<text x="404" y="178" class="t" font-size="13" font-weight="600">主要因素</text>
+<text x="404" y="204" class="t2" font-size="12.5">因素 A</text><rect x="470" y="193" width="176" height="14" rx="4" class="fpk"/><text x="720" y="204" text-anchor="end" class="tm" font-size="12">+0.42</text>
+<text x="404" y="230" class="t2" font-size="12.5">因素 B</text><rect x="470" y="219" width="124" height="14" rx="4" class="fpk"/><text x="720" y="230" text-anchor="end" class="tm" font-size="12">+0.29</text>
+<text x="404" y="256" class="t2" font-size="12.5">因素 C</text><rect x="470" y="245" width="70" height="14" rx="4" class="faz"/><text x="720" y="256" text-anchor="end" class="tm" font-size="12">−0.16</text>
+<line x1="404" y1="280" x2="720" y2="280" class="grid"/>
+<text x="404" y="304" class="tor" font-size="12.5" font-weight="600">仅用于分诊，不构成诊断</text>
+<text x="404" y="328" class="tm" font-size="12">模型 v3 · 请求号 7f3a… · 已写入预测记录</text>
+</svg></div><figcaption><b>参照图 10</b>单条评估页线框图：表单按字段说明生成，错误标在出错的字段上，结果卡显示分数、等级、主要因素和用途提示。字段和数值都是示意。</figcaption></figure>
+<p class="note">技术栈推荐 Vite + React，Vue 也可以。全组都不会前端时可以用 Streamlit 或 Gradio，但同样必须通过 HTTP 调后端，不能在页面里直接加载模型。</p>
+
+<h3 id="m7"><span class="no">M7</span>监控与回流</h3>
+<p>上线以后，输入数据会变：上游改了单位、来了一批新用户、季节变了。这个模块回答"怎么知道变了"和"变了怎么办"。</p>
+<div class="tw"><table>
+<thead><tr><th>要求</th><th>标记</th><th>做到什么程度</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>漂移检查</td><td><span class="pill k">必须实现</span></td><td>用验证集或一段按时间留出的数据当"线上"，至少一个特征算 PSI；分箱边界用训练集分位数固定，缺失单独一箱</td><td>漂移报告</td></tr>
+<tr><td>标签回流</td><td><span class="pill e">必须设计</span></td><td>预测记录怎么和后来才知道的真实结果对上，用什么键、等多久</td><td>设计文档一节</td></tr>
+<tr><td>对照组</td><td><span class="pill e">必须设计</span></td><td>留多少比例不按模型处理、为什么要留、怎么用它评估线上效果</td><td>设计文档一节</td></tr>
+<tr><td>重训条件</td><td><span class="pill e">必须设计</span></td><td>什么情况下重训（PSI 超过多少、线上指标掉多少），重训后走哪条发布流程</td><td>设计文档一节</td></tr>
+<tr><td>注入漂移测报警</td><td><span class="pill l1">加分项</span></td><td>在回放数据上人为改分布，看监控能不能报出来</td><td>一次报警输出</td></tr>
+</tbody></table></div>
+
+<h3 id="m8"><span class="no">M8</span>工程底座</h3>
+<p>这是托着其他八个模块的地基：仓库怎么分、配置放哪、字段的唯一出处在哪、规则交给谁检查。这里做得好，加一个模型、加一个字段只改一处。</p>
+<div class="tw"><table>
+<thead><tr><th>要求</th><th>标记</th><th>做到什么程度</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>分包与依赖方向</td><td><span class="pill k">必须实现</span></td><td>推荐三个包：核心（领域与契约）、训练、服务，训练和服务互不依赖。人手少可以用一个包，但必须分层，并有一条架构测试或 import-linter 契约守住方向</td><td>目录树 + 检查输出</td></tr>
+<tr><td>配置</td><td><span class="pill k">必须实现</span></td><td>窗口、比例、种子、阈值都在配置文件里，不写死在代码；配置强校验，拼错键立刻报错</td><td>一次拼错键的报错</td></tr>
+<tr><td>特征目录</td><td><span class="pill k">必须实现</span></td><td>一个文件写清每个字段的类型、范围、类别、中文名、是否禁用；数据检查、训练、接口、页面都从它读</td><td>特征目录 + 读取它的代码位置</td></tr>
+<tr><td>注册表</td><td><span class="pill k">必须实现</span></td><td>模型或清洗规则至少一类用注册表：新增一个 = 一个文件 + 一行导入，不改其他代码</td><td>新增一个模型的改动</td></tr>
+<tr><td>质量门</td><td><span class="pill k">必须实现</span></td><td>ruff 检查、ruff 格式、mypy、import-linter、pytest 中至少三道接进一条命令；任何一道红都不算完成</td><td>全绿输出</td></tr>
+<tr><td>测试</td><td><span class="pill k">必须实现</span></td><td>至少 10 个，覆盖数据契约、切分、指标、模型包、接口</td><td>测试清单 + 全绿</td></tr>
+<tr><td>README 与依赖锁定</td><td><span class="pill k">必须实现</span></td><td>环境、三条命令、期望输出、已知限制；依赖版本锁定；组外同学照着能跑通</td><td>新目录运行记录</td></tr>
+<tr><td>AGENTS.md</td><td><span class="pill k">必须实现</span></td><td>用了 AI 编程就必须有：写给编程智能体的项目规则，随项目推进追加</td><td>文件 + git 历史</td></tr>
+<tr><td>Docker</td><td><span class="pill l1">加分项</span></td><td>训练和服务的镜像，或一个 compose 文件</td><td>能起的容器</td></tr>
+</tbody></table></div>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 780 250" role="img" aria-label="三个 Python 包加一个前端：服务包和训练包互不依赖，都依赖核心包" xmlns="http://www.w3.org/2000/svg"><defs>
+<marker id="arch2-g3ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+<marker id="arch2-g3araz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahaz"/></marker>
+<marker id="arch2-g3arpk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahpk"/></marker>
+<marker id="arch2-g3aror" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahor"/></marker>
+<marker id="arch2-g3armt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahmt"/></marker>
+</defs><rect x="40" y="24" width="220" height="70" rx="12" class="bmt"/><text x="150" y="54" class="tmt" font-size="15" text-anchor="middle" font-weight="700">admin-web 前端</text><text x="150" y="76" class="t2" font-size="12.5" text-anchor="middle">只通过 HTTP / OpenAPI</text><rect x="300" y="24" width="220" height="70" rx="12" class="bpk"/><text x="410" y="54" class="tpk" font-size="15" text-anchor="middle" font-weight="700">drisk-api 服务包</text><text x="410" y="76" class="t2" font-size="12.5" text-anchor="middle">导入名 drisk_api</text><rect x="540" y="24" width="220" height="70" rx="12" class="blv"/><text x="650" y="54" class="tlv" font-size="15" text-anchor="middle" font-weight="700">drisk-training 训练包</text><text x="650" y="76" class="t2" font-size="12.5" text-anchor="middle">导入名 drisk_training</text><rect x="300" y="160" width="460" height="74" rx="12" class="baz"/><text x="530" y="190" class="taz" font-size="15" text-anchor="middle" font-weight="700">drisk-core 核心包（训练和服务共用）</text><text x="530" y="214" class="t2" font-size="12.5" text-anchor="middle">注册表 · 特征目录 · 决策策略 · 特征工程 · ModelSpec · ModelBundle · 日志计时</text><line x1="262" y1="59" x2="298" y2="59" class="lnmt" marker-end="url(#arch2-g3armt)"/><line x1="410" y1="96" x2="410" y2="158" class="lnpk" marker-end="url(#arch2-g3arpk)"/><line x1="650" y1="96" x2="650" y2="158" class="lnor" marker-end="url(#arch2-g3aror)"/><path d="M522 50 H 538" class="ln dash"/><text x="530" y="20" class="tpk" font-size="12" text-anchor="middle" font-weight="700">互不依赖</text><line x1="524" y1="42" x2="536" y2="58" class="lnpk"/><line x1="536" y1="42" x2="524" y2="58" class="lnpk"/><text x="40" y="160" class="t" font-size="13.5" text-anchor="start" font-weight="700">依赖只能向下：</text><text x="40" y="182" class="t2" font-size="13" text-anchor="start">前端 → 服务 → 核心</text><text x="40" y="202" class="t2" font-size="13" text-anchor="start">训练 → 核心</text><text x="40" y="222" class="t2" font-size="13" text-anchor="start">由 import-linter 检查</text></svg></div><figcaption><b>参照图 11</b>三个包加一个前端（课上项目）：训练和服务都依赖核心包，彼此互不依赖；前端只通过 HTTP 访问服务。</figcaption></figure>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 780 392" role="img" aria-label="模块分层：训练包和服务包各自分层，都只依赖核心包；箭头指向被依赖的一方" xmlns="http://www.w3.org/2000/svg"><defs>
+<marker id="arch3-g4ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+<marker id="arch3-g4araz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahaz"/></marker>
+<marker id="arch3-g4arpk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahpk"/></marker>
+<marker id="arch3-g4aror" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahor"/></marker>
+<marker id="arch3-g4armt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahmt"/></marker>
+</defs><rect x="10" y="14" width="470" height="250" rx="14" class="blv"/><text x="24" y="36" class="tlv" font-size="14" text-anchor="start" font-weight="700">drisk-training　训练包</text><rect x="185.0" y="46" width="120" height="36" rx="8" class="bx"/><text x="245" y="62" class="t" font-size="13" text-anchor="middle" font-weight="700">cli</text><text x="245" y="77" class="t2" font-size="10.5" text-anchor="middle">drisk 命令</text><rect x="145.0" y="106" width="200" height="36" rx="8" class="bx"/><text x="245" y="122" class="t" font-size="13" text-anchor="middle" font-weight="700">pipelines</text><text x="245" y="137" class="t2" font-size="10.5" text-anchor="middle">读写文件 + 追踪的编排</text><rect x="20.0" y="172" width="84" height="36" rx="8" class="bx"/><text x="62" y="195" class="t" font-size="13" text-anchor="middle" font-weight="700">data</text><rect x="112.0" y="172" width="84" height="36" rx="8" class="bx"/><text x="154" y="195" class="t" font-size="13" text-anchor="middle" font-weight="700">evaluation</text><rect x="203.0" y="172" width="84" height="36" rx="8" class="bx"/><text x="245" y="195" class="t" font-size="13" text-anchor="middle" font-weight="700">tracking</text><rect x="294.0" y="172" width="84" height="36" rx="8" class="bx"/><text x="336" y="195" class="t" font-size="13" text-anchor="middle" font-weight="700">lifecycle</text><rect x="386.0" y="172" width="84" height="36" rx="8" class="bx"/><text x="428" y="195" class="t" font-size="13" text-anchor="middle" font-weight="700">monitoring</text><rect x="20.0" y="222" width="84" height="36" rx="8" class="bx"/><text x="62" y="245" class="t" font-size="13" text-anchor="middle" font-weight="700">config</text><line x1="245" y1="84" x2="245" y2="104" class="ln" marker-end="url(#arch3-g4ar)"/><path d="M245 144 C 245 160, 62 160, 62 170" class="ln" marker-end="url(#arch3-g4ar)"/><path d="M245 144 C 245 160, 154 160, 154 170" class="ln" marker-end="url(#arch3-g4ar)"/><path d="M245 144 C 245 160, 245 160, 245 170" class="ln" marker-end="url(#arch3-g4ar)"/><path d="M245 144 C 245 160, 336 160, 336 170" class="ln" marker-end="url(#arch3-g4ar)"/><path d="M245 144 C 245 160, 428 160, 428 170" class="ln" marker-end="url(#arch3-g4ar)"/><line x1="62" y1="210" x2="62" y2="220" class="ln" marker-end="url(#arch3-g4ar)"/><rect x="500" y="14" width="270" height="250" rx="14" class="bpk"/><text x="514" y="36" class="tpk" font-size="14" text-anchor="start" font-weight="700">drisk-api　服务包</text><rect x="550.0" y="52" width="170" height="36" rx="8" class="bx"/><text x="635" y="68" class="t" font-size="13" text-anchor="middle" font-weight="700">api</text><text x="635" y="83" class="t2" font-size="10.5" text-anchor="middle">路由 · 状态码</text><rect x="550.0" y="122" width="170" height="36" rx="8" class="bx"/><text x="635" y="138" class="t" font-size="13" text-anchor="middle" font-weight="700">infra</text><text x="635" y="153" class="t2" font-size="10.5" text-anchor="middle">模型加载 · 记录 · 指标</text><rect x="550.0" y="192" width="170" height="36" rx="8" class="bx"/><text x="635" y="208" class="t" font-size="13" text-anchor="middle" font-weight="700">application</text><text x="635" y="223" class="t2" font-size="10.5" text-anchor="middle">predictor · 推荐文案</text><line x1="635" y1="90" x2="635" y2="120" class="ln" marker-end="url(#arch3-g4ar)"/><line x1="635" y1="160" x2="635" y2="190" class="ln" marker-end="url(#arch3-g4ar)"/><text x="490" y="140" class="tpk" font-size="16" text-anchor="middle" font-weight="700">✕</text><rect x="10" y="300" width="760" height="84" rx="14" class="baz"/><text x="24" y="322" class="taz" font-size="14" text-anchor="start" font-weight="700">drisk-core　核心包（训练和服务共用）</text><rect x="40.0" y="334" width="110" height="40" rx="8" class="bx"/><text x="95" y="350" class="taz" font-size="12.5" text-anchor="middle" font-weight="700">bundle</text><text x="95" y="366" class="t2" font-size="10.5" text-anchor="middle">ModelBundle</text><rect x="190.0" y="334" width="110" height="40" rx="8" class="bx"/><text x="245" y="350" class="taz" font-size="12.5" text-anchor="middle" font-weight="700">models</text><text x="245" y="366" class="t2" font-size="10.5" text-anchor="middle">ModelSpec · 插件</text><rect x="340.0" y="334" width="110" height="40" rx="8" class="bx"/><text x="395" y="350" class="taz" font-size="12.5" text-anchor="middle" font-weight="700">features</text><text x="395" y="366" class="t2" font-size="10.5" text-anchor="middle">特征工程</text><rect x="485.0" y="334" width="140" height="40" rx="8" class="bx"/><text x="555" y="350" class="taz" font-size="12.5" text-anchor="middle" font-weight="700">core</text><text x="555" y="366" class="t2" font-size="10.5" text-anchor="middle">注册表 · 目录 · 策略</text><rect x="655.0" y="334" width="100" height="40" rx="8" class="bx"/><text x="705" y="350" class="taz" font-size="12.5" text-anchor="middle" font-weight="700">observability</text><text x="705" y="366" class="t2" font-size="10.5" text-anchor="middle">日志 · 计时</text><line x1="152" y1="354" x2="187" y2="354" class="ln" marker-end="url(#arch3-g4ar)"/><line x1="302" y1="354" x2="337" y2="354" class="ln" marker-end="url(#arch3-g4ar)"/><line x1="452" y1="354" x2="482" y2="354" class="ln" marker-end="url(#arch3-g4ar)"/><line x1="653" y1="354" x2="628" y2="354" class="ln" marker-end="url(#arch3-g4ar)"/><path d="M245 266 V 296" class="lnor" marker-end="url(#arch3-g4aror)"/><path d="M635 266 V 296" class="lnpk" marker-end="url(#arch3-g4arpk)"/><text x="258" y="286" class="tor" font-size="11.5" text-anchor="start">只依赖 core</text><text x="648" y="286" class="tpk" font-size="11.5" text-anchor="start">只依赖 core</text></svg></div><figcaption><b>参照图 12</b>包内分层（课上项目）：箭头指向被依赖的一方。你的模块名可以不同，但方向不能反。</figcaption></figure>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 780 352" role="img" aria-label="特征目录派生关系：一份 features.yaml，派生出配置校验、数据契约、预处理分组、API 请求模型、解释中文名和模型包里的目录指纹" xmlns="http://www.w3.org/2000/svg"><defs>
+<marker id="arch4-g5ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+<marker id="arch4-g5araz" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahaz"/></marker>
+<marker id="arch4-g5arpk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahpk"/></marker>
+<marker id="arch4-g5aror" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahor"/></marker>
+<marker id="arch4-g5armt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ahmt"/></marker>
+</defs><rect x="24" y="128" width="220" height="92" rx="12" class="bor"/><text x="134" y="160" class="tor" font-size="14" text-anchor="middle" font-weight="700">configs/features.yaml</text><text x="134" y="182" class="t2" font-size="12.5" text-anchor="middle">每个字段只写一次</text><text x="134" y="202" class="t2" font-size="11.5" text-anchor="middle">分组 · 范围 · 类别 · 中文名 · 禁用</text><rect x="370" y="18" width="390" height="46" rx="9" class="baz"/><text x="384" y="38" class="taz" font-size="13.5" text-anchor="start" font-weight="700">配置校验</text><text x="384" y="56" class="t2" font-size="11.5" text-anchor="start">实验配置里引用的字段必须在目录中</text><text x="748" y="38" class="tm" font-size="11" text-anchor="end">M8</text><path d="M246 174 C 310 174, 310 41, 366 41" class="lnor" marker-end="url(#arch4-g5aror)"/><rect x="370" y="74" width="390" height="46" rx="9" class="baz"/><text x="384" y="94" class="taz" font-size="13.5" text-anchor="start" font-weight="700">数据契约</text><text x="384" y="112" class="t2" font-size="11.5" text-anchor="start">缺列、多列、禁用列、越界，一次列全</text><text x="748" y="94" class="tm" font-size="11" text-anchor="end">M2</text><path d="M246 174 C 310 174, 310 97, 366 97" class="lnor" marker-end="url(#arch4-g5aror)"/><rect x="370" y="130" width="390" height="46" rx="9" class="baz"/><text x="384" y="150" class="taz" font-size="13.5" text-anchor="start" font-weight="700">预处理列分组</text><text x="384" y="168" class="t2" font-size="11.5" text-anchor="start">数值 / 二元 / 类别三组，顺序固定</text><text x="748" y="150" class="tm" font-size="11" text-anchor="end">M3</text><path d="M246 174 C 310 174, 310 153, 366 153" class="lnor" marker-end="url(#arch4-g5aror)"/><rect x="370" y="186" width="390" height="46" rx="9" class="baz"/><text x="384" y="206" class="taz" font-size="13.5" text-anchor="start" font-weight="700">API 请求模型 → OpenAPI</text><text x="384" y="224" class="t2" font-size="11.5" text-anchor="start">中文标题、最小最大值、枚举 → 前端表单</text><text x="748" y="206" class="tm" font-size="11" text-anchor="end">M5 · M6</text><path d="M246 174 C 310 174, 310 209, 366 209" class="lnor" marker-end="url(#arch4-g5aror)"/><rect x="370" y="242" width="390" height="46" rx="9" class="baz"/><text x="384" y="262" class="taz" font-size="13.5" text-anchor="start" font-weight="700">解释模块</text><text x="384" y="280" class="t2" font-size="11.5" text-anchor="start">贡献按原始字段汇总，显示中文名</text><text x="748" y="262" class="tm" font-size="11" text-anchor="end">M3</text><path d="M246 174 C 310 174, 310 265, 366 265" class="lnor" marker-end="url(#arch4-g5aror)"/><rect x="370" y="298" width="390" height="46" rx="9" class="baz"/><text x="384" y="318" class="taz" font-size="13.5" text-anchor="start" font-weight="700">catalog_hash → ModelBundle</text><text x="384" y="336" class="t2" font-size="11.5" text-anchor="start">服务加载时比对，不一致拒绝加载</text><text x="748" y="318" class="tm" font-size="11" text-anchor="end">M4 · M5</text><path d="M246 174 C 310 174, 310 321, 366 321" class="lnor" marker-end="url(#arch4-g5aror)"/></svg></div><figcaption><b>参照图 13</b>一份特征目录派生出六样东西（课上项目）：数据检查、预处理、接口、前端表单、解释、模型包校验都从它来；新增字段只改这一个文件。右侧标出对应的模块。</figcaption></figure>
+<figure class="fig"><div class="canvas"><svg viewBox="0 0 760 330" role="img" aria-label="左：三个包，训练包和服务包都只能依赖核心包，两者互不依赖；右：质量门五道检查按顺序执行" xmlns="http://www.w3.org/2000/svg"><defs><marker id="v11-a1mt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahmt"/></marker><marker id="v11-a1az" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="ahaz"/></marker></defs>
+<text x="20" y="24" class="t2" font-size="13.5" font-weight="700">三个包：依赖只能向下</text>
+<rect x="20" y="44" width="200" height="62" rx="10" class="baz"/><text x="120" y="70" class="taz" font-size="15" text-anchor="middle" font-weight="700">drisk_training</text><text x="120" y="92" class="t2" font-size="12" text-anchor="middle">训练包　packages/training</text>
+<rect x="290" y="44" width="200" height="62" rx="10" class="blv"/><text x="390" y="70" class="tlv" font-size="15" text-anchor="middle" font-weight="700">drisk_api</text><text x="390" y="92" class="t2" font-size="12" text-anchor="middle">服务包　services/api</text>
+<rect x="155" y="196" width="200" height="62" rx="10" class="bmt"/><text x="255" y="222" class="tmt" font-size="15" text-anchor="middle" font-weight="700">diabetes_risk</text><text x="255" y="244" class="t2" font-size="12" text-anchor="middle">核心包　packages/core</text>
+<line x1="120" y1="108" x2="208" y2="192" class="lnmt" marker-end="url(#v11-a1mt)"/><line x1="390" y1="108" x2="302" y2="192" class="lnmt" marker-end="url(#v11-a1mt)"/>
+<text x="255" y="160" class="tmt" font-size="12.5" text-anchor="middle" font-weight="700">可以依赖</text>
+<line x1="224" y1="75" x2="286" y2="75" class="lnpk dash"/><circle cx="255" cy="75" r="10" class="bpk"/><text x="255" y="79.5" class="tpk" font-size="12.5" text-anchor="middle" font-weight="700">✕</text>
+<text x="255" y="122" class="tpk" font-size="12" text-anchor="middle" font-weight="700">互不依赖</text>
+<text x="255" y="280" class="tpk" font-size="12" text-anchor="middle" font-weight="700">核心包不依赖另外两个</text>
+<text x="255" y="306" class="t2" font-size="12" text-anchor="middle">这三条线写在 .importlinter，由机器检查</text>
+<text x="540" y="24" class="t2" font-size="13.5" font-weight="700">一条质量门：scripts/ci.py</text>
+<rect x="540" y="40" width="200" height="30" rx="7" class="bor"/><text x="554" y="60" class="tor" font-size="12.5" font-weight="700">1</text><text x="572" y="60" class="t" font-size="12.5">ruff 检查</text>
+<rect x="540" y="76" width="200" height="30" rx="7" class="bor"/><text x="554" y="96" class="tor" font-size="12.5" font-weight="700">2</text><text x="572" y="96" class="t" font-size="12.5">ruff 格式</text>
+<rect x="540" y="112" width="200" height="30" rx="7" class="bor"/><text x="554" y="132" class="tor" font-size="12.5" font-weight="700">3</text><text x="572" y="132" class="t" font-size="12.5">mypy 类型</text>
+<rect x="540" y="148" width="200" height="30" rx="7" class="bor"/><text x="554" y="168" class="tor" font-size="12.5" font-weight="700">4</text><text x="572" y="168" class="t" font-size="12.5">import-linter 分层契约</text>
+<rect x="540" y="184" width="200" height="30" rx="7" class="bor"/><text x="554" y="204" class="tor" font-size="12.5" font-weight="700">5</text><text x="572" y="204" class="t" font-size="12.5">pytest + 覆盖率</text>
+<line x1="640" y1="216" x2="640" y2="226" class="lnaz" marker-end="url(#v11-a1az)"/>
+<rect x="540" y="230" width="200" height="30" rx="7" class="bmt"/><text x="640" y="250" class="tmt" font-size="12.5" text-anchor="middle" font-weight="700">全绿，才能提交、打 tag</text>
+<rect x="540" y="270" width="200" height="50" rx="7" class="bsf dash"/><text x="640" y="290" class="t" font-size="12" text-anchor="middle" font-weight="700">架构测试守住规则本身</text><text x="640" y="309" class="t2" font-size="12" text-anchor="middle">门槛不降、契约不删、基线不改</text>
+</svg></div><figcaption><b>参照图 14</b>质量门（课上项目）：左边是依赖边界，由机器检查；右边五道门按顺序跑，任何一道红都不算完成。</figcaption></figure>
+
+<h3 id="m9"><span class="no">M9</span>设计文档与判断记录</h3>
+<p>这是"判断"分数的主要来源。代码说明你做了什么，文档说明你为什么这么做、考虑过什么、放弃了什么。</p>
+<div class="tw"><table>
+<thead><tr><th>要求</th><th>标记</th><th>做到什么程度</th><th>证据</th></tr></thead>
+<tbody>
+<tr><td>架构设计文档</td><td><span class="pill k">必须实现</span></td><td>至少包含：① 需求（业务、工程两层）；② 需求 → 机制对照表，每条需求落到一个具体机制；③ 本组的模块图和分层图（照参照图 1、2 画）；④ 五份契约各自的字段；⑤ 目录树；⑥ 一次预测、一次发布的流程；⑦ 做了什么、没做什么、为什么</td><td><code>docs/architecture.md</code></td></tr>
+<tr><td>决策记录</td><td><span class="pill k">必须实现</span></td><td>至少 6 份，每份写背景、可选项、选择、代价、怎么验证。口径、切分、决策规则、分包、前端技术栈、模型选择这 6 个决定必须各有一份</td><td><code>docs/adr/</code></td></tr>
+<tr><td>模块卡</td><td><span class="pill k">必须实现</span></td><td>每个模块动手前写三行：目标、验收、不做</td><td><code>docs/modules/</code></td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="part" id="p3">
+<div class="parthead"><div class="big">3</div><div><p class="pn">模块之间</p><h2>五份契约</h2></div></div>
+<p>模块之间不直接调用对方的内部代码，只交换约定好格式的东西，这就是契约。契约定了，数据组和前端组可以同时开工；契约要改，先告诉全组，并写一份决策记录。</p>
+<p>五份契约都是<span class="pill k">必须实现</span>，并且字段要写进架构设计文档。下表是每份至少要有的字段，可以多不能少。</p>
+<div class="tw"><table>
+<thead><tr><th>契约</th><th>从哪到哪</th><th>至少包含</th></tr></thead>
+<tbody>
+<tr><td>① 数据集 manifest</td><td>M2 → M3</td><td>源文件指纹、两张表的行数、正例数、日期范围、内容指纹、列清单、构建器、配置指纹</td></tr>
+<tr><td>② 训练运行记录</td><td>M3 → M4</td><td>参数、数据指纹、指标、产物位置、模型文件</td></tr>
+<tr><td>③ 模型包</td><td>M4 → M5</td><td>模型、输入列（顺序和类型）、决策规则、训练来源、指标快照、校验和</td></tr>
+<tr><td>④ 接口定义（OpenAPI）</td><td>M5 → M6</td><td>每个字段的名称、类型、范围、是否必填、枚举值，批量上限</td></tr>
+<tr><td>⑤ 预测记录</td><td>M5 → M7</td><td>时间、请求号、模型版本、分数、等级；有对照组时记是否对照</td></tr>
+</tbody></table></div>
+<p class="note">契约在环上的位置见参照图 2。</p>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="part" id="p4">
+<div class="parthead"><div class="big">4</div><div><p class="pn">动手之前</p><h2>选题与数据要求</h2></div></div>
+<p>方向自选，但必须是一个<strong>有人会拿分数去做决定</strong>的问题。课上的糖尿病数据不能用。</p>
+
+<h3>选题要满足的四条</h3>
+<ol>
+<li><strong>有决策</strong>：分数最后变成一个动作（先回访谁、先查哪条路段、先给哪些学生预警），而且资源有限，有名额或阈值。纯比"预测得准不准"的竞赛题不行。</li>
+<li><strong>有意义</strong>：优先医疗健康、教育、公共安全、交通、环境能源、普惠金融这类对人有实际影响的场景。</li>
+<li><strong>写得出一句话定义</strong>：M1 的模板填不满，就换题。</li>
+<li><strong>数据里有坑</strong>：有时间列、有缺失、有重复、有可能泄漏的列。干净得像教科书的数据，答辩时没有判断可讲。</li>
+</ol>
+
+<h3>数据硬性要求</h3>
+<div class="tw"><table>
+<thead><tr><th>项</th><th>要求</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td>规模</td><td>进入建模的样本 1.5 万 – 3 万行，以 2 万为目标</td><td>原始数据更大时可以抽样；抽样规则写进口径规格表，由命令完成，能算指纹</td></tr>
+<tr><td>标签</td><td>每行有明确标签，或能按规则从原始字段推出来</td><td>推标签的规则就是标签口径，窗口和取值规则写死</td></tr>
+<tr><td>正例</td><td>二分类正例不少于 1,000 个（约 5% 以上）</td><td>更少的话先想清楚是不是异常检测，找老师确认</td></tr>
+<tr><td>特征</td><td>至少 10 个可用输入列</td><td>禁用列和元数据列不算</td></tr>
+<tr><td>时间或分组</td><td>至少有时间列或分组列之一</td><td>用来做诚实的切分；两者都没有，找老师确认</td></tr>
+<tr><td>来源</td><td>公开可下载，许可允许教学使用</td><td>UCI、Kaggle、天池、政府开放数据优先</td></tr>
+<tr><td>隐私</td><td>不含未脱敏的个人信息</td><td>姓名、证件号、手机号、住址一律不行</td></tr>
+<tr><td>入口</td><td>原始数据只有一个入口，只读</td><td>多张表可以，放在一个库或一个目录里</td></tr>
+</tbody></table></div>
+<p>以结构化表格为主，这和特征目录、Pipeline、表单页完全对得上。做文本或图像也可以，但要在选题时找老师确认，并在架构设计里说明特征目录和表单页改成什么。</p>
+<div class="key"><span class="lb">数据要真的拿到手</span><p>数据规模和模型分数都不是考核重点，但数据必须真的下载下来、真的跑通第 1 节那条演示线。</p></div>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="part" id="p5">
+<div class="parthead"><div class="big">5</div><div><p class="pn">选一个，或自带</p><h2>可选题目清单</h2></div></div>
+<p>下面 18 个题目，数据都公开、好下载、能取到约 2 万行，而且每个都藏着至少一个值得讲的坑。最后一列就是答辩必问的判断点。</p>
+<p class="note">难度：★ 入门（单表、坑少），★★ 标准，★★★ 挑战（多表或时点复杂）。同一题目最多两组选。规模是约数，以下载时为准，写进数据卡。自带题目按第 4 节四条找老师确认。</p>
+<h4 class="tgrp">医疗健康</h4>
+<div class="topics"><div class="topic"><div class="th"><span class="tn">1</span><b>门诊预约爽约预测</b><span class="st" title="难度">★★</span></div><dl><dt>数据</dt><dd>Kaggle "Medical Appointment No Shows"（巴西公立门诊）</dd><dt>规模</dt><dd>约 11 万 → 按预约日期取连续时段</dd><dt>任务</dt><dd>二分类 · 每天按名额电话提醒</dd><dt>判断点</dt><dd class="jd">预测时点定在预约创建时还是就诊前一天？这决定"是否收到短信"能不能用；同一患者多次预约要按组切</dd></dl></div><div class="topic"><div class="th"><span class="tn">2</span><b>糖尿病患者 30 天再入院</b><span class="st" title="难度">★★★</span></div><dl><dt>数据</dt><dd>UCI "Diabetes 130-US Hospitals"</dd><dt>规模</dt><dd>约 10 万次住院 → 按患者抽样</dd><dt>任务</dt><dd>二分类 · 出院时按名额安排随访</dd><dt>判断点</dt><dd class="jd">同一患者多次住院必须按组切；出院去向为死亡、临终关怀的要剔除；"30 天内"和"30 天后"怎么定标签</dd></dl></div><div class="topic"><div class="th"><span class="tn">3</span><b>社区心脏病风险筛查</b><span class="st" title="难度">★</span></div><dl><dt>数据</dt><dd>Kaggle "Personal Key Indicators of Heart Disease"（CDC BRFSS 问卷）</dd><dt>规模</dt><dd>约 32 万 → 分层抽样</dd><dt>任务</dt><dd>二分类 · 按名额邀请体检</dd><dt>判断点</dt><dd class="jd">横断面问卷没有时间列，只能随机或分层切，风险要写明；既往病史是患病前还是后知道的</dd></dl></div></div>
+<h4 class="tgrp">教育</h4>
+<div class="topics"><div class="topic"><div class="th"><span class="tn">4</span><b>在线课程退课与挂科预警</b><span class="st" title="难度">★★★</span></div><dl><dt>数据</dt><dd>Open University "OULAD"（7 张表）</dd><dt>规模</dt><dd>约 3.2 万条学生-课程记录 → 全量</dd><dt>任务</dt><dd>二分类 · 第 N 周按名额给助教干预名单</dd><dt>判断点</dt><dd class="jd">只能用前 N 周的点击和作业；退课日期直接泄漏标签；按学期切而不是随机切</dd></dl></div></div>
+<h4 class="tgrp">普惠金融</h4>
+<div class="topics"><div class="topic"><div class="th"><span class="tn">5</span><b>信用卡违约预警</b><span class="st" title="难度">★</span></div><dl><dt>数据</dt><dd>UCI "Default of Credit Card Clients"（台湾）</dd><dt>规模</dt><dd>3 万 → 全量</dd><dt>任务</dt><dd>二分类 · 按名额提前联系协商还款</dd><dt>判断点</dt><dd class="jd">没有时间列只能随机切；最近一月还款状态的时点要定清；性别、婚姻能不能进模型</dd></dl></div><div class="topic"><div class="th"><span class="tn">6</span><b>小额贷款违约（多表）</b><span class="st" title="难度">★★★</span></div><dl><dt>数据</dt><dd>Kaggle "Home Credit Default Risk"</dd><dt>规模</dt><dd>约 30 万申请、7 张表 → 抽 2 万申请人并连带子表</dd><dt>任务</dt><dd>二分类 · 按阈值决定人工复审</dd><dt>判断点</dt><dd class="jd">子表聚合只能用申请日之前的记录；抽样必须连带子表；名额还是阈值，谁定</dd></dl></div><div class="topic"><div class="th"><span class="tn">7</span><b>贷款违约预测</b><span class="st" title="难度">★★</span></div><dl><dt>数据</dt><dd>天池"零基础入门金融风控-贷款违约预测"</dd><dt>规模</dt><dd>训练集约 80 万 → 按发放月份取连续一段</dd><dt>任务</dt><dd>二分类 · 放款前按阈值复审</dd><dt>判断点</dt><dd class="jd">按发放时间切；匿名特征含义不清时，凭什么判断能不能用</dd></dl></div><div class="topic"><div class="th"><span class="tn">8</span><b>银行电话营销响应</b><span class="st" title="难度">★</span></div><dl><dt>数据</dt><dd>UCI "Bank Marketing"（additional 版按时间排序）</dd><dt>规模</dt><dd>约 4.1 万 → 按时间取一段</dd><dt>任务</dt><dd>二分类 · 每天按外呼名额排序</dd><dt>判断点</dt><dd class="jd">通话时长 <code>duration</code> 打完电话才知道，必须禁用，最经典的泄漏列；按时间顺序切</dd></dl></div></div>
+<h4 class="tgrp">交通与城市</h4>
+<div class="topics"><div class="topic"><div class="th"><span class="tn">9</span><b>共享单车需求预测</b><span class="st" title="难度">★★</span></div><dl><dt>数据</dt><dd>UCI "Bike Sharing"（小时数据）</dd><dt>规模</dt><dd>约 1.7 万 → 全量</dd><dt>任务</dt><dd>回归 · 高峰时段调度预警</dd><dt>判断点</dt><dd class="jd"><code>casual</code> + <code>registered</code> 就等于标签，必须禁用；天气用实测还是预报；只能按时间切</dd></dl></div><div class="topic"><div class="th"><span class="tn">10</span><b>航班延误预警</b><span class="st" title="难度">★★</span></div><dl><dt>数据</dt><dd>美国交通统计局 BTS "On-Time Performance"</dd><dt>规模</dt><dd>每月几十万 → 取一个机场 1–2 个月</dd><dt>任务</dt><dd>二分类（到达延误 ≥ 15 分钟）· 起飞前按名额通知旅客</dd><dt>判断点</dt><dd class="jd">起飞延误、滑行时间都是起飞后才有；时点定在起飞前多久</dd></dl></div><div class="topic"><div class="th"><span class="tn">11</span><b>交通事故严重程度</b><span class="st" title="难度">★★</span></div><dl><dt>数据</dt><dd>英国交通部 STATS19 道路安全开放数据</dd><dt>规模</dt><dd>每年约 10 万 → 取一年抽样</dd><dt>任务</dt><dd>二分类（重伤及以上）· 重点路段排查</dd><dt>判断点</dt><dd class="jd">警察是否到场等事故后字段要禁用；严重事故比例低；按月份切</dd></dl></div><div class="topic"><div class="th"><span class="tn">12</span><b>酒店预订取消预测</b><span class="st" title="难度">★★</span></div><dl><dt>数据</dt><dd>"Hotel Booking Demand"（两家葡萄牙酒店）</dd><dt>规模</dt><dd>约 12 万 → 取城市酒店一段时间</dd><dt>任务</dt><dd>二分类 · 按名额提前确认或超售</dd><dt>判断点</dt><dd class="jd"><code>reservation_status</code> 直接泄漏标签；分配房型、改单次数是事后变化；按到店日期切</dd></dl></div></div>
+<h4 class="tgrp">环境与能源</h4>
+<div class="topics"><div class="topic"><div class="th"><span class="tn">13</span><b>空气污染超标预警</b><span class="st" title="难度">★★★</span></div><dl><dt>数据</dt><dd>UCI "Beijing Multi-Site Air-Quality"</dd><dt>规模</dt><dd>12 个站，每站约 3.5 万小时 → 取 1 站或按日聚合多站</dd><dt>任务</dt><dd>二分类（未来 24 小时 PM2.5 超标）· 按阈值发健康提醒</dd><dt>判断点</dt><dd class="jd">标签由未来窗口构造，特征只能用当前及以前；连续缺测怎么处理；缓冲期等于标签窗口</dd></dl></div><div class="topic"><div class="th"><span class="tn">14</span><b>明日降雨预测</b><span class="st" title="难度">★★</span></div><dl><dt>数据</dt><dd>Kaggle "Rain in Australia"（weatherAUS）</dd><dt>规模</dt><dd>约 14.5 万、49 个站 → 取 6–8 个站</dd><dt>任务</dt><dd>二分类 · 按阈值发农业与出行提醒</dd><dt>判断点</dt><dd class="jd">部分版本里的 <code>RISK_MM</code> 就是明天降雨量，必须禁用；按时间切还是按站点切</dd></dl></div><div class="topic"><div class="th"><span class="tn">15</span><b>建筑能耗预测</b><span class="st" title="难度">★★</span></div><dl><dt>数据</dt><dd>UCI "Appliances Energy Prediction"</dd><dt>规模</dt><dd>约 2 万 → 全量</dd><dt>任务</dt><dd>回归 · 高能耗时段预警</dd><dt>判断点</dt><dd class="jd">数据里有两列随机噪声 <code>rv1</code>、<code>rv2</code>，检验特征判断；滞后特征的时点；只能按时间切</dd></dl></div></div>
+<h4 class="tgrp">公共安全与社会</h4>
+<div class="topics"><div class="topic"><div class="th"><span class="tn">16</span><b>网络入侵检测</b><span class="st" title="难度">★★</span></div><dl><dt>数据</dt><dd>NSL-KDD</dd><dt>规模</dt><dd>训练集约 12.6 万 → 分层抽样</dd><dt>任务</dt><dd>多分类 · 告警分级，按名额人工研判</dd><dt>判断点</dt><dd class="jd">测试集有训练没见过的攻击类型；少数类极少；没有时间列时怎么证明不泄漏</dd></dl></div><div class="topic"><div class="th"><span class="tn">17</span><b>收入预测与公平性</b><span class="st" title="难度">★</span></div><dl><dt>数据</dt><dd>UCI "Adult"</dd><dt>规模</dt><dd>约 4.9 万 → 抽样</dd><dt>任务</dt><dd>二分类 · 按阈值推荐援助项目</dd><dt>判断点</dt><dd class="jd">性别、种族该不该进模型；切片评估是主角；<code>fnlwgt</code> 是抽样权重不是特征</dd></dl></div><div class="topic"><div class="th"><span class="tn">18</span><b>住房可负担性识别</b><span class="st" title="难度">★</span></div><dl><dt>数据</dt><dd>scikit-learn 内置 California Housing</dd><dt>规模</dt><dd>20,640 → 全量</dd><dt>任务</dt><dd>回归 · 找出房价收入比最差的街区</dd><dt>判断点</dt><dd class="jd">没有时间列，相邻街区会泄漏，要按地理分组切；房价在 50 万美元处被截顶</dd></dl></div></div>
+<p>题目 3、5、8、17、18 适合基础弱的组；想挑战架构的组优先 2、4、6、13，它们最接近多表、多时点的真实业务数据。</p>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="part" id="p6">
+<div class="parthead"><div class="big">6</div><div><p class="pn">怎么组织</p><h2>分组、里程碑与交付物</h2></div></div>
+
+<h3>分组与角色</h3>
+<p>每组 3–5 人。角色按模块分，但每个人都要能跑通全流程、讲清全组架构，答辩随机点人。</p>
+<div class="tw"><table>
+<thead><tr><th>角色</th><th>负责模块</th><th>主要产出</th></tr></thead>
+<tbody>
+<tr><td>架构与质量</td><td>M8、M9</td><td>架构设计文档、配置、特征目录、质量门、决策记录汇总</td></tr>
+<tr><td>数据</td><td>M1、M2</td><td>口径规格表、清洗、标签、切分、冻结、manifest</td></tr>
+<tr><td>模型与评估</td><td>M3</td><td>基线、Pipeline、决策规则、指标、解释、模型卡</td></tr>
+<tr><td>发布与服务</td><td>M4、M5、M7</td><td>模型包、接口、预测记录、漂移</td></tr>
+<tr><td>前端</td><td>M6</td><td>页面、错误展示、状态提示</td></tr>
+</tbody></table></div>
+<p>3 人组合并为"架构与数据 / 模型与发布 / 服务与前端"；4 人组把前端单列。每人至少写一份决策记录。</p>
+
+<h3>里程碑</h3>
+<p>按 4 周举例，具体日期以老师通知为准。顺序不能换：契约没定不写代码，演示线没通不做加分项。</p>
+<div class="tw"><table>
+<thead><tr><th>里程碑</th><th>建议时间</th><th>交什么</th><th>git 标签</th></tr></thead>
+<tbody>
+<tr><td>选题确认</td><td>第 1 周中</td><td>数据卡、一句话定义、口径规格表初稿</td><td><code>m1-topic</code></td></tr>
+<tr><td>设计评审</td><td>第 1 周末</td><td>架构设计文档初稿、五份契约字段、3 份决策记录；评审通过才写代码，换题到此截止</td><td><code>m2-design</code></td></tr>
+<tr class="hi"><td>演示线跑通</td><td>第 3 周初</td><td>第 1 节那条线全部走通，所有<span class="pill k">必须实现</span>项完成</td><td><code>m3-mvp</code></td></tr>
+<tr><td>完善</td><td>第 4 周</td><td>所有<span class="pill e">必须设计</span>项的文档、至少 3 项<span class="pill l1">加分项</span>、决策记录补齐 6 份</td><td><code>final</code></td></tr>
+<tr><td>答辩</td><td>第 4 周末</td><td>10 分钟讲 + 5 分钟问</td><td>—</td></tr>
+</tbody></table></div>
+
+<h3>交付物</h3>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>交付物</th><th>要求</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>仓库（含 git 历史）</td><td>四个里程碑标签齐全；每人都有提交</td></tr>
+<tr><td>2</td><td>问题与数据文档</td><td>一句话定义、口径规格表、数据卡、踩坑清单、朴素版与规范版修正表</td></tr>
+<tr><td>3</td><td>架构设计文档</td><td>见 M9</td></tr>
+<tr><td>4</td><td>决策记录</td><td>至少 6 份</td></tr>
+<tr><td>5</td><td>能跑的系统</td><td>README 三条命令：准备数据、训练并导出模型包、起服务；页面能出分</td></tr>
+<tr><td>6</td><td>模型卡与指标表</td><td>基线与模型同表，带口径</td></tr>
+<tr><td>7</td><td>加分项说明</td><td>做了哪几项、各做到哪一步</td></tr>
+<tr><td>8</td><td>答辩材料</td><td>PPT 或直接用架构文档讲</td></tr>
+<tr><td>9</td><td>贡献表</td><td>一页：谁负责哪几个模块、写了哪些文件</td></tr>
+</tbody></table></div>
+
+<h3>目录结构</h3>
+<p>名字可以换，职责不能少。数据、模型、日志、<code>.env</code> 不进 Git；进 Git 的是代码、配置、文档和测试。</p>
+<div class="tree">your-project/
+├─ packages/
+│  ├─ core/          核心：特征目录读取、决策规则、模型包、注册表
+│  ├─ training/      训练：数据、清洗、标签、切分、训练、评估、运行记录
+│  └─ api/           服务：FastAPI 应用、预测器、预测记录
+├─ apps/web/         前端（Vite + React）
+├─ configs/
+│  ├─ base.yaml      口径数字，强校验
+│  └─ features.yaml  字段的唯一出处，含 forbidden
+├─ data/
+│  ├─ raw/           原始数据，只读，不进 Git
+│  ├─ frozen/        冻结的两张表 + FROZEN.json
+│  └─ processed/     构建产物 + manifest.json，不进 Git
+├─ models/serving/   导出的模型包，每版一个目录，不进 Git
+├─ scripts/ci.py     质量门
+├─ tests/            unit / contract / architecture / service
+├─ docs/
+│  ├─ problem.md  spec.md  data_card.md  pitfalls.md
+│  ├─ architecture.md  model_card.md
+│  ├─ adr/           决策记录
+│  └─ modules/       模块卡：目标 / 验收 / 不做
+├─ AGENTS.md
+└─ README.md</div>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="part" id="p7">
+<div class="parthead"><div class="big">7</div><div><p class="pn">最后一关</p><h2>答辩与评分</h2></div></div>
+<p>先过线，再打分。100 分里架构和判断占 45 分，成品演示占 20 分，模型分数不占分。</p>
+
+<h3>100 分表</h3>
+<div class="tw"><table>
+<thead><tr><th>项</th><th class="r">分</th><th>看什么</th></tr></thead>
+<tbody>
+<tr><td>架构设计</td><td class="r">25</td><td>需求 → 机制对照表是否每行落地；五份契约字段是否完整；分包与依赖方向；配置、特征目录、注册表是否把变化点收在一处；"做了什么、没做什么"是否合理</td></tr>
+<tr><td>判断与取舍</td><td class="r">20</td><td>决策记录有没有真实的备选项、代价和验证方法；答辩追问能不能答出"为什么不选另一个"</td></tr>
+<tr><td>成品演示</td><td class="r">20</td><td>第 1 节演示线八步全部走通；指纹两台机器一致；模型包缺列报错</td></tr>
+<tr><td>问题与口径</td><td class="r">15</td><td>一句话定义、口径规格表、踩坑清单、朴素版与规范版对照；禁用列理由站不站得住</td></tr>
+<tr><td>设计深度与加分项</td><td class="r">10</td><td><span class="pill e">必须设计</span>项能不能照着实现；加分项做到哪一步</td></tr>
+<tr><td>文档与答辩</td><td class="r">10</td><td>README 组外能跑；10 分钟讲得清；分工清楚</td></tr>
+</tbody></table></div>
+<p>有一项<span class="pill k">必须实现</span>演示不了，先退回补，补过后总分最高按 80% 计。</p>
+
+<h3>一票否决</h3>
+<ul>
+<li>泄漏列进了特征，而且答辩前没发现。</li>
+<li>用测试集或封存集调参、选模型。</li>
+<li>报告里的数字与命令输出对不上，又说不出怎么来的。</li>
+<li>数据含未脱敏的个人信息。</li>
+<li>只交 Notebook，没有可运行的仓库。</li>
+<li>架构文档、决策记录照抄别组或模板，说不出本组的理由。</li>
+</ul>
+
+<h3>答辩流程：10 分钟讲 + 5 分钟问</h3>
+<div class="tw"><table>
+<thead><tr><th>时间</th><th>讲什么</th></tr></thead>
+<tbody>
+<tr><td class="nw">0–2 分钟</td><td>问题一句话、口径规格表、朴素版到规范版掉了多少、为什么</td></tr>
+<tr><td class="nw">2–5 分钟</td><td>本组的架构图、五份契约、做了什么没做什么</td></tr>
+<tr><td class="nw">5–8 分钟</td><td>现场走第 1 节演示线，由老师随机点人操作</td></tr>
+<tr><td class="nw">8–10 分钟</td><td>本组最重要的三个判断</td></tr>
+</tbody></table></div>
+<p>个人答不出本组其他模块的基本问题，个人分最多按 70% 计。</p>
+
+<h3>必问的六个问题</h3>
+<ol>
+<li>标签窗口为什么是这个长度？换一个会怎样？</li>
+<li>哪一列最后被禁用了？凭什么？</li>
+<li>名额人数怎么算出来的？和指标怎么对上？</li>
+<li>服务收到缺一列的请求会怎样？在哪一层拦住？</li>
+<li>要把一个更好的模型换上线，要经过哪几步？出了问题怎么退回去？</li>
+<li>如果上游把某个字段的单位改了，你的系统在哪一步能发现？</li>
+</ol>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="part" id="p8">
+<div class="parthead"><div class="big">8</div><div><p class="pn">拿不准时</p><h2>常见问题</h2></div></div>
+<p>拿不准的时候，先问自己：这一项是哪种标记？必须实现的要能跑，必须设计的要能讲，加分项出现就行。</p>
+<div class="tw"><table>
+<thead><tr><th>问题</th><th>回答</th></tr></thead>
+<tbody>
+<tr><td>项目还没讲，我能先做吗？</td><td>能。照这份任务书和参照图做，不熟的词查附录 A。课上讲到对应部分时，回头对照着改</td></tr>
+<tr><td>模型效果很差，要紧吗？</td><td>不要紧。要紧的是说清它为什么只有这么多，以及比基线多做了什么</td></tr>
+<tr><td>数据有几十万行，能全用吗？</td><td>按第 4 节抽到 1.5 万 – 3 万行，抽样规则写进规格表，由命令完成</td></tr>
+<tr><td>没有时间列怎么办？</td><td>按分组切；连分组也没有，就随机切 + 重复行检查，并写一份决策记录说明风险</td></tr>
+<tr><td>必须用 React 吗？</td><td>推荐 Vite + React，Vue 也行。Streamlit、Gradio 只在全组都不会前端时用，而且必须走 HTTP 调后端</td></tr>
+<tr><td>必须用 MLflow、DVC 吗？</td><td>不必须。运行记录用 JSON 文件也算实现；DVC 是加分项</td></tr>
+<tr><td>必须分三个包吗？</td><td>推荐。人手少可以一个包，但必须分层，并有一条检查守住依赖方向</td></tr>
+<tr><td>能用大模型写代码吗？</td><td>可以，但要写 <code>AGENTS.md</code>，而且答辩随机点到的代码要能讲清</td></tr>
+<tr><td>"必须设计"写多少才够？</td><td>能让另一个组照着实现就够了：接口、字段、流程图或状态图、失败时怎么办</td></tr>
+<tr><td>"加分项"做到什么程度？</td><td>一个最小演示或一张表，加一段说明做到哪一步、还差什么。不要列一堆"计划做"</td></tr>
+<tr><td>能不能中途换题？</td><td>设计评审之前可以换一次，当天补齐数据卡和规格表；之后不换</td></tr>
+<tr><td>组里有人不干活？</td><td>贡献表 + 随机点人，两条一起用</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ============ A ============ -->
+<section class="part" id="pA">
+<div class="parthead pm"><div class="big">A</div><div><p class="pn">附录</p><h2>术语表</h2></div></div>
+<div class="tw"><table>
+<thead><tr><th>词</th><th>意思</th></tr></thead>
+<tbody>
+<tr><td>口径</td><td>时点、人群、标签、决策这几件事的具体写法；口径一变，结论就不可比</td></tr>
+<tr><td>预测时点</td><td>预测发生在哪一刻；只能用那一刻之前已经存在的信息</td></tr>
+<tr><td>泄漏</td><td>预测时点之后才有的信息混进了特征，指标虚高，上线就垮</td></tr>
+<tr><td>缓冲期</td><td>训练集和验证集之间空出来的一段时间，等标签成熟</td></tr>
+<tr><td>内容指纹</td><td>把表按主键排序、统一精度后算的 sha256；只比内容，不比文件字节</td></tr>
+<tr><td>冻结 / FROZEN.json</td><td>验收过的训练集和验证集固定下来，记下来源指纹、行数、正例数、内容指纹</td></tr>
+<tr><td>manifest</td><td>数据集的说明书：哪两张表、多少行、指纹、谁生成的、从哪个源文件来</td></tr>
+<tr><td>特征目录</td><td>所有字段的唯一出处：类型、范围、类别、中文名、是否禁用</td></tr>
+<tr><td>注册表</td><td>同一类可替换的东西（模型、清洗规则）统一登记；新增一个只加一个文件和一行导入</td></tr>
+<tr><td>Pipeline</td><td>把预处理和模型串成一个对象，训练和预测都用它，避免两套代码</td></tr>
+<tr><td>基线</td><td>不用复杂模型也能达到的水平，模型的参照物</td></tr>
+<tr><td>名额</td><td>只能处理分数最高的前百分之多少；人数 = 行数 × 比例</td></tr>
+<tr><td>P@k / R@k</td><td>名额内的精确率 / 召回率</td></tr>
+<tr><td>校准</td><td>让"0.7 分"真的对应大约 70% 的概率</td></tr>
+<tr><td>模型包</td><td>模型 + 输入列 + 决策规则 + 训练来源 + 指标 + 校验和，能独立加载</td></tr>
+<tr><td>契约</td><td>两个模块之间约定好的数据格式；改它要先告诉全组</td></tr>
+<tr><td>质量门</td><td>一条命令跑完的一串检查（代码风格、类型、依赖方向、测试），任何一道失败就不算完成</td></tr>
+<tr><td>门禁</td><td>模型上线前必须通过的检查</td></tr>
+<tr><td>状态机</td><td>模型版本在待发布、候选、正式、退役之间的合法变化</td></tr>
+<tr><td>封存集</td><td>只在上线前打开一次的数据段，证明没在它上面调过参</td></tr>
+<tr><td>漂移 / PSI</td><td>线上数据分布偏离了训练时的分布；PSI 是常用的度量</td></tr>
+<tr><td>对照组</td><td>故意留一部分不按模型处理，用来比较模型到底有没有用</td></tr>
+<tr><td>决策记录（ADR）</td><td>一个重要决定的记录：背景、可选项、选择、代价、怎么验证</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ============ B ============ -->
+<section class="part" id="pB">
+<div class="parthead pm"><div class="big">B</div><div><p class="pn">附录</p><h2>模板</h2></div></div>
+
+<h3>口径规格表</h3>
+<div class="tw"><table>
+<thead><tr><th>项</th><th>写什么</th><th>例子（糖尿病项目）</th></tr></thead>
+<tbody>
+<tr><td>一行是什么</td><td>样本单位</td><td>一次随访</td></tr>
+<tr><td>预测时点</td><td>哪一刻做预测</td><td>随访当天</td></tr>
+<tr><td>人群</td><td>哪些样本进来、哪些剔除</td><td>剔除已确诊的居民</td></tr>
+<tr><td>标签</td><td>窗口、取值规则、没观测到怎么办</td><td>随访后 90 天内第一次化验超标记 1</td></tr>
+<tr><td>抽样</td><td>怎么从原始数据取到约 2 万行</td><td>—</td></tr>
+<tr><td>切分</td><td>按时间、分组还是随机；各段起止</td><td>按随访日期切，训练、缓冲、验证三段</td></tr>
+<tr><td>缓冲</td><td>多长、为什么</td><td>120 天 = 90 天窗口 + 30 天回报延迟</td></tr>
+<tr><td>决策</td><td>名额还是阈值、多少、谁定</td><td>15% 名额</td></tr>
+<tr><td>禁用列</td><td>哪些列不能进模型、理由</td><td>已确诊标记、辖区、收入档……</td></tr>
+</tbody></table></div>
+
+<h3>决策记录</h3>
+<div class="tree"># ADR-003：按时间切分，缓冲 N 天
+
+## 背景
+标签要等 N 天才知道；数据有明确的时间列。
+
+## 可选项
+1. 随机切分
+2. 按时间切分，不留缓冲
+3. 按时间切分，留 N 天缓冲
+
+## 选择
+方案 3。
+
+## 代价
+训练数据少了一段；验证集离训练集更远，指标会更低。
+
+## 怎么验证
+切分检查打印训练集最晚日期、验证集最早日期，间隔 ≥ N 天；
+随机切分作为对照，记下指标差多少（写进修正表）。</div>
+
+<h3>模型卡</h3>
+<div class="tree"># 模型卡：&lt;名称&gt; v&lt;版本&gt;
+- 用途：&lt;分诊 / 排序 / 预警&gt;
+- 不可用于：&lt;诊断 / 定价 / ……&gt;
+- 输入：见 configs/features.yaml
+- 训练数据：manifest 指纹 &lt;…&gt;，时间 &lt;起 – 止&gt;
+- 指标：&lt;主指标、名额内精确率与召回率、Brier&gt;，在 &lt;哪个集合&gt; 上算
+- 决策规则：&lt;名额 / 阈值&gt;
+- 已知限制：&lt;人群、时间、缺失&gt;
+- 回退：&lt;如何回到上一版&gt;</div>
+</section>
+
+<!-- ============ C ============ -->
+<section class="part" id="pC">
+<div class="parthead pm"><div class="big">C</div><div><p class="pn">附录</p><h2>提交前自检</h2></div></div>
+<p>打印这一页，做完一项划一项。所有方框划完，就过线了。</p>
+<div class="kit checklist">
+<div><b>M1 问题定义与口径</b><span>☐ 一句话定义<br>☐ 口径规格表<br>☐ 禁用列<br>☐ 数据卡<br>☐ 朴素版与规范版修正表<br>☐ 踩坑清单 ≥ 5<br>☐ 成功标准与非目标（设计）</span></div>
+<div><b>M2 数据管道</b><span>☐ 单一入口、只读<br>☐ 清洗 ≥ 3 条带命中数<br>☐ 标签 + 边界测试<br>☐ 切分与缓冲<br>☐ 指纹两台机器一致<br>☐ manifest<br>☐ 重建对账（设计）</span></div>
+<div><b>M3 训练与评估</b><span>☐ 两条基线<br>☐ Pipeline、种子固定<br>☐ 名额人数对得上<br>☐ 指标带口径<br>☐ 运行记录<br>☐ 单条解释<br>☐ 模型卡<br>☐ 多模型对比（设计）</span></div>
+<div><b>M4 模型包与版本</b><span>☐ 模型包六项<br>☐ 篡改报错、缺列拒绝<br>☐ 不覆盖旧版本<br>☐ 发布门禁（设计）<br>☐ 状态机与回退（设计）</span></div>
+<div><b>M5 后端服务</b><span>☐ /health、/ready<br>☐ /v1/predict + 422<br>☐ /v1/model<br>☐ 预测记录<br>☐ 不导入训练代码<br>☐ 批量接口与错误码（设计）</span></div>
+<div><b>M6 前端页面</b><span>☐ 表单按字段说明生成<br>☐ 结果卡<br>☐ 字段级错误<br>☐ 服务状态提示<br>☐ 只走 HTTP<br>☐ 模型信息页（设计）</span></div>
+<div><b>M7 监控与回流</b><span>☐ PSI 固定分箱<br>☐ 标签回流（设计）<br>☐ 对照组（设计）<br>☐ 重训条件（设计）</span></div>
+<div><b>M8 工程底座</b><span>☐ 分包与依赖检查<br>☐ 配置强校验<br>☐ 特征目录<br>☐ 注册表<br>☐ 质量门 ≥ 3 道<br>☐ 测试 ≥ 10<br>☐ README + 锁定依赖<br>☐ AGENTS.md</span></div>
+<div><b>M9 与总体</b><span>☐ 架构设计文档七项<br>☐ 决策记录 ≥ 6<br>☐ 模块卡<br>☐ 五份契约字段<br>☐ 加分项 ≥ 3<br>☐ 演示线八步走通<br>☐ 贡献表</span></div>
+</div>
+<p class="closing note" style="text-align:center">机器学习项目任务书 · 分组项目 · 2026-11</p>
+</section>
+
+</main>
+</div>
+
+<script>
+(function () {
+  var bar = document.getElementById("pbar");
+  var links = Array.prototype.slice.call(document.querySelectorAll(".toc a[href^='#']"));
+  var targets = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    if (bar) bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
+    var cur = -1;
+    for (var i = 0; i < targets.length; i++) {
+      if (targets[i] && targets[i].getBoundingClientRect().top < 200) cur = i;
+    }
+    links.forEach(function (a, i) { a.classList.toggle("on", i === cur); });
+  }
+  document.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  var btn = document.getElementById("tocBtn");
+  var toc = document.getElementById("toc");
+  if (btn && toc) {
+    btn.addEventListener("click", function () { toc.classList.toggle("open"); });
+    toc.addEventListener("click", function (e) {
+      if (e.target.closest("a") && window.innerWidth < 1040) toc.classList.remove("open");
+    });
+  }
+})();
+</script>
+</body>
+</html>
