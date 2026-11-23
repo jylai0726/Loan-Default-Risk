@@ -1,0 +1,41 @@
+# --- 数据与产物：不进 Git（任务书要求） ---
+data/raw/
+data/processed/
+data/frozen/*.csv
+data/frozen/*.parquet
+models/serving/
+*.pkl
+*.joblib
+predictions.jsonl
+cleaning_ledger.csv
+
+# --- 环境 ---
+.venv/
+.uv-cache/
+__pycache__/
+*.pyc
+.env
+.env.*
+
+# --- 前端 ---
+node_modules/
+apps/web/dist/
+
+# --- 临时分析产物 ---
+.analysis/
+_doc*.txt
+_probe*.py
+_profile*.py
+_rawcheck.py
+_zipinfo.py
+
+# --- 工具 ---
+.pytest_cache/
+.pytest_tmp/
+.test_tmp/
+.ruff-cache/
+.npm-cache/
+.ruff_cache/
+.mypy_cache/
+coverage.xml
+htmlcov/

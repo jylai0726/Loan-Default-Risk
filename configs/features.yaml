@@ -1,0 +1,63 @@
+# 字段的唯一出处。数据检查、训练、接口、前端表单、解释、模型包校验都从这里读。
+# role: feature | derived | split_only | forbidden
+# dtype: numeric | ordinal | category | bool
+version: 1
+defaults:
+  required: true
+  missing_policy: median   # median | indicator | error
+
+fields:
+  # ---------- 数值特征 ----------
+  - {name: loanAmnt,             dtype: numeric,  label_zh: "贷款金额",       role: feature, min: 500,   max: 40000,   missing_policy: median}
+  - {name: term,                 dtype: numeric,  label_zh: "期限(年)",       role: feature, min: 3,     max: 5,       enum: [3, 5]}
+  - {name: interestRate,         dtype: numeric,  label_zh: "利率(%)",        role: feature, min: 5.31,  max: 30.99,   note: "定价输出，放款前可得（ADR-001）"}
+  - {name: installment,          dtype: numeric,  label_zh: "月供",           role: feature, min: 15,    max: 2000,    note: "由金额/期限/利率派生，与利率共线"}
+  - {name: annualIncome,         dtype: numeric,  label_zh: "年收入",         role: feature, min: 0,     max: 10000000, note: ">1e6 截尾，log1p"}
+  - {name: dti,                  dtype: numeric,  label_zh: "负债收入比",     role: feature, min: 0,     max: 100,     note: "999 为哨兵值，置缺失"}
+  - {name: ficoRangeLow,         dtype: numeric,  label_zh: "FICO 下限",      role: feature, min: 630,   max: 845}
+  - {name: openAcc,              dtype: numeric,  label_zh: "未结信贷账户数", role: feature, min: 0,     max: 86}
+  - {name: pubRec,               dtype: numeric,  label_zh: "公共不良记录数", role: feature, min: 0,     max: 86}
+  - {name: pubRecBankruptcies,   dtype: numeric,  label_zh: "破产记录数",     role: feature, min: 0,     max: 12}
+  - {name: revolBal,             dtype: numeric,  label_zh: "循环余额",       role: feature, min: 0,     max: 3000000, note: "log1p"}
+  - {name: revolUtil,            dtype: numeric,  label_zh: "循环额度使用率", role: feature, min: 0,     max: 100,     note: ">100 截尾"}
+  - {name: totalAcc,             dtype: numeric,  label_zh: "总账户数",       role: feature, min: 2,     max: 162}
+  - {name: delinquency_2years,   dtype: numeric,  label_zh: "两年内逾期次数", role: feature, min: 0,     max: 39,      note: "单特征 AUC 0.510，几乎无信号，保留作对照"}
+  # ---------- 匿名特征（来源不明，仅统计特征） ----------
+  - {name: n0,  dtype: numeric, label_zh: "匿名特征 n0",  role: feature, min: 0, max: 51,  note: "来源不明，仅作统计特征"}
+  - {name: n1,  dtype: numeric, label_zh: "匿名特征 n1",  role: feature, min: 0, max: 33,  note: "来源不明，仅作统计特征"}
+  - {name: n2,  dtype: numeric, label_zh: "匿名特征 n2",  role: feature, min: 0, max: 63,  note: "来源不明，仅作统计特征"}
+  - {name: n4,  dtype: numeric, label_zh: "匿名特征 n4",  role: feature, min: 0, max: 49,  note: "来源不明，仅作统计特征"}
+  - {name: n5,  dtype: numeric, label_zh: "匿名特征 n5",  role: feature, min: 0, max: 70,  note: "来源不明，仅作统计特征"}
+  - {name: n6,  dtype: numeric, label_zh: "匿名特征 n6",  role: feature, min: 0, max: 132, note: "来源不明，仅作统计特征"}
+  - {name: n7,  dtype: numeric, label_zh: "匿名特征 n7",  role: feature, min: 0, max: 79,  note: "来源不明，仅作统计特征"}
+  - {name: n8,  dtype: numeric, label_zh: "匿名特征 n8",  role: feature, min: 1, max: 128, note: "来源不明，仅作统计特征"}
+  - {name: n9,  dtype: numeric, label_zh: "匿名特征 n9",  role: feature, min: 0, max: 45,  note: "来源不明，仅作统计特征"}
+  - {name: n10, dtype: numeric, label_zh: "匿名特征 n10", role: feature, min: 0, max: 82,  note: "来源不明，仅作统计特征"}
+  - {name: n11, dtype: numeric, label_zh: "匿名特征 n11", role: feature, min: 0, max: 4,   note: "来源不明；缺失率 8.72%"}
+  - {name: n12, dtype: numeric, label_zh: "匿名特征 n12", role: feature, min: 0, max: 4,   note: "来源不明，仅作统计特征"}
+  - {name: n13, dtype: numeric, label_zh: "匿名特征 n13", role: feature, min: 0, max: 39,  note: "来源不明，仅作统计特征"}
+  - {name: n14, dtype: numeric, label_zh: "匿名特征 n14", role: feature, min: 0, max: 30,  note: "来源不明，仅作统计特征"}
+  # ---------- 类别特征 ----------
+  - {name: grade,              dtype: category, label_zh: "平台评级",       role: feature, enum: [A,B,C,D,E,F,G], note: "定价输出，放款前可得（ADR-001）"}
+  - {name: subGrade,           dtype: category, label_zh: "评分子级",       role: feature, enum: [A1,A2,A3,A4,A5,B1,B2,B3,B4,B5,C1,C2,C3,C4,C5,D1,D2,D3,D4,D5,E1,E2,E3,E4,E5,F1,F2,F3,F4,F5,G1,G2,G3,G4,G5]}
+  - {name: employmentLength,   dtype: category, label_zh: "工作年限",       role: feature, enum: ["< 1 year","1 year","2 years","3 years","4 years","5 years","6 years","7 years","8 years","9 years","10+ years"], note: "缺失率 5.85%，缺失组违约率 26.9% vs 19.5%，由 one-hot 保留缺失类别"}
+  - {name: homeOwnership,      dtype: category, label_zh: "房产情况",       role: feature, enum: [0,1,2,3,4,5]}
+  - {name: verificationStatus, dtype: category, label_zh: "收入核验状态",   role: feature, enum: [0,1,2]}
+  - {name: purpose,            dtype: category, label_zh: "借款用途",       role: feature, min: 0, max: 13}
+  - {name: initialListStatus,  dtype: bool,     label_zh: "初始名单状态",   role: feature, enum: [0,1]}
+  - {name: applicationType,    dtype: category, label_zh: "申请类型",       role: feature, enum: [0,1]}
+  - {name: regionCode,         dtype: category, label_zh: "地区编码",       role: feature, min: 0, max: 50, note: "51 类；Top10 + other，用于公平性切片而非强特征"}
+  # ---------- 派生特征（Pipeline 内计算） ----------
+  - {name: income_to_loan,         dtype: numeric, label_zh: "收入贷款比",     role: derived, required: false, min: 0, max: 200,   note: "服务端派生 annualIncome / loanAmnt"}
+  - {name: installment_to_income,  dtype: numeric, label_zh: "月供收入比",     role: derived, required: false, min: 0, max: 5,     note: "服务端派生 installment × 12 / annualIncome"}
+  - {name: loanAmnt_per_term,      dtype: numeric, label_zh: "金额期限比",     role: derived, required: false, min: 0, max: 13334, note: "服务端派生 loanAmnt / term"}
+  # ---------- 只用于切分 ----------
+  - {name: issueDate, dtype: numeric, label_zh: "放款日期", role: split_only, required: false, note: "只用于切分与派生账龄，绝不作为模型特征"}
+  # ---------- 禁用列（逐列理由） ----------
+  - {name: id,            dtype: numeric, label_zh: "行号",         role: forbidden, reason: "编号元数据，无语义且可能携带采集顺序信息"}
+  - {name: policyCode,    dtype: numeric, label_zh: "政策码",       role: forbidden, reason: "全量恒为 1，零信息量"}
+  - {name: n3,            dtype: numeric, label_zh: "匿名特征 n3",  role: forbidden, reason: "与 n2 逐行完全相同（100%），完全冗余"}
+  - {name: ficoRangeHigh, dtype: numeric, label_zh: "FICO 上限",    role: forbidden, reason: "恒等于 ficoRangeLow + 4，与 Low 完全共线"}
+  - {name: employmentTitle, dtype: numeric, label_zh: "职业标题编码", role: forbidden, reason: "248,683 类、81% 单例，标签编码后语义丢失，无法稳定编码"}
+  - {name: title,         dtype: numeric, label_zh: "借款标题编码", role: forbidden, reason: "39,644 类、49% 集中在编码 0（缺失码），标签编码后语义丢失"}
+  - {name: earliesCreditLine, dtype: numeric, label_zh: "最早信用开户", role: forbidden, reason: "字符串月份格式，派生账龄需放款日期，服务端不可得"}

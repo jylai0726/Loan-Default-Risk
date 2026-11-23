@@ -1,0 +1,64 @@
+# 口径与参数的唯一出处。未知键必须报错（强校验）。
+project:
+  name: loan-default-risk
+  random_seed: 42
+
+data:
+  raw_path: data/raw/train.csv
+  raw_sha256: ""            # prepare 首次运行后回填，供对账
+  frozen_dir: data/frozen
+  processed_dir: data/processed
+  # 建模窗口：2018 年样本标签未成熟，只做漂移回放（ADR-002）
+  modeling_start: "2015-01"
+  modeling_end: "2017-12"
+  drift_replay_start: "2018-01"
+  drift_replay_end: "2018-12"
+
+sample:
+  total: 24000
+  by_month: true
+  train_rows: 16000
+  valid_rows: 4000
+  test_rows: 3000
+  holdout_rows: 1000
+
+split:
+  train: ["2015-01", "2016-06"]
+  buffer: ["2016-07", "2016-12"]   # 标签成熟缓冲，不训练不评估
+  valid: ["2017-01", "2017-06"]
+  test: ["2017-07", "2017-12"]
+  holdout_from: ["2017-07", "2017-12"]
+
+label:
+  column: isDefault
+  definition: "放款后是否违约（以数据集标签为准，不再重定义）"
+
+decision:
+  type: quota
+  quota_ratio: 0.15            # 验证集 4000 × 0.15 = 600
+
+metrics:
+  primary: ap
+  secondary: [roc_auc, p_at_quota, r_at_quota, brier]
+
+model:
+  type: logistic_regression
+  max_iter: 1000
+  class_weight: null
+  categorical_min_frequency: 0.01
+
+package:
+  serving_dir: models/serving
+  version_scheme: "v%Y%m%d-%H%M%S-{git_sha7}"
+
+service:
+  host: 127.0.0.1
+  port: 8000
+  prediction_log: data/processed/predictions.jsonl
+  batch_limit: 1000
+
+drift:
+  bins: 10
+  features: [interestRate, dti, annualIncome, revolUtil, loanAmnt, ficoRangeLow]
+  psi_warn: 0.1
+  psi_alert: 0.25

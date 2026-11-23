@@ -1,0 +1,28 @@
+[importlinter]
+root_packages =
+    packages
+
+[importlinter:contract:1]
+name = training must not import api
+type = forbidden
+source_modules =
+    packages.training
+forbidden_modules =
+    packages.api
+
+[importlinter:contract:2]
+name = api must not import training
+type = forbidden
+source_modules =
+    packages.api
+forbidden_modules =
+    packages.training
+
+[importlinter:contract:3]
+name = core must not import upper layers
+type = forbidden
+source_modules =
+    packages.core
+forbidden_modules =
+    packages.training
+    packages.api
