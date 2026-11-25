@@ -22,6 +22,9 @@ __pycache__/
 node_modules/
 apps/web/dist/
 
+# --- 交付打包产物（生成物，不进 Git） ---
+*.bundle
+
 # --- 临时分析产物 ---
 .analysis/
 _doc*.txt
