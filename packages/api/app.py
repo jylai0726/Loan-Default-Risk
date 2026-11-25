@@ -24,7 +24,12 @@ def create_app(
     app = FastAPI(title="贷款违约预警 API", version="1.0.0")
     package = load_package(package_dir)
     predictor = Predictor(package, PredictionLog(prediction_log))
-    stats = {"requests": 0, "total_ms": 0.0}
+    stats: dict[str, Any] = {
+        "requests": 0,
+        "errors": 0,
+        "total_ms": 0.0,
+        "latency_buckets": [(10.0, 0), (50.0, 0), (100.0, 0), (500.0, 0)],
+    }
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -62,10 +67,16 @@ def create_app(
         try:
             prediction = predictor.predict(payload)
         except ValidationFailedError as exc:
+            stats["errors"] += 1
             raise HTTPException(status_code=422, detail=[e.to_dict() for e in exc.errors]) from exc
         finally:
+            elapsed_ms = (time.perf_counter() - started) * 1000
             stats["requests"] += 1
-            stats["total_ms"] += (time.perf_counter() - started) * 1000
+            stats["total_ms"] += elapsed_ms
+            stats["latency_buckets"] = [
+                (bound, count + (1 if elapsed_ms <= bound else 0))
+                for bound, count in stats["latency_buckets"]
+            ]
         return prediction.to_dict()
 
     @app.post("/v1/predict/batch")
@@ -107,7 +118,38 @@ def create_app(
 
     @app.get("/metrics", response_class=PlainTextResponse)
     def metrics() -> str:
-        avg = stats["total_ms"] / stats["requests"] if stats["requests"] else 0.0
-        return f"predict_requests_total {stats['requests']}\npredict_avg_latency_ms {avg:.2f}\n"
+        """Prometheus 文本格式（v0.0.4）：每个指标带 HELP / TYPE 行。"""
+        req = stats["requests"]
+        err = stats["errors"]
+        total_ms = stats["total_ms"]
+        buckets = stats["latency_buckets"]
+        lines = [
+            "# HELP predict_requests_total 预测请求总数（含失败）",
+            "# TYPE predict_requests_total counter",
+            f"predict_requests_total {req}",
+            "# HELP predict_errors_total 入口校验失败的请求数（422）",
+            "# TYPE predict_errors_total counter",
+            f"predict_errors_total {err}",
+            "# HELP predict_latency_ms_bucket 预测耗时分布（毫秒）",
+            "# TYPE predict_latency_ms_bucket histogram",
+        ]
+        cumulative = 0
+        for bound, count in buckets:
+            cumulative += count
+            lines.append(f'predict_latency_ms_bucket{{le="{bound}"}} {cumulative}')
+        lines.append(f'predict_latency_ms_bucket{{le="+Inf"}} {req}')
+        lines.append("# HELP predict_latency_ms_sum 预测耗时总和（毫秒）")
+        lines.append("# TYPE predict_latency_ms_sum counter")
+        lines.append(f"predict_latency_ms_sum {total_ms:.3f}")
+        lines.append("# HELP predict_latency_ms_count 预测耗时样本数")
+        lines.append("# TYPE predict_latency_ms_count counter")
+        lines.append(f"predict_latency_ms_count {req}")
+        lines.append("# HELP model_loaded 模型包是否加载成功（1=就绪）")
+        lines.append("# TYPE model_loaded gauge")
+        lines.append(f"model_loaded {1 if predictor.package is not None else 0}")
+        lines.append("# HELP model_version_info 当前模型版本（标签携带版本号）")
+        lines.append("# TYPE model_version_info gauge")
+        lines.append(f'model_version_info{{version="{package.version}"}} 1')
+        return "\n".join(lines) + "\n"
 
     return app
