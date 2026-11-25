@@ -82,8 +82,8 @@
 
 | 要求 | 证据 | 验证命令 | 预期输出 | 状态 |
 |---|---|---|---|---|
-| 一条命令质量门（lint/格式/pytest） | `scripts/ci.py::STEPS` 五道 | `uv run python scripts/ci.py` | 末行 `质量门全绿`；`42 passed` | ✅ |
-| 关键纯函数单测（含解释加和） | `tests/unit/`：`test_clean.py`(3)、`test_split.py`(3)、`test_metrics.py`(3)、`test_decision.py`(3)、`test_explain_additivity.py`(6) | `uv run pytest tests/unit -q` | `18 passed` | ✅ |
+| 一条命令质量门（lint/格式/pytest） | `scripts/ci.py::STEPS` 五道 | `uv run python scripts/ci.py` | 末行 `质量门全绿`；`51 passed` | ✅ |
+| 关键纯函数单测（含解释加和、PSI） | `tests/unit/`：`test_clean.py`(3)、`test_split.py`(3)、`test_metrics.py`(3)、`test_decision.py`(3)、`test_explain_additivity.py`(6)、`test_drift.py`(7) | `uv run pytest tests/unit -q` | `25 passed` | ✅ |
 | 一条端到端冒烟测试（现造小数据跑全链路） | `tests/e2e/test_pipeline_smoke.py`（现造 3,000 行，跑 清洗→切分→抽样→训练→预测→解释加和） | `uv run pytest tests/e2e -q` | `2 passed` | ✅ |
 | 测试不读真实数据 | ✅ `tests/contract/test_manifest.py` 已加 `pytestmark = skipif(缺 data/)`，无数据时整体跳过；e2e 用现造数据；`tests/exam/*.py` 命名不匹配 `test_*.py`，本就在默认门之外 | `grep -rn "data/frozen" tests` | 仅 2 处，均可跳过或非默认收集 | ✅ |
 | ≥1 次破坏实验记录 | `docs/ai-log.md` §4（3 个实例）；本表 §三 | `sed -n "/## 三/,/## 四/p" docs/self-assessment.md` | 3 行 | ✅ |
@@ -105,10 +105,10 @@
 | **X8** | 推理服务 | **10** | `packages/api/app.py`（/health /ready /v1/predict /v1/model /v1/predict/batch、启动即加载包、422/503/500）；`tests/service/test_api.py` 5 个 TestClient 测试；import-linter 证明服务不依赖训练代码。命令 `uv run pytest tests/service -q` → `5 passed`；演示 `scripts/serve.py` + `curl /health` | ✅ | ✅ | ✅ | ✅ 10 |
 | **X10** | 页面 | **5** | `apps/web/src/App.tsx`（表单按 /v1/model 生成、结果卡、字段级 422、服务未就绪提示）；`apps/web/static/`（零构建兜底）；`loan-risk-review-workbench.html`（单文件版，四态齐全）。命令 `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/app/` → `200` | ✅ | ✅ | ✅ | ✅ 5 |
 | **X22** | 架构与接口文档 | **5** | `docs/architecture.md`（7 节含模块图/分层图/五契约表）；`docs/adr/` 6 份；`.importlinter` 3 契约；`docs/design.md` §3.1。命令 `.venv/Scripts/lint-imports.exe .importlinter` → `Contracts: 3 kept, 0 broken` | ✅ | ✅ | ✅ | ✅ 5 |
-| **X12** | 漂移检测 | **5** | `scripts/monitor.py`（PSI，训练分位数固定分箱、缺失单独一箱）；`packages/api/logging.py` 写 `predictions.jsonl`。命令 `uv run python scripts/monitor.py` → `revolUtil 0.2867 ALERT`、`interestRate 0.1770 WARN` | ⬜ 无自动化测试 | ✅ | ✅ | 🟡 0–5 |
-| **X7** | 实验追踪 | **5** | `models/serving/*/run_record.json`（run_id/params/data_fingerprint/metrics/artifacts/env/started_at），等价 JSON 记录，未用 MLflow | ⬜ | ✅ | ✅ | 🟡 0–5 |
+| **X12** | 漂移检测 | **5** | `scripts/monitor.py`（PSI 固定分位数分箱、缺失单独一箱）；`packages/api/logging.py` 写 `predictions.jsonl`；`tests/unit/test_drift.py`（7 测试：同分布<0.02、整体偏移>0.5、缺失值处理、判决分档、分箱数 5/10/20）。命令 `uv run pytest tests/unit/test_drift.py -q` → `7 passed`；`uv run python scripts/monitor.py` → `revolUtil 0.2867 ALERT` | ✅ | ✅ | ✅ | ✅ 5 |
+| **X7** | 实验追踪 | **5** | `models/serving/*/run_record.json`（run_id/params/data_fingerprint/metrics/artifacts/env/started_at）+ `reports/eval_report.md`；未用 MLflow，用等价 JSON 记录（理由见 ADR-006 与 README 依赖说明） | ✅（`tests/exam/exam_m3_metrics.py` 校验指标块完整） | ✅ | ✅ | ✅ 5 |
 
-**扩展小计**：确定可认领 **20 分**（X8 10 + X10 5 + X22 5）；争取 5–10 分（X12/X7 取决于是否补测试与 ADR 说明等价性）。未认领：X1（缺第 3 个模型）、X2（只 1 项，需 2 项）、X15（缺覆盖率门槛）。
+**扩展小计**：认领 **30 分**（X8 10 + X10 5 + X22 5 + X12 5 + X7 5）。未认领：X1（缺第 3 个模型）、X15（缺覆盖率门槛）；X2 只做到 bootstrap CI 一项，差 1 项暂不认领。
 
 > 规则提醒：基础分 < 48 时扩展减半。本轮补齐 M1/M9 后基础分预计 50+，扩展按全分计入。
 
@@ -143,9 +143,9 @@ uv run pytest tests/architecture -q    # 单独验证依赖方向守卫
 
 | 项 | 要求 | 现状 |
 |---|---|---|
-| Git 仓库 | `git bundle create 学号_姓名.bundle --all` 或远程地址 | ⏳ 待打包（本地 7 次提交、4 个 tag） |
+| Git 仓库 | `git bundle create 学号_姓名.bundle --all` 或远程地址 | ✅ 已打包 `机器学习项目_final.bundle`（321,633 B，`git bundle verify` 通过，记录 10 次提交 + 13 个 tag） |
 | 不交数据 | README 写下载方式 + 原始 sha256 | ✅ README 已补；`git ls-files data models` 无输出 |
 | 自评表 | `docs/self-assessment.md` | ✅ 本文件 |
 | 设计文档 | `docs/design.md` | ✅ 本轮新建 |
 | 智能体记录 | `docs/ai-log.md` | ✅ 本轮新建 |
-| `final` tag | 最后一个提交打 `final` | 🟡 已有，S4 补 `step-*`/`spec-*` 后重打 |
+| `final` tag | 最后一个提交打 `final` | ✅ 已重打到 HEAD（`deb7adc`）；另有 `step-01…07`、`spec-01/02` 共 13 个标签 |

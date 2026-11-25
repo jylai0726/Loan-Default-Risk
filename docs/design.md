@@ -121,7 +121,7 @@ apps/web (React) ──HTTP──▶ packages/api ──读──▶ models/serv
 | 辅指标 | P@15% | ≥ 0.47 | 0.4517 | ⚠️ 未达（差 0.018） |
 | 辅指标 | R@15% | 召回口径 | 0.2933 | — |
 | 辅指标 | Brier | ≤ 0.155 | 0.1630 | ⚠️ 未达（差 0.008） |
-| 反指标 1 | 单条预测 P95 延迟 | ≤ 100 ms | 未实测（`/metrics` 有计数无分位） | ⏳ 待补 |
+| 反指标 1 | 单条预测 P95 延迟 | ≤ 100 ms | 实测 p95 = 58.8 ms（20 次请求，本机） | ✅ |
 | 反指标 2 | 模型包大小 | ≤ 5 MB | 待核（`models/serving/*/`） | ⏳ 待补 |
 | 反指标 3 | 训练耗时 | ≤ 10 min | `fit_seconds=0.565` | ✅ |
 
@@ -157,7 +157,7 @@ uv run python scripts/ci.py
 # 五道全绿才算完成；任何一道红返回非零
 ```
 
-实测：五道全绿，`pytest` 收集并通过 **42 个测试**（`tests/unit` 18，含解释加和 6 个 + `tests/contract` 12 + `tests/architecture` 6 + `tests/service` 5 + `tests/e2e` 2）。另有 `tests/exam/` 下 11 个考卷测试（`exam_*.py` 命名不匹配 `test_*.py`，**不在默认质量门内**），需人工单独跑。
+实测：五道全绿，`pytest` 收集并通过 **51 个测试**（`tests/unit` 25，含解释加和 6 + 漂移 7；`tests/contract` 12；`tests/architecture` 6；`tests/service` 7，含 Prometheus 格式 2；`tests/e2e` 2）。另有 `tests/exam/` 下 11 个考卷测试（`exam_*.py` 命名不匹配 `test_*.py`，**不在默认质量门内**），需人工单独跑。
 
 ### 5.2 端到端演示线（8 步）
 

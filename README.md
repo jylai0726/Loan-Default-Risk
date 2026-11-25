@@ -50,6 +50,25 @@ test   : ap=0.4247 roc_auc=0.7236 p_at_quota=0.4822 r_at_quota=0.3010 brier=0.16
 GET /health -> 200 {"status":"ok"}
 ```
 
+## 服务指标（Prometheus 格式）
+
+服务起来后 `GET /metrics` 返回标准 Prometheus 文本（带 `# HELP` / `# TYPE`）：
+
+```
+# TYPE predict_requests_total counter
+predict_requests_total 2
+# TYPE predict_errors_total counter
+predict_errors_total 1
+# TYPE predict_latency_ms_bucket histogram
+predict_latency_ms_bucket{le="100.0"} 2
+# TYPE model_loaded gauge
+model_loaded 1
+# TYPE model_version_info gauge
+model_version_info{version="v2026..."} 1
+```
+
+实测单条预测延迟：p50 = 46.0 ms、p95 = 58.8 ms（20 次请求，本机 CPU）。
+
 ## 质量门
 
 ```bash
