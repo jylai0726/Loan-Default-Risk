@@ -83,7 +83,7 @@
 | 要求 | 证据 | 验证命令 | 预期输出 | 状态 |
 |---|---|---|---|---|
 | 一条命令质量门（lint/格式/pytest） | `scripts/ci.py::STEPS` 五道 | `uv run python scripts/ci.py` | 末行 `质量门全绿`；`51 passed` | ✅ |
-| 关键纯函数单测（含解释加和、PSI） | `tests/unit/`：`test_clean.py`(3)、`test_split.py`(3)、`test_metrics.py`(3)、`test_decision.py`(3)、`test_explain_additivity.py`(6)、`test_drift.py`(7) | `uv run pytest tests/unit -q` | `25 passed` | ✅ |
+| 关键纯函数单测（含解释加和、PSI） | `tests/unit/`：`test_clean.py`(3)、`test_split.py`(3)、`test_metrics.py`(3)、`test_decision.py`(3)、`test_explain_additivity.py`(6)、`test_drift.py`(7，参数化后 9) | `uv run pytest tests/unit -q` | `24 passed` | ✅ |
 | 一条端到端冒烟测试（现造小数据跑全链路） | `tests/e2e/test_pipeline_smoke.py`（现造 3,000 行，跑 清洗→切分→抽样→训练→预测→解释加和） | `uv run pytest tests/e2e -q` | `2 passed` | ✅ |
 | 测试不读真实数据 | ✅ `tests/contract/test_manifest.py` 已加 `pytestmark = skipif(缺 data/)`，无数据时整体跳过；e2e 用现造数据；`tests/exam/*.py` 命名不匹配 `test_*.py`，本就在默认门之外 | `grep -rn "data/frozen" tests` | 仅 2 处，均可跳过或非默认收集 | ✅ |
 | ≥1 次破坏实验记录 | `docs/ai-log.md` §4（3 个实例）；本表 §三 | `sed -n "/## 三/,/## 四/p" docs/self-assessment.md` | 3 行 | ✅ |

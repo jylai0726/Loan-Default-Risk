@@ -157,7 +157,7 @@ uv run python scripts/ci.py
 # 五道全绿才算完成；任何一道红返回非零
 ```
 
-实测：五道全绿，`pytest` 收集并通过 **51 个测试**（`tests/unit` 25，含解释加和 6 + 漂移 7；`tests/contract` 12；`tests/architecture` 6；`tests/service` 7，含 Prometheus 格式 2；`tests/e2e` 2）。另有 `tests/exam/` 下 11 个考卷测试（`exam_*.py` 命名不匹配 `test_*.py`，**不在默认质量门内**），需人工单独跑。
+实测：五道全绿，`pytest` 收集并通过 **51 个测试**（`tests/unit` 24，含解释加和 6 + PSI 7；`tests/contract` 12；`tests/architecture` 6；`tests/service` 7，含 Prometheus 2；`tests/e2e` 2）。另有 `tests/exam/` 下 11 个考卷（`exam_*.py` 不匹配 `test_*.py`，不在默认门内）。另有 `tests/exam/` 下 11 个考卷测试（`exam_*.py` 命名不匹配 `test_*.py`，**不在默认质量门内**），需人工单独跑。
 
 ### 5.2 端到端演示线（8 步）
 
