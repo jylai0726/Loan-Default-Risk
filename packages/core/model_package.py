@@ -43,7 +43,12 @@ class ModelPackage:
 
     @property
     def input_columns(self) -> list[str]:
-        return [str(c["name"]) for c in self.schema["columns"]]
+        """真正需要外部传入的列。派生特征由 Pipeline 内部计算，不算输入。"""
+        return [str(c["name"]) for c in self.schema["columns"] if c.get("role") != "derived"]
+
+    @property
+    def derived_columns(self) -> list[str]:
+        return [str(c["name"]) for c in self.schema["columns"] if c.get("role") == "derived"]
 
     def predict_scores(self, frame: pd.DataFrame) -> pd.Series:
         missing = [c for c in self.input_columns if c not in frame.columns]

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import platform
 import sys
 import time
 from datetime import UTC, datetime
@@ -91,6 +92,7 @@ def main(argv: list[str] | None = None) -> int:
                 "name": f.name,
                 "dtype": f.dtype,
                 "label_zh": f.label_zh,
+                "role": f.role,
                 "required": f.required,
                 "min": f.min,
                 "max": f.max,
@@ -104,6 +106,13 @@ def main(argv: list[str] | None = None) -> int:
     version = args.version or datetime.now(UTC).strftime("v%Y%m%d-%H%M%S") + "-" + _git_sha()
     training_meta = {
         "spec_version": 1,
+        "contribution_unit": "log_odds",
+        "deps": {
+            "python": platform.python_version(),
+            "scikit-learn": __import__("sklearn").__version__,
+            "pandas": pd.__version__,
+            "numpy": __import__("numpy").__version__,
+        },
         "data_fingerprint": meta["tables"]["train"]["content_sha256"],
         "valid_fingerprint": meta["tables"]["valid"]["content_sha256"],
         "config_sha256": meta["config_sha256"],
@@ -185,6 +194,29 @@ def main(argv: list[str] | None = None) -> int:
     # 回读自检：校验和 + 缺列拒绝
     loaded = load_package(pkg_dir)
     print(f"reload ok     : {loaded.version}, columns={len(loaded.input_columns)}")
+
+    # 评估报告（M5 要求：代码生成的 JSON + 一页 Markdown）
+    from packages.training.report import (
+        write_eval_report,
+        write_global_importance,
+    )
+
+    report_path = write_eval_report(
+        out_dir="reports",
+        version=version,
+        metrics=metrics,
+        rule_metrics=rule_metrics,
+        test_metrics=test_metrics,
+        ci=ci,
+        quota_ratio=cfg.decision.quota_ratio,
+        threshold=rule.threshold,
+        data_fingerprint=training_meta["data_fingerprint"],
+    )
+    print(f"eval report   : {report_path}")
+    importance_path = write_global_importance(
+        out_dir="reports", model=model, catalog=catalog, valid=valid, label=cfg.label.column
+    )
+    print(f"importance    : {importance_path}")
     return 0
 
 

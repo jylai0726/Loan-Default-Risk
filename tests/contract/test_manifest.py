@@ -5,10 +5,18 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from packages.training.fingerprint import sha256_file
 
 FROZEN = Path("data/frozen")
 PROCESSED = Path("data/processed")
+
+# 本文件校验「真实冻结集与 manifest 一致」，属于集成检查：
+# 没有 data/ 时整体跳过，不阻塞纯单元/契约测试（任务书要求测试不依赖真实数据）。
+pytestmark = pytest.mark.skipif(
+    not (FROZEN / "FROZEN.json").is_file() or not (PROCESSED / "manifest.json").is_file(),
+    reason="缺少冻结集/manifest，先跑 scripts/prepare.py（集成测试）",
+)
 
 
 def test_manifest_has_required_fields() -> None:

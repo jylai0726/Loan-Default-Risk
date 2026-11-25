@@ -72,7 +72,7 @@
 | 要求 | 证据 | 验证命令 | 预期输出 | 状态 |
 |---|---|---|---|---|
 | 模型包：模型 + 元数据 | `packages/core/model_package.py::PACKAGE_FILES`（6 项）+ `MANIFEST.sha256`；`schema.json`/`decision.json`/`training.json`/`metrics.json` | `ls models/serving/v20261123-085754-nogit` | 6 个文件 | ✅ |
-| 推理入口输出预测+决策+解释 | 函数 ✅ `packages/api/predictor.py::Predictor.predict`；CLI ⏳ 待补（S2 计划 `scripts/predict.py`） | `ls scripts/predict.py` | 不存在 | 🟡 |
+| 推理入口输出预测+决策+解释 | CLI ✅ `scripts/predict.py --input`（score/level/in_quota/base_value/raw_output/contributions）；函数 ✅ `packages/api/predictor.py::Predictor.predict` | `uv run python scripts/predict.py --input samples/sample_application.csv` | 5 行结果 + additivity check | ✅ |
 | 输入校验（缺列/类型/越界） | `packages/api/schema.py::SchemaValidator.build`（missing/type/out_of_range/not_in_enum/unknown_field）；`MissingColumnsError` | `uv run pytest tests/service/test_api.py -q` | `5 passed` | ✅ |
 | 加载核对（篡改/缺列拒绝） | `load_package` 校验 `MANIFEST.sha256` → `ModelIntegrityError`；`predict_scores` 缺列 → `MissingColumnsError` | `uv run pytest tests/contract/test_model_package.py -q` | `4 passed` | ✅ |
 
@@ -82,10 +82,10 @@
 
 | 要求 | 证据 | 验证命令 | 预期输出 | 状态 |
 |---|---|---|---|---|
-| 一条命令质量门（lint/格式/pytest） | `scripts/ci.py::STEPS` 五道 | `uv run python scripts/ci.py` | 末行 `质量门全绿`；`35 passed` | ✅ |
-| 关键纯函数单测 | `tests/unit/`：`test_clean.py`(3)、`test_split.py`(3)、`test_metrics.py`(3)、`test_decision.py`(3) | `uv run pytest tests/unit -q` | `12 passed` | ✅ |
-| 一条端到端冒烟测试（现造小数据跑全链路） | ⬜ 未做（S3 计划 `tests/e2e/test_pipeline_smoke.py`） | `ls tests/e2e` | 不存在 | ⬜ |
-| 测试不读真实数据 | 🟡 部分违反：`tests/contract/test_manifest.py:10` 硬编码 `Path("data/frozen")`（**且在默认门内**）；`tests/exam/exam_m2_frozen.py:8` 同样硬编码，但 `exam_*.py` 命名不匹配 `test_*.py`，**不在默认门内** | `grep -rn "data/frozen" tests` | 2 处 | 🟡 |
+| 一条命令质量门（lint/格式/pytest） | `scripts/ci.py::STEPS` 五道 | `uv run python scripts/ci.py` | 末行 `质量门全绿`；`42 passed` | ✅ |
+| 关键纯函数单测（含解释加和） | `tests/unit/`：`test_clean.py`(3)、`test_split.py`(3)、`test_metrics.py`(3)、`test_decision.py`(3)、`test_explain_additivity.py`(6) | `uv run pytest tests/unit -q` | `18 passed` | ✅ |
+| 一条端到端冒烟测试（现造小数据跑全链路） | `tests/e2e/test_pipeline_smoke.py`（现造 3,000 行，跑 清洗→切分→抽样→训练→预测→解释加和） | `uv run pytest tests/e2e -q` | `2 passed` | ✅ |
+| 测试不读真实数据 | ✅ `tests/contract/test_manifest.py` 已加 `pytestmark = skipif(缺 data/)`，无数据时整体跳过；e2e 用现造数据；`tests/exam/*.py` 命名不匹配 `test_*.py`，本就在默认门之外 | `grep -rn "data/frozen" tests` | 仅 2 处，均可跳过或非默认收集 | ✅ |
 | ≥1 次破坏实验记录 | `docs/ai-log.md` §4（3 个实例）；本表 §三 | `sed -n "/## 三/,/## 四/p" docs/self-assessment.md` | 3 行 | ✅ |
 
 ### M9 与编程智能体协作（4 分）

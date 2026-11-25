@@ -137,12 +137,15 @@ apps/web (React) ──HTTP──▶ packages/api ──读──▶ models/serv
 
 ### 4.3 已知不足（如实记录）
 
-| 不足 | 现状 | 计划 |
+| 项 | 现状 | 状态 |
 |---|---|---|
-| 全局解释（平均\|SHAP\| / 置换重要性）未产出 | 只有单条 Top-3 因素 | S2 补 `reports/global_importance.md` |
-| 单条解释无基准值、无"加得回去"测试 | `top_factors` 只返回 Top-3 | S2 补 `explain_row()` + `test_explain_additivity.py` |
-| 无 `reports/` 目录与 Markdown 评估报告 | 只有 `metrics.json` | S3 补 `reports/eval_report.md` |
-| 无独立推理 CLI | 只能走 HTTP | S2 补 `scripts/predict.py` |
+| 全局解释 | `reports/global_importance.md`（置换重要性 Top15 + 系数方向对照） | ✅ 已补 |
+| 单条解释基准值 + 全部贡献 | `packages/core/explain.py::explain_row` 返回 `base_value`/`raw_output`/`contributions` | ✅ 已补 |
+| "加得回去"测试 | `tests/unit/test_explain_additivity.py`（base + Σ全部贡献 == raw_output，log-odds） | ✅ 已补 |
+| Markdown 评估报告 | `reports/eval_report.md`（代码生成，含区间与名额对账） | ✅ 已补 |
+| 独立推理 CLI | `scripts/predict.py --input`（预测/决策/基准值/贡献） | ✅ 已补 |
+| 端到端冒烟测试 | `tests/e2e/test_pipeline_smoke.py`（现造 3,000 行，不读 data/） | ✅ 已补 |
+| 模型包元数据 | `training.json` 含 `contribution_unit: log_odds` 与 `deps`（python/sklearn/pandas/numpy） | ✅ 已补 |
 
 ## 5. 怎么验证
 
@@ -154,7 +157,7 @@ uv run python scripts/ci.py
 # 五道全绿才算完成；任何一道红返回非零
 ```
 
-实测：五道全绿，`pytest` 收集并通过 **35 个测试**（`tests/unit` 12 + `tests/contract` 12 + `tests/architecture` 6 + `tests/service` 5）。另有 `tests/exam/` 下 11 个考卷测试（`exam_*.py` 命名不匹配 `test_*.py`，**不在默认质量门内**），需人工单独跑。
+实测：五道全绿，`pytest` 收集并通过 **42 个测试**（`tests/unit` 18，含解释加和 6 个 + `tests/contract` 12 + `tests/architecture` 6 + `tests/service` 5 + `tests/e2e` 2）。另有 `tests/exam/` 下 11 个考卷测试（`exam_*.py` 命名不匹配 `test_*.py`，**不在默认质量门内**），需人工单独跑。
 
 ### 5.2 端到端演示线（8 步）
 

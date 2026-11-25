@@ -30,7 +30,10 @@ def test_package_has_six_items() -> None:
 def test_load_package_and_schema() -> None:
     package = load_package(latest_package())
     schema = json.loads((package.path / "schema.json").read_text(encoding="utf-8"))
-    assert len(package.input_columns) == len(schema["columns"])
+    # 输入列 = schema 里的非派生列；派生列由 Pipeline 内部计算
+    expected = [c["name"] for c in schema["columns"] if c.get("role") != "derived"]
+    assert package.input_columns == expected
+    assert len(package.input_columns) + len(package.derived_columns) == len(schema["columns"])
     assert package.decision.quota_ratio == 0.15
 
 

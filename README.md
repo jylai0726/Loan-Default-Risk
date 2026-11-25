@@ -23,9 +23,16 @@ uv run python scripts/prepare.py
 # 2) 训练 + 评估 + 导出模型包
 uv run python scripts/train.py --config configs/base.yaml
 
-# 3) 起服务（默认 http://127.0.0.1:8000）
+# 3) 用模型包对新数据打分并解释（不需要起服务）
+uv run python scripts/predict.py --input samples/sample_application.csv
+
+# 4) 起服务（默认 http://127.0.0.1:8000）
 uv run python scripts/serve.py
 ```
+
+`train.py` 会同时生成两份由代码产出的报告：
+- `reports/eval_report.md` —— 指标对照（基线/模型/测试集）、bootstrap 区间、名额对账
+- `reports/global_importance.md` —— 置换重要性 Top 15 + 系数方向
 
 ## 期望输出
 
