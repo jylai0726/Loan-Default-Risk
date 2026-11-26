@@ -82,7 +82,7 @@
 
 | 要求 | 证据 | 验证命令 | 预期输出 | 状态 |
 |---|---|---|---|---|
-| 一条命令质量门（lint/格式/pytest） | `scripts/ci.py::STEPS` 五道 | `uv run python scripts/ci.py` | 末行 `质量门全绿`；`51 passed` | ✅ |
+| 一条命令质量门（lint/格式/pytest/覆盖率） | `scripts/ci.py::STEPS` **六道**（ruff format → ruff check → mypy strict → import-linter → pytest → coverage）；覆盖率门槛 `COVERAGE_MIN=60.0` 只写在 `ci.py` 一处 | `uv run python scripts/ci.py` | 末行 `质量门全绿`；`61 passed`；`Total coverage: 75%` | ✅ |
 | 关键纯函数单测（含解释加和、PSI） | `tests/unit/`：`test_clean.py`(3)、`test_split.py`(3)、`test_metrics.py`(3)、`test_decision.py`(3)、`test_explain_additivity.py`(6)、`test_drift.py`(7，参数化后 9) | `uv run pytest tests/unit -q` | `24 passed` | ✅ |
 | 一条端到端冒烟测试（现造小数据跑全链路） | `tests/e2e/test_pipeline_smoke.py`（现造 3,000 行，跑 清洗→切分→抽样→训练→预测→解释加和） | `uv run pytest tests/e2e -q` | `2 passed` | ✅ |
 | 测试不读真实数据 | ✅ `tests/contract/test_manifest.py` 已加 `pytestmark = skipif(缺 data/)`，无数据时整体跳过；e2e 用现造数据；`tests/exam/*.py` 命名不匹配 `test_*.py`，本就在默认门之外 | `grep -rn "data/frozen" tests` | 仅 2 处，均可跳过或非默认收集 | ✅ |
@@ -106,9 +106,13 @@
 | **X10** | 页面 | **5** | `apps/web/src/App.tsx`（表单按 /v1/model 生成、结果卡、字段级 422、服务未就绪提示）；`apps/web/static/`（零构建兜底）；`loan-risk-review-workbench.html`（单文件版，四态齐全）。命令 `curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/app/` → `200` | ✅ | ✅ | ✅ | ✅ 5 |
 | **X22** | 架构与接口文档 | **5** | `docs/architecture.md`（7 节含模块图/分层图/五契约表）；`docs/adr/` 6 份；`.importlinter` 3 契约；`docs/design.md` §3.1。命令 `.venv/Scripts/lint-imports.exe .importlinter` → `Contracts: 3 kept, 0 broken` | ✅ | ✅ | ✅ | ✅ 5 |
 | **X12** | 漂移检测 | **5** | `scripts/monitor.py`（PSI 固定分位数分箱、缺失单独一箱）；`packages/api/logging.py` 写 `predictions.jsonl`；`tests/unit/test_drift.py`（7 测试：同分布<0.02、整体偏移>0.5、缺失值处理、判决分档、分箱数 5/10/20）。命令 `uv run pytest tests/unit/test_drift.py -q` → `7 passed`；`uv run python scripts/monitor.py` → `revolUtil 0.2867 ALERT` | ✅ | ✅ | ✅ | ✅ 5 |
+| **X1** | 多模型对比 | **5** | `packages/training/gbdt.py`（`@register_model("hist_gradient_boosting")`）+ `packages/core/registry.py` + `scripts/compare_models.py`；`tests/unit/test_registry.py`（4 测试：两个模型已注册、取到可调用构建器、未注册报错、切换只改配置名）。命令 `uv run python scripts/compare_models.py` → 三行对比表（GBDT AP 0.3984 / LR 0.3982 / 规则 0.3867），`reports/model_comparison.md` | ✅ | ✅ | ✅ | ✅ 5 |
+| **X2** | 深入评估 | **5** | ① bootstrap 95% CI（`metrics.json: bootstrap_ci_valid`）；② **切片评估**（`packages/training/evaluate.py::slice_metrics`/`slice_gap`，小样本组自动合并、无正例组抑制、AP 组间差距对警戒线报警）；`tests/unit/test_slices.py`（6 测试）；`reports/eval_report.md` §2 三张切片表（regionCode/homeOwnership/grade） | ✅ | ✅ | ✅ | ✅ 5 |
 | **X7** | 实验追踪 | **5** | `models/serving/*/run_record.json`（run_id/params/data_fingerprint/metrics/artifacts/env/started_at）+ `reports/eval_report.md`；未用 MLflow，用等价 JSON 记录（理由见 ADR-006 与 README 依赖说明） | ✅（`tests/exam/exam_m3_metrics.py` 校验指标块完整） | ✅ | ✅ | ✅ 5 |
 
-**扩展小计**：认领 **30 分**（X8 10 + X10 5 + X22 5 + X12 5 + X7 5）。未认领：X1（缺第 3 个模型）、X15（缺覆盖率门槛）；X2 只做到 bootstrap CI 一项，差 1 项暂不认领。
+| **X15** | 严格质量门 | **5** | `scripts/ci.py`：mypy **strict**（`pyproject.toml: strict = true`，仅对无 `py.typed` 的第三方包豁免）、import-linter 3 契约、覆盖率门槛 `--cov-fail-under=60`（实测 75%）；门槛只写在 `ci.py: COVERAGE_MIN` 一处 | ✅ | ✅ | ✅ | ✅ 5（封顶外） |
+
+**扩展小计**：认领 **40 分（封顶）**——X8 10 + X10 5 + X22 5 + X12 5 + X7 5 + X1 5 + X2 5。按任务书「扩展最多计 40 分」，已达上限；X15 仍可认领（不增加总分，但作为证据链完整性保留）。
 
 > 规则提醒：基础分 < 48 时扩展减半。本轮补齐 M1/M9 后基础分预计 50+，扩展按全分计入。
 

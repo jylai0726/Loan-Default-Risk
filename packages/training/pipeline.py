@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
-from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
@@ -18,11 +17,13 @@ from packages.core.registry import register_model
 LOG_COLUMNS = ("annualIncome", "revolBal")
 
 
-class DerivedFeatures(BaseEstimator, TransformerMixin):
-    """只依赖服务端能拿到的字段，保证训练与服务一致。"""
+class DerivedFeatures:
+    """只依赖服务端能拿到的字段，保证训练与服务一致。
 
-    def __init__(self) -> None:
-        return None
+    刻意不继承 sklearn 的 BaseEstimator/TransformerMixin（那两个类没有类型标注，
+    会让 mypy --strict 报 "Class cannot subclass"）；sklearn Pipeline 只要求
+    step 提供 fit/transform，普通类即可，且 new 一批实例也不需要 get_params。
+    """
 
     def fit(self, X: pd.DataFrame, y: object = None) -> DerivedFeatures:
         return self

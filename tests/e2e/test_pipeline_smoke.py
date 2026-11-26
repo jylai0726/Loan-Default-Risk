@@ -120,6 +120,7 @@ def make_config() -> BaseConfig:
                 "prediction_log": "unused.jsonl",
                 "batch_limit": 1000,
             },
+            "slices": {"by": ["homeOwnership"], "min_rows": 100, "gap_warn": 0.10},
             "drift": {
                 "bins": 10,
                 "features": ["interestRate"],

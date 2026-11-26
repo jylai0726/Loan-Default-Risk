@@ -1,6 +1,7 @@
-"""唯一质量门：ruff format --check → ruff check → mypy → lint-imports → pytest。
+"""唯一质量门：ruff format --check → ruff check → mypy → lint-imports → pytest → coverage。
 
 任何一道红都返回非零。本地和（若有）CI 跑同一条命令。
+覆盖率门槛写在 COVERAGE_MIN 一处，不在 pytest 配置里另写一份。
 """
 
 from __future__ import annotations
@@ -18,12 +19,28 @@ def lint_imports_cmd() -> list[str]:
     return [str(candidate)] if candidate.exists() else ["lint-imports"]
 
 
+# 覆盖率门槛只写这一处：任务书 X15 要求「门槛只写在一处，脚本从配置里读」。
+COVERAGE_MIN = 60.0
+
+
 STEPS: tuple[tuple[str, list[str]], ...] = (
     ("ruff format --check", [sys.executable, "-m", "ruff", "format", "--check", "."]),
     ("ruff check", [sys.executable, "-m", "ruff", "check", "."]),
     ("mypy", [sys.executable, "-m", "mypy"]),
     ("import-linter", [*lint_imports_cmd(), ".importlinter"]),
     ("pytest", [sys.executable, "-m", "pytest"]),
+    (
+        "coverage",
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "--cov=packages",
+            "--cov-report=term-missing:skip-covered",
+            f"--cov-fail-under={COVERAGE_MIN}",
+        ],
+    ),
 )
 
 

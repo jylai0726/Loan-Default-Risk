@@ -85,6 +85,12 @@ class ServiceCfg(StrictModel):
     batch_limit: int
 
 
+class SlicesCfg(StrictModel):
+    by: tuple[str, ...]
+    min_rows: int
+    gap_warn: float
+
+
 class DriftCfg(StrictModel):
     bins: int
     features: tuple[str, ...]
@@ -103,6 +109,7 @@ class BaseConfig(StrictModel):
     model: ModelCfg
     package: PackageCfg
     service: ServiceCfg
+    slices: SlicesCfg
     drift: DriftCfg
 
 

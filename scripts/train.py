@@ -27,7 +27,12 @@ from packages.core.features import Catalog, load_catalog  # noqa: E402
 from packages.core.model_package import load_package, save_package  # noqa: E402
 from packages.core.registry import get_model  # noqa: E402
 from packages.training.baselines import rule_scores  # noqa: E402
-from packages.training.evaluate import binary_metrics, bootstrap_ci  # noqa: E402
+from packages.training.evaluate import (  # noqa: E402
+    binary_metrics,
+    bootstrap_ci,
+    slice_gap,
+    slice_metrics,
+)
 from packages.training.run_record import build_run_record  # noqa: E402
 
 DISPUTED = ("grade", "subGrade", "interestRate", "installment")
@@ -83,6 +88,26 @@ def main(argv: list[str] | None = None) -> int:
 
     rule = build_rule(np.asarray(valid_scores), cfg.decision.quota_ratio)
     ci = bootstrap_ci(valid[cfg.label.column], valid_scores, cfg.decision.quota_ratio)
+
+    # 切片评估（X2 第二项）：按配置的维度分组，组间差距超限要能看见
+    slices: dict[str, Any] = {}
+    for by in cfg.slices.by:
+        if by not in valid.columns:
+            continue
+        blocks = slice_metrics(
+            valid,
+            valid[cfg.label.column],
+            valid_scores,
+            cfg.decision.quota_ratio,
+            by=by,
+            min_rows=cfg.slices.min_rows,
+        )
+        slices[by] = {"blocks": blocks, "gap": slice_gap(blocks, "ap")}
+    gaps = {k: v["gap"]["gap"] for k, v in slices.items() if v["gap"]["gap"] == v["gap"]["gap"]}
+    worst = max(gaps.items(), key=lambda kv: kv[1]) if gaps else ("—", 0.0)
+    print(f"slices        : {len(slices)} 维，最大 AP 组间差 {worst[0]}={worst[1]:.4f}")
+    if worst[1] > cfg.slices.gap_warn:
+        print(f"  ⚠ 切片差距 {worst[1]:.4f} > 警戒线 {cfg.slices.gap_warn}，需在模型卡说明")
 
     cols = [f.name for f in catalog.model_inputs]
     schema = {
@@ -211,6 +236,8 @@ def main(argv: list[str] | None = None) -> int:
         quota_ratio=cfg.decision.quota_ratio,
         threshold=rule.threshold,
         data_fingerprint=training_meta["data_fingerprint"],
+        slices=slices,
+        gap_warn=cfg.slices.gap_warn,
     )
     print(f"eval report   : {report_path}")
     importance_path = write_global_importance(

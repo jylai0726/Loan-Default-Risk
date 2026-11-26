@@ -57,6 +57,11 @@ service:
   prediction_log: data/processed/predictions.jsonl
   batch_limit: 1000
 
+slices:
+  by: [regionCode, homeOwnership, grade]   # X2 切片维度（验证集上算）
+  min_rows: 200
+  gap_warn: 0.10
+
 drift:
   bins: 10
   features: [interestRate, dti, annualIncome, revolUtil, loanAmnt, ficoRangeLow]

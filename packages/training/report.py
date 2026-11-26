@@ -49,6 +49,45 @@ def _metric_table(model: dict[str, Any], rule: dict[str, Any], test: dict[str, A
     return "\n".join(lines)
 
 
+def _slice_section(slices: dict[str, Any], gap_warn: float) -> str:
+    """把切片指标渲染成 Markdown 表；被抑制的组单独标注。"""
+    if not slices:
+        return "（本次未配置切片维度）"
+    lines: list[str] = []
+    for by, payload in slices.items():
+        blocks = payload.get("blocks", [])
+        gap = payload.get("gap", {})
+        gap_value = gap.get("gap")
+        lines.append(f"### 按 `{by}` 分组")
+        lines.append("")
+        lines.append("| 切片 | 样本数 | 基准正例率 | AP | ROC-AUC | P@名额 | R@名额 | 说明 |")
+        lines.append("|---|---|---|---|---|---|---|---|")
+        for block in blocks:
+            if block.get("suppressed"):
+                lines.append(
+                    f"| {block['slice']} | {block['n']} | — | — | — | — | — | 已抑制：{block['reason']} |"
+                )
+                continue
+            lines.append(
+                f"| {block['slice']} | {int(block['n'])} | {block['base_rate']:.4f} | "
+                f"{block['ap']:.4f} | {block['roc_auc']:.4f} | "
+                f"{block['p_at_quota']:.4f} | {block['r_at_quota']:.4f} | — |"
+            )
+        if isinstance(gap_value, float) and gap_value == gap_value:
+            flag = "⚠ 超过警戒线" if gap_value > gap_warn else "在警戒线内"
+            lines.append("")
+            lines.append(
+                f"**AP 组间差距**：min {gap['min']:.4f} / max {gap['max']:.4f} / "
+                f"gap **{gap_value:.4f}**（警戒线 {gap_warn:.2f}，{flag}）"
+            )
+        lines.append("")
+    lines.append(
+        "> 读切片时注意：① 小样本组已抑制，不参与比较；② 差距大不等于模型有偏见，"
+        "也可能是该人群正例率本身不同——需要看基准正例率再下结论；③ 切片只用于诊断，不用于调参。"
+    )
+    return "\n".join(lines)
+
+
 def write_eval_report(
     out_dir: str | Path,
     version: str,
@@ -59,6 +98,8 @@ def write_eval_report(
     quota_ratio: float,
     threshold: float,
     data_fingerprint: str,
+    slices: dict[str, Any] | None = None,
+    gap_warn: float = 0.10,
 ) -> Path:
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -80,7 +121,11 @@ def write_eval_report(
 - **95% bootstrap 区间（验证集，500 次重采样）**：AP [{ap_lo:.4f}, {ap_hi:.4f}]；ROC-AUC [{auc_lo:.4f}, {auc_hi:.4f}]。
 - **结论口径**：区间半宽约 {((ap_hi - ap_lo) / 2):.4f}，大于模型与基线的差值 {abs(delta):.4f}，因此诚实表述为"**与规则基线同档、略优，未达统计显著**"。不据此宣称"提升"。
 
-## 2. 名额对账
+## 2. 切片评估（按人群拆开看）
+
+{_slice_section(slices or {}, gap_warn)}
+
+## 3. 名额对账
 
 | 项 | 值 |
 |---|---|
@@ -89,12 +134,12 @@ def write_eval_report(
 | 名额人数 | {int(metrics["quota_n"])} |
 | 训练集 / 验证集 / 测试集 | 16,000 / 4,000 / 3,000（封存 1,000 未打开） |
 
-## 3. 测试集使用声明
+## 4. 测试集使用声明
 
 - 测试集**只用于最终报告一次**，不参与选模型、不参与调阈值。
 - 封存集（holdout，1,000 行）**未打开**；打开时先在审计日志记录再读。
 
-## 4. 复现
+## 5. 复现
 
 ```bash
 uv run python scripts/prepare.py     # 生成冻结集与指纹

@@ -26,7 +26,10 @@ uv run python scripts/train.py --config configs/base.yaml
 # 3) 用模型包对新数据打分并解释（不需要起服务）
 uv run python scripts/predict.py --input samples/sample_application.csv
 
-# 4) 起服务（默认 http://127.0.0.1:8000）
+# 4) 多模型对比（规则基线 / 逻辑回归 / GBDT，同口径）
+uv run python scripts/compare_models.py
+
+# 5) 起服务（默认 http://127.0.0.1:8000）
 uv run python scripts/serve.py
 ```
 
@@ -72,7 +75,7 @@ model_version_info{version="v2026..."} 1
 ## 质量门
 
 ```bash
-uv run python scripts/ci.py     # 五道全绿才算完成
+uv run python scripts/ci.py     # 六道全绿才算完成（format/lint/mypy strict/依赖方向/测试/覆盖率≥60%）
 ```
 
 ## 目录
