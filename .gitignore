@@ -33,6 +33,17 @@ _profile*.py
 _rawcheck.py
 _zipinfo.py
 
+# --- 交付打包临时产物 ---
+.report/
+pytest-cache-files-*/
+tmpl*/
+__pycache__/
+*.bundle
+_*.py
+_md*.md
+_target_readme.md
+.coverage
+
 # --- 工具 ---
 .pytest_cache/
 .pytest_tmp/

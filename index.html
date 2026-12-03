@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>贷款违约预警系统 · 贷前复审排序 | 项目介绍</title>
+<meta name="description" content="在放款前复审时点预测贷款违约风险，按 15% 名额输出人工复审名单的可解释 MLOps 系统。">
+<!--
+  ============================================================
+  视觉风格来源：枫丹.pptx（15 页）
+  · 主色 #1B2246 / #2E3A6B（PPT 星空底 image2.png、地平线 image3.png）
+  · 辅色 #5B8EDB / #83CBF0 / #426C77（PPT slide 内高频色值）
+  · 点缀 #610A2B（酒红，PPT 丝绒 image47.png）/ #D0BC8C（金，卡片描边 image37.png）
+  · 纸底 #F7F1E8（PPT 纸纹 image28.png）
+  · 字体：PPT 用「仓耳舒圆体 W03 / 卓健橄榄简体 / 江西拙楷」，
+          网页无法内嵌商用字体，回退 Noto Serif SC / 思源宋体 / 苹方
+  · 图片资源见 assets/，对应关系见 README-PPT说明.md
+  待替换文案已在源码中以 <!-- 待替换 --> 注释标出
+  ============================================================
+-->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"
+        crossorigin="anonymous"></script>
+<style>
+/* ============================================================
+   风格提取自《枫丹.pptx》
+   - 主色: 深靛蓝 #1B2246 / #2E3A6B（PPT 星空底 image2.png）
+   - 辅色: 湖蓝 #5B8EDB / 亮蓝 #83CBF0 / 青 #426C77
+   - 点缀: 酒红 #610A2B（书页/丝绒）/ 金 #D0BC8C（描边、分隔线）
+   - 纸底: 米白 #F7F1E8（PPT image28.png 纹理）
+   - 字体: PPT 用「仓耳舒圆体 W03 / 卓健橄榄简体 / 江西拙楷」，
+          网页无法内嵌，回退到 Noto Serif SC / 思源宋体 / 苹方
+   ============================================================ */
+:root{
+  --navy-deep:#1B2246;
+  --navy:#2E3A6B;
+  --navy-soft:#3A4780;
+  --blue:#5B8EDB;
+  --blue-light:#83CBF0;
+  --teal:#426C77;
+  --wine:#610A2B;
+  --gold:#D0BC8C;
+  --gold-light:#E8D9B5;
+  --cream:#F7F1E8;
+  --cream-dim:rgba(247,241,232,.72);
+  --cream-faint:rgba(247,241,232,.42);
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong",serif;
+  --sans:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --max:1200px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--navy-deep);color:var(--cream);
+  font-family:var(--sans);font-size:16px;line-height:1.75;
+  overflow-x:hidden;-webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--wine);color:var(--cream)}
+
+/* ---------- three.js 画布：固定在最底层 ---------- */
+#bg-canvas{
+  position:fixed;inset:0;width:100%;height:100%;
+  z-index:0;pointer-events:none;display:block;
+}
+/* 没有 three.js 时的静态兜底背景（绝不白屏） */
+body.no-webgl{
+  background:
+    radial-gradient(1200px 700px at 70% -10%, #3A4780 0%, transparent 62%),
+    radial-gradient(900px 600px at 10% 20%, #2E3A6B 0%, transparent 60%),
+    linear-gradient(180deg,#1B2246 0%,#232C58 55%,#1B2246 100%);
+}
+
+/* ---------- 全局装饰纹理 ---------- */
+.grain{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;
+  background-image:url("assets/paper.jpg");
+  background-size:800px auto;mix-blend-mode:overlay;
+}
+.vignette{
+  position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 40%, transparent 40%, rgba(10,14,32,.55) 100%);
+}
+
+/* ---------- 顶部进度条 ---------- */
+.progress{
+  position:fixed;top:0;left:0;height:2px;width:0%;
+  background:linear-gradient(90deg,var(--blue-light),var(--gold));
+  z-index:60;transition:width .1s linear;
+}
+
+/* ---------- 导航 ---------- */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:50;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px clamp(20px,4vw,56px);
+  transition:background .4s var(--ease),backdrop-filter .4s,border-color .4s;
+  border-bottom:1px solid transparent;
+}
+.nav.scrolled{
+  background:rgba(20,26,58,.82);
+  backdrop-filter:blur(14px) saturate(140%);
+  border-bottom-color:rgba(208,188,140,.22);
+}
+.nav-brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:15px;letter-spacing:.12em}
+.nav-mark{
+  width:26px;height:26px;flex:0 0 auto;position:relative;
+  border:1px solid var(--gold);transform:rotate(45deg);
+}
+.nav-mark::after{
+  content:"";position:absolute;inset:5px;border:1px solid rgba(208,188,140,.55);
+}
+.nav-links{display:flex;gap:clamp(16px,2.6vw,36px);font-size:13px;letter-spacing:.08em}
+.nav-links a{
+  color:var(--cream-dim);text-decoration:none;position:relative;padding:4px 0;
+  transition:color .3s var(--ease);
+}
+.nav-links a::after{
+  content:"";position:absolute;left:0;bottom:0;width:0;height:1px;
+  background:var(--gold);transition:width .35s var(--ease);
+}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--gold-light)}
+.nav-links a:hover::after,.nav-links a:focus-visible::after{width:100%}
+
+/* ---------- 通用区块 ---------- */
+main{position:relative;z-index:2}
+.section{
+  position:relative;
+  padding:clamp(72px,9vw,140px) clamp(20px,4vw,56px);
+}
+.wrap{max-width:var(--max);margin:0 auto;width:100%}
+
+.eyebrow{
+  display:flex;align-items:center;gap:14px;
+  font-size:12px;letter-spacing:.34em;color:var(--gold);
+  text-transform:uppercase;margin-bottom:22px;
+}
+.eyebrow::before{
+  content:"";width:38px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));
+}
+h2.title{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(26px,3.4vw,40px);line-height:1.35;
+  letter-spacing:.04em;margin:0 0 20px;color:var(--cream);
+}
+h2.title em{font-style:normal;color:var(--gold-light)}
+.lede{
+  font-size:clamp(14px,1.15vw,16px);color:var(--cream-dim);
+  max-width:62ch;margin:0;
+}
+.rule{
+  height:1px;width:100%;margin:44px 0 0;
+  background:linear-gradient(90deg,rgba(208,188,140,.5),rgba(208,188,140,.04));
+}
+
+/* ---------- 1. 首屏 ---------- */
+.hero{
+  min-height:100vh;min-height:100svh;
+  display:flex;align-items:center;
+  padding:120px clamp(20px,4vw,56px) 80px;
+  position:relative;overflow:hidden;
+}
+.hero-inner{max-width:var(--max);margin:0 auto;width:100%;position:relative;z-index:3}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:10px;
+  font-size:11px;letter-spacing:.3em;color:var(--gold);
+  border:1px solid rgba(208,188,140,.36);padding:7px 16px;margin-bottom:32px;
+  background:rgba(27,34,70,.5);
+}
+.hero-tag i{width:5px;height:5px;background:var(--gold);display:block;transform:rotate(45deg)}
+h1.hero-title{
+  font-family:var(--serif);font-weight:600;
+  font-size:clamp(38px,7.2vw,92px);line-height:1.1;
+  letter-spacing:.02em;margin:0 0 28px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#F7F1E8 38%,#D0BC8C 100%);
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;color:transparent;
+}
+h1.hero-title .sub-line{
+  display:block;font-size:clamp(20px,3.1vw,42px);
+  letter-spacing:.18em;margin-top:14px;
+  background:linear-gradient(180deg,var(--blue-light),var(--blue));
+  -webkit-background-clip:text;background-clip:text;
+}
+.hero-pos{
+  font-family:var(--serif);font-size:clamp(15px,1.55vw,20px);
+  color:var(--cream-dim);max-width:44ch;line-height:1.9;
+  border-left:2px solid rgba(208,188,140,.5);padding-left:20px;margin:0 0 44px;
+}
+.hero-meta{display:flex;flex-wrap:wrap;gap:clamp(20px,4vw,56px);margin-bottom:56px}
+.hero-meta div{display:flex;flex-direction:column;gap:5px}
+.hero-meta b{
+  font-family:var(--serif);font-size:clamp(22px,2.4vw,30px);
+  font-weight:600;color:var(--gold-light);letter-spacing:.02em;
+}
+.hero-meta span{font-size:11px;letter-spacing:.22em;color:var(--cream-faint)}
+
+/* 滚动提示 */
+.scroll-hint{
+  position:absolute;left:50%;bottom:38px;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;gap:12px;
+  font-size:10px;letter-spacing:.32em;color:var(--cream-faint);
+  z-index:3;
+}
+.scroll-hint .line{
+  width:1px;height:52px;
+  background:linear-gradient(180deg,rgba(208,188,140,.8),transparent);
+  position:relative;overflow:hidden;
+}
+.scroll-hint .line::after{
+  content:"";position:absolute;top:-52px;left:0;width:1px;height:52px;
+  background:linear-gradient(180deg,transparent,var(--gold-light));
+  animation:scrollLine 2.4s var(--ease) infinite;
+}
+@keyframes scrollLine{0%{top:-52px}70%,100%{top:52px}}
+
+/* 首屏角落装饰（对应 PPT 的描边与角饰） */
+.corner{position:absolute;width:64px;height:64px;pointer-events:none;opacity:.6;z-index:2}
+.corner.tl{top:104px;left:clamp(20px,4vw,56px);border-top:1px solid var(--gold);border-left:1px solid var(--gold)}
+.corner.br{bottom:56px;right:clamp(20px,4vw,56px);border-bottom:1px solid var(--gold);border-right:1px solid var(--gold)}
+
+/* ---------- 2. 背景与问题 ---------- */
+.bg-section{position:relative}
+.bg-watermark{
+  position:absolute;right:-2%;top:6%;width:min(46vw,560px);
+  opacity:.16;pointer-events:none;filter:saturate(.85);
+}
+.prose{display:grid;gap:22px;max-width:74ch;margin-top:36px}
+.prose p{margin:0;color:var(--cream-dim);font-size:clamp(14px,1.1vw,15.5px);line-height:2.05}
+.prose p strong{color:var(--gold-light);font-weight:600}
+.stat-strip{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:1px;margin-top:48px;background:rgba(208,188,140,.2);
+  border:1px solid rgba(208,188,140,.2);
+}
+.stat-strip div{background:rgba(27,34,70,.72);padding:26px 24px}
+.stat-strip b{
+  display:block;font-family:var(--serif);font-size:clamp(24px,2.6vw,34px);
+  color:var(--gold-light);font-weight:600;line-height:1.2;
+}
+.stat-strip span{font-size:12px;letter-spacing:.1em;color:var(--cream-faint)}
+
+/* ---------- 3. 核心功能 ---------- */
+.cards{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:clamp(16px,1.8vw,24px);margin-top:52px;
+}
+.card{
+  position:relative;padding:34px 28px 30px;
+  background:linear-gradient(165deg,rgba(46,58,107,.62),rgba(27,34,70,.42));
+  border:1px solid rgba(208,188,140,.22);
+  transition:transform .5s var(--ease),border-color .5s,box-shadow .5s;
+  overflow:hidden;
+}
+.card::before{
+  content:"";position:absolute;inset:0;opacity:0;
+  background:radial-gradient(420px 220px at 50% 0%,rgba(131,203,240,.18),transparent 70%);
+  transition:opacity .5s var(--ease);pointer-events:none;
+}
+.card:hover{transform:translateY(-6px);border-color:rgba(208,188,140,.5);box-shadow:0 22px 50px -22px rgba(0,0,0,.65)}
+.card:hover::before{opacity:1}
+.card .icon{
+  width:44px;height:44px;margin-bottom:22px;position:relative;
+  display:grid;place-items:center;
+  border:1px solid rgba(208,188,140,.42);transform:rotate(45deg);
+}
+.card .icon svg{transform:rotate(-45deg);width:20px;height:20px;stroke:var(--blue-light);fill:none;stroke-width:1.5}
+.card h3{
+  font-family:var(--serif);font-size:17px;font-weight:600;
+  letter-spacing:.06em;margin:0 0 10px;color:var(--cream);
+}
+.card p{margin:0;font-size:13.5px;line-height:1.85;color:var(--cream-dim)}
+.card .num{
+  position:absolute;right:18px;top:10px;font-family:var(--serif);
+  font-size:44px;line-height:1;color:rgba(208,188,140,.1);pointer-events:none;
+}
+
+/* ---------- 4. 架构 ---------- */
+.arch{margin-top:56px;display:grid;gap:1px;background:rgba(208,188,140,.18);border:1px solid rgba(208,188,140,.18)}
+.layer{
+  display:grid;grid-template-columns:150px minmax(0,1fr);
+  background:rgba(27,34,70,.78);align-items:stretch;
+}
+.layer-tag{
+  padding:26px 22px;border-right:1px solid rgba(208,188,140,.16);
+  display:flex;flex-direction:column;justify-content:center;gap:6px;
+}
+.layer-tag b{font-family:var(--serif);font-size:14px;letter-spacing:.1em;color:var(--gold-light)}
+.layer-tag span{font-size:10.5px;letter-spacing:.2em;color:var(--cream-faint)}
+.layer-body{
+  padding:26px 28px;display:flex;flex-wrap:wrap;align-items:center;
+  gap:10px 12px;
+}
+.chip{
+  font-size:12px;letter-spacing:.04em;padding:6px 14px;
+  border:1px solid rgba(131,203,240,.32);color:var(--blue-light);
+  background:rgba(91,142,219,.1);white-space:nowrap;
+}
+.chip.gold{border-color:rgba(208,188,140,.4);color:var(--gold-light);background:rgba(208,188,140,.08)}
+.chip.teal{border-color:rgba(66,108,119,.6);color:#9FC6CF;background:rgba(66,108,119,.18)}
+.flow-note{
+  margin-top:22px;font-size:12.5px;letter-spacing:.04em;color:var(--cream-faint);
+  display:flex;align-items:center;gap:10px;
+}
+.flow-note i{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex:0 0 auto}
+
+/* ---------- 5. 场景 ---------- */
+.scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,2vw,26px);margin-top:52px}
+.scene{
+  position:relative;padding:32px 30px;
+  border:1px solid rgba(208,188,140,.2);
+  background:linear-gradient(120deg,rgba(97,10,43,.26),rgba(27,34,70,.45));
+  overflow:hidden;transition:border-color .45s var(--ease),transform .45s var(--ease);
+}
+.scene:nth-child(2n){background:linear-gradient(120deg,rgba(46,58,107,.5),rgba(27,34,70,.4))}
+.scene:hover{border-color:rgba(208,188,140,.48);transform:translateY(-4px)}
+.scene h3{
+  font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.06em;
+  margin:0 0 12px;color:var(--gold-light);
+}
+.scene p{margin:0;font-size:13.5px;line-height:1.9;color:var(--cream-dim)}
+.scene .idx{
+  position:absolute;right:22px;bottom:8px;font-family:var(--serif);
+  font-size:12px;letter-spacing:.2em;color:rgba(208,188,140,.4);
+}
+
+/* ---------- 6. 数据 ---------- */
+.metrics{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:1px;margin-top:52px;background:rgba(208,188,140,.2);border:1px solid rgba(208,188,140,.2);
+}
+.metric{background:rgba(27,34,70,.8);padding:34px 24px;text-align:center}
+.metric b{
+  display:block;font-family:var(--serif);font-weight:600;
+  font-size:clamp(28px,3.6vw,46px);line-height:1.1;color:var(--gold-light);
+  font-variant-numeric:tabular-nums;
+}
+.metric b .unit{font-size:.5em;letter-spacing:.06em;margin-left:3px;color:var(--cream-dim)}
+.metric span{display:block;margin-top:12px;font-size:11.5px;letter-spacing:.18em;color:var(--cream-faint)}
+.metric-note{
+  margin-top:26px;font-size:12px;line-height:1.9;color:var(--cream-faint);
+  border-left:1px solid rgba(208,188,140,.35);padding-left:16px;
+}
+
+/* ---------- 7. 结尾 ---------- */
+.finale{
+  position:relative;text-align:center;
+  padding:clamp(90px,11vw,160px) clamp(20px,4vw,56px) clamp(60px,7vw,90px);
+  overflow:hidden;
+}
+.finale .wave{
+  position:absolute;left:0;right:0;bottom:0;width:100%;
+  opacity:.32;pointer-events:none;
+}
+.finale h2{
+  font-family:var(--serif);font-size:clamp(26px,4vw,46px);
+  font-weight:600;letter-spacing:.06em;margin:0 0 20px;color:var(--cream);
+}
+.finale p{color:var(--cream-dim);max-width:52ch;margin:0 auto 40px;font-size:14.5px;line-height:1.95}
+.cta{
+  display:inline-flex;align-items:center;gap:12px;
+  padding:15px 38px;border:1px solid var(--gold);color:var(--gold-light);
+  font-size:13px;letter-spacing:.2em;text-decoration:none;
+  background:rgba(208,188,140,.06);
+  transition:background .4s var(--ease),transform .4s var(--ease),color .4s;
+}
+.cta:hover{background:rgba(208,188,140,.16);transform:translateY(-2px);color:#FFF8E8}
+.cta svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+.foot{
+  margin-top:clamp(64px,8vw,100px);padding-top:28px;
+  border-top:1px solid rgba(208,188,140,.18);
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;
+  font-size:11.5px;letter-spacing:.1em;color:var(--cream-faint);
+  max-width:var(--max);margin-left:auto;margin-right:auto;position:relative;z-index:2;
+}
+
+/* ---------- 入场动画 ---------- */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .95s var(--ease),transform .95s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.reveal[data-d="1"]{transition-delay:.08s}
+.reveal[data-d="2"]{transition-delay:.16s}
+.reveal[data-d="3"]{transition-delay:.24s}
+.reveal[data-d="4"]{transition-delay:.32s}
+.reveal[data-d="5"]{transition-delay:.4s}
+.reveal[data-d="6"]{transition-delay:.48s}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1180px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .nav-links{display:none}
+  .corner.tl{top:88px}
+  .layer{grid-template-columns:1fr}
+  .layer-tag{border-right:0;border-bottom:1px solid rgba(208,188,140,.16);flex-direction:row;justify-content:flex-start;gap:14px;align-items:baseline;padding:30px 22px 14px}
+  .scenes{grid-template-columns:1fr}
+  .stat-strip{grid-template-columns:1fr}
+  .bg-watermark{display:none}
+  .hero-meta{gap:24px 32px}
+}
+@media (max-width:640px){
+  body{font-size:15px}
+  .section{padding:64px 20px}
+  .hero{padding:104px 20px 72px}
+  .cards{grid-template-columns:1fr}
+  .metrics{grid-template-columns:1fr}
+  .hero-meta b{font-size:20px}
+  .scroll-hint{bottom:22px}
+  .corner{display:none}
+  .finale p{font-size:13.5px}
+  .cta{padding:13px 26px;font-size:12px;letter-spacing:.14em}
+}
+
+/* 尊重系统"减少动态效果" */
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+
+/* ---------- PPT 图片层：首屏星空底 / 侧边波浪 / 结尾金框 ---------- */
+.hero-bg-layer{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:url("assets/bg-stars.jpg") center 30% / cover no-repeat;
+  opacity:.38;mix-blend-mode:screen;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 42%,#000 0%,transparent 78%);
+  mask-image:radial-gradient(ellipse at 50% 42%,#000 0%,transparent 78%);
+}
+.hero-wave{
+  position:absolute;right:-6%;top:50%;transform:translateY(-50%);
+  width:min(38vw,520px);opacity:.2;pointer-events:none;z-index:1;
+  filter:saturate(.9) brightness(1.05);
+}
+.finale-frame{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(78vw,860px);opacity:.14;pointer-events:none;z-index:1;
+}
+@media (max-width:900px){
+  .hero-wave{display:none}
+  .finale-frame{width:92vw;opacity:.1}
+}
+
+</style>
+</head>
+<body class="">
+<div class="progress" id="progress"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+
+<nav class="nav" id="nav">
+  <div class="nav-brand">
+    <span class="nav-mark" aria-hidden="true"></span>
+    <span>LOAN RISK · MLOps</span>
+  </div>
+  <div class="nav-links">
+    <a href="#background">项目背景</a>
+    <a href="#features">核心功能</a>
+    <a href="#architecture">技术架构</a>
+    <a href="#scenes">应用场景</a>
+    <a href="#metrics">关键数据</a>
+  </div>
+</nav>
+
+<main>
+  <!-- ============ 1. 首屏 ============ -->
+  <header class="hero" id="top">
+    <div class="hero-bg-layer" aria-hidden="true"></div>
+    <span class="corner tl" aria-hidden="true"></span>
+    <span class="corner br" aria-hidden="true"></span>
+    <div class="hero-inner">
+      <!-- 待替换：项目名称 -->
+      <div class="hero-tag reveal"><i aria-hidden="true"></i>MLOPS · 二分类 · 可解释推理</div>
+      <!-- 待替换：主标题 -->
+      <h1 class="hero-title reveal" data-d="1">
+        贷款违约预警
+        <span class="sub-line">贷前复审排序系统</span>
+      </h1>
+      <!-- 待替换：一句话定位语 -->
+      <p class="hero-pos reveal" data-d="2">
+        在放款前复审时点，用申请与征信信息预测违约风险，按 15% 名额输出人工复审名单——分数只决定谁先被看，不决定批不批。
+      </p>
+      <div class="hero-meta reveal" data-d="3">
+        <div><b>80<span style="font-size:.55em">万</span></b><span>原始样本行数</span></div>
+        <div><b>0.398</b><span>验证集 AP</span></div>
+        <div><b>15<span style="font-size:.55em">%</span></b><span>复审名额比例</span></div>
+        <div><b>6<span style="font-size:.55em">道</span></b><span>质量门检查</span></div>
+      </div>
+    </div>
+    <img class="hero-wave" src="assets/wave-side.png" alt="" aria-hidden="true" loading="lazy">
+    <div class="scroll-hint" aria-hidden="true">
+      <span>SCROLL</span>
+      <span class="line"></span>
+    </div>
+  </header>
+
+  <!-- ============ 2. 背景与问题 ============ -->
+  <section class="section bg-section" id="background">
+    <img class="bg-watermark" src="assets/swirl.png" alt="" aria-hidden="true" loading="lazy">
+    <div class="wrap">
+      <div class="eyebrow reveal">01 / 项目背景</div>
+      <h2 class="title reveal" data-d="1">复审人力有限，<em>而高风险申请不会自己排队</em></h2>
+      <div class="prose">
+        <!-- 待替换：背景描述 3 段 -->
+        <p class="reveal" data-d="1">风控复审是放款前最后一道人工关口。一个复审专员每天能电话核实、补充材料的申请数量，大约只占当天申请量的 <strong>15%</strong>。这意味着大部分申请注定无法被逐一审到，必须有一份「先看谁」的排序。</p>
+        <p class="reveal" data-d="2">但现实是：当前排序靠人工经验与先来后到。先提交的先处理，<strong>高风险申请可能被排在队尾</strong>，等轮到时贷款已经放出去了。更麻烦的是，即便排到了，专员也说不清「这笔为什么该排在前面」——复核结论难追溯，出了问题难复盘。</p>
+        <p class="reveal" data-d="3">本项目要做的，是把这份排序变成一个<strong>可复现、可解释、可监控</strong>的模型输出：同一份数据跑两次，名单完全一致；每一条分数都能拆解成可加的因素贡献；上线后数据漂移能被提前发现。</p>
+      </div>
+      <div class="stat-strip reveal" data-d="2">
+        <div><b>800,000</b><span>原始数据行数</span></div>
+        <div><b>24,000</b><span>进入建模样本</span></div>
+        <div><b>19.95%</b><span>正例（违约）占比</span></div>
+      </div>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ============ 3. 核心功能 ============ -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="eyebrow reveal">02 / 核心功能</div>
+      <h2 class="title reveal" data-d="1">从原始数据到<em>可解释分数</em>的完整链路</h2>
+      <p class="lede reveal" data-d="2">六个模块各司其职，模块之间只通过约定好的契约交互；改一处口径，整条链路的结果都跟着对。</p>
+      <div class="cards">
+        <!-- 待替换：功能清单文案 -->
+        <article class="card reveal" data-d="1">
+          <span class="num" aria-hidden="true">01</span>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></span>
+          <h3>数据管道与口径冻结</h3>
+          <p>一条命令完成清洗、时间切分、按月分层抽样与指纹计算；6 条清洗规则逐条记账，删了多少行一目了然。</p>
+        </article>
+        <article class="card reveal" data-d="2">
+          <span class="num" aria-hidden="true">02</span>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-5 4 3 4-6"/></svg></span>
+          <h3>双基线对照训练</h3>
+          <p>规则打分与逻辑回归同验证集、同指标、同名额对比；训练与推理共用一条 Pipeline，不写两套预处理。</p>
+        </article>
+        <article class="card reveal" data-d="3">
+          <span class="num" aria-hidden="true">03</span>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>
+          <h3>名额制决策规则</h3>
+          <p>15% 名额即验证集 600 人，阈值取分数 85 分位；名额人数与指标在同一张表里对账，不靠口头解释。</p>
+        </article>
+        <article class="card reveal" data-d="4">
+          <span class="num" aria-hidden="true">04</span>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/><circle cx="12" cy="12" r="2.5"/></svg></span>
+          <h3>可加性解释</h3>
+          <p>基准值 + 每个特征贡献 = 模型原始输出，在 log-odds 空间精确可加；「加得回去」有测试守着，不是贴一张图。</p>
+        </article>
+        <article class="card reveal" data-d="5">
+          <span class="num" aria-hidden="true">05</span>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 8h11l3 4-3 4H5z"/><path d="M9 12h.01"/></svg></span>
+          <h3>模型包与推理入口</h3>
+          <p>模型连同输入列、决策规则、指纹、依赖版本一起打包；包被改过一个字节就拒绝加载，缺列直接报错。</p>
+        </article>
+        <article class="card reveal" data-d="6">
+          <span class="num" aria-hidden="true">06</span>
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 18V9M9 18V5M14 18v-6M19 18v-9"/></svg></span>
+          <h3>漂移监控与留痕</h3>
+          <p>每次预测追加记录，按训练分位数固定分箱算 PSI；2018 年回放中利率与额度使用率被识别为显著漂移。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. 技术架构 ============ -->
+  <section class="section" id="architecture">
+    <div class="wrap">
+      <div class="eyebrow reveal">03 / 技术架构</div>
+      <h2 class="title reveal" data-d="1">四层结构，<em>依赖只能单向流动</em></h2>
+      <p class="lede reveal" data-d="2">前端只走 HTTP，服务只读模型包，训练只依赖核心契约。任何反向依赖都会被机器检查拦下。</p>
+      <div class="arch">
+        <div class="layer reveal" data-d="1">
+          <div class="layer-tag"><b>展示层</b><span>WEB UI</span></div>
+          <div class="layer-body">
+            <span class="chip gold">动态表单（字段来自接口）</span>
+            <span class="chip gold">结果卡 / 等级 / 主要因素</span>
+            <span class="chip gold">字段级错误提示</span>
+            <span class="chip gold">服务状态兜底</span>
+          </div>
+        </div>
+        <div class="layer reveal" data-d="2">
+          <div class="layer-tag"><b>服务层</b><span>API</span></div>
+          <div class="layer-body">
+            <span class="chip">POST /v1/predict</span>
+            <span class="chip">GET /v1/model</span>
+            <span class="chip">GET /health · /ready</span>
+            <span class="chip">Prometheus /metrics</span>
+          </div>
+        </div>
+        <div class="layer reveal" data-d="3">
+          <div class="layer-tag"><b>核心层</b><span>CORE</span></div>
+          <div class="layer-body">
+            <span class="chip teal">特征目录</span>
+            <span class="chip teal">决策规则</span>
+            <span class="chip teal">模型包契约</span>
+            <span class="chip teal">可加性解释</span>
+            <span class="chip teal">模型注册表</span>
+          </div>
+        </div>
+        <div class="layer reveal" data-d="4">
+          <div class="layer-tag"><b>训练层</b><span>TRAINING</span></div>
+          <div class="layer-body">
+            <span class="chip">清洗与切分</span>
+            <span class="chip">Pipeline 训练</span>
+            <span class="chip">指标与区间</span>
+            <span class="chip">切片诊断</span>
+            <span class="chip">报告生成</span>
+          </div>
+        </div>
+      </div>
+      <div class="flow-note reveal" data-d="5"><i aria-hidden="true"></i><span>依赖方向：训练 → 核心 ← 服务；前端只经 HTTP 访问服务。三层之间由 3 条 import 契约与守卫测试共同约束。</span></div>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ============ 5. 应用场景 ============ -->
+  <section class="section" id="scenes">
+    <div class="wrap">
+      <div class="eyebrow reveal">04 / 应用场景</div>
+      <h2 class="title reveal" data-d="1">分数变成动作的四种场合</h2>
+      <div class="scenes">
+        <!-- 待替换：场景文案 -->
+        <article class="scene reveal" data-d="1">
+          <h3>每日复审名单</h3>
+          <p>早上生成当日高风险名单，按模型分降序排列，专员从第一名开始电话核实。名额固定 15%，人力排班与名单长度对齐。</p>
+          <span class="idx" aria-hidden="true">SCENE 01</span>
+        </article>
+        <article class="scene reveal" data-d="2">
+          <h3>补充材料优先级</h3>
+          <p>同一批申请里，分数高的先要求补收入证明或征信报告；分数低的走快速通道，避免材料流程阻塞放款。</p>
+          <span class="idx" aria-hidden="true">SCENE 02</span>
+        </article>
+        <article class="scene reveal" data-d="3">
+          <h3>拒贷前的二次核查</h3>
+          <p>模型分高但材料齐全的申请，触发人工复核而不是直接拒绝——模型只提供排序依据，不承担拒绝决策。</p>
+          <span class="idx" aria-hidden="true">SCENE 03</span>
+        </article>
+        <article class="scene reveal" data-d="4">
+          <h3>口径变更的回归验证</h3>
+          <p>调整评分口径、切分窗口或名额比例时，同一套流水线与指标表可快速比对新旧版本的名单差异与指标变化。</p>
+          <span class="idx" aria-hidden="true">SCENE 04</span>
+        </article>
+      </div>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ============ 6. 关键数据 ============ -->
+  <section class="section" id="metrics">
+    <div class="wrap">
+      <div class="eyebrow reveal">05 / 关键数据</div>
+      <h2 class="title reveal" data-d="1">模型略优于基线，<em>但差距未达统计显著</em></h2>
+      <p class="lede reveal" data-d="2">主指标 AP 0.3982 对规则基线 0.3867，差 0.0115；bootstrap 95% 区间半宽 0.0330，大于该差值，因此表述为「同档、略优」而非「提升」。</p>
+      <div class="metrics">
+        <div class="metric reveal" data-d="1"><b>0.3982</b><span>验证集 AP</span></div>
+        <div class="metric reveal" data-d="2"><b>0.7022</b><span>ROC-AUC</span></div>
+        <div class="metric reveal" data-d="3"><b>0.4517</b><span>P@15%</span></div>
+        <div class="metric reveal" data-d="4"><b>0.1630</b><span>Brier</span></div>
+      </div>
+      <div class="metrics" style="margin-top:1px">
+        <div class="metric reveal" data-d="1"><b>600<span class="unit">人</span></b><span>复审名额</span></div>
+        <div class="metric reveal" data-d="2"><b>76<span class="unit">%</span></b><span>测试覆盖率</span></div>
+        <div class="metric reveal" data-d="3"><b>61<span class="unit">项</span></b><span>自动化测试</span></div>
+        <div class="metric reveal" data-d="4"><b>47<span class="unit">ms</span></b><span>单条预测 p50</span></div>
+      </div>
+      <p class="metric-note reveal" data-d="5">切片诊断显示：按评级分组 AP 从 0.1173（A 级，基准违约率 7.3%）到 0.5087（E 级，基准违约率 42.9%）。差距主要来自各评级本身的基准违约率差异，而非模型在同一人群内失灵——因此 A 级名单需更谨慎使用，这一限制已写入模型卡。</p>
+      <div class="rule" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- ============ 7. 结尾 ============ -->
+  <section class="finale" id="contact">
+    <img class="wave" src="assets/wave-bottom.png" alt="" aria-hidden="true" loading="lazy">
+    <div class="wrap" style="position:relative;z-index:2">
+      <img class="finale-frame" src="assets/frame-card.png" alt="" aria-hidden="true" loading="lazy">
+      <div class="eyebrow reveal" style="justify-content:center">06 / 联系我们</div>
+      <h2 class="reveal" data-d="1">让每一次复审，都从最该看的那一笔开始</h2>
+      <!-- 待替换：团队与联系方式 -->
+      <p class="reveal" data-d="2">项目由软件工程专业四人小组协作完成，覆盖数据管道、模型评估、模型包推理与工程底座四个方向。欢迎交流口径设计、可解释性与 MLOps 工程实践。</p>
+      <a class="cta reveal" data-d="3" href="#top">
+        回到顶部
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      </a>
+      <div class="foot">
+        <span>贷款违约预警系统 · 贷前复审排序</span>
+        <!-- 待替换：版权年份与团队名 -->
+        <span>2026 · 软件工程实训项目</span>
+      </div>
+    </div>
+  </section>
+</main><script>
+/* ============================================================
+   three.js 场景（版本见 script 标签：0.160.0）
+   设计要点：
+   1) 星空粒子 + 缓慢自转的环形光带，取自 PPT 的深靛蓝星空底
+   2) 鼠标位置驱动相机视差（轻微，不干扰阅读）
+   3) 滚动进度驱动：相机后移 / 粒子层散开 / 光带倾角变化
+   4) 低性能设备自动降级：减少粒子数、关闭光带、甚至不初始化 WebGL
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var canvas = document.getElementById("bg-canvas");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ---------- 能力探测：不支持 WebGL 就直接用 CSS 兜底背景 ----------
+  function hasWebGL() {
+    try {
+      var c = document.createElement("canvas");
+      return !!(window.WebGLRenderingContext && (c.getContext("webgl") || c.getContext("experimental-webgl")));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // 低性能判定：内存/核心数/屏幕宽度/DPR
+  function isLowEnd() {
+    var mem = navigator.deviceMemory || 8;
+    var cores = navigator.hardwareConcurrency || 8;
+    var small = window.innerWidth < 760;
+    return small || mem <= 4 || cores <= 4;
+  }
+
+  var LOW = isLowEnd();
+
+  if (!hasWebGL() || !window.THREE) {
+    document.body.classList.add("no-webgl");
+    if (canvas) canvas.style.display = "none";
+    initFallback();
+    return;
+  }
+
+  var THREE = window.THREE;
+  var renderer, scene, camera, starField, ringGroup, clock;
+  var mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  var scrollProgress = 0;
+  var rafId = null;
+  var running = true;
+
+  function init() {
+    renderer = new THREE.WebGLRenderer({
+      canvas: canvas,
+      antialias: !LOW,
+      alpha: true,
+      powerPreference: "high-performance"
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 1 : 2));
+    renderer.setSize(window.innerWidth, window.innerHeight, false);
+    renderer.setClearColor(0x000000, 0);
+
+    scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x1b2246, LOW ? 0.0016 : 0.0011);
+
+    camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 1200);
+    camera.position.set(0, 0, 220);
+
+    clock = new THREE.Clock();
+
+    buildStars();
+    if (!LOW) buildRings();
+    buildGlow();
+
+    bindEvents();
+    animate();
+  }
+
+  // ---------- 星空粒子（对应 PPT 的 image2.png 星空底） ----------
+  function buildStars() {
+    var count = LOW ? 900 : 2600;
+    var positions = new Float32Array(count * 3);
+    var colors = new Float32Array(count * 3);
+    var sizes = new Float32Array(count);
+
+    // 取自 PPT 的配色：柔白、浅蓝、淡金
+    var palette = [
+      new THREE.Color(0xf7f1e8),
+      new THREE.Color(0xd0bc8c),
+      new THREE.Color(0x83cbf0),
+      new THREE.Color(0x5b8edb)
+    ];
+
+    for (var i = 0; i < count; i++) {
+      // 柱状分布：越远越稀，形成纵深
+      var radius = 120 + Math.pow(Math.random(), 0.6) * 520;
+      var theta = Math.random() * Math.PI * 2;
+      var phi = Math.acos(2 * Math.random() - 1);
+      positions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3 + 1] = radius * Math.sin(phi) * Math.sin(theta) * 0.72;
+      positions[i * 3 + 2] = radius * Math.cos(phi) * 0.6;
+
+      var c = palette[Math.floor(Math.random() * palette.length)];
+      colors[i * 3] = c.r;
+      colors[i * 3 + 1] = c.g;
+      colors[i * 3 + 2] = c.b;
+      sizes[i] = Math.random() < 0.06 ? 3.4 : 0.7 + Math.random() * 1.6;
+    }
+
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    geo.setAttribute("size", new THREE.BufferAttribute(sizes, 1));
+
+    // 用着色器做圆形软边点精灵，避免方块粒子
+    var mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: [
+        "attribute float size;",
+        "attribute vec3 color;",
+        "varying vec3 vColor;",
+        "uniform float uTime;",
+        "void main() {",
+        "  vColor = color;",
+        "  vec4 mv = modelViewMatrix * vec4(position, 1.0);",
+        "  float twinkle = 0.82 + 0.18 * sin(uTime * 1.6 + position.x * 0.05);",
+        "  gl_PointSize = size * twinkle * (320.0 / -mv.z);",
+        "  gl_Position = projectionMatrix * mv;",
+        "}"
+      ].join("\n"),
+      fragmentShader: [
+        "varying vec3 vColor;",
+        "void main() {",
+        "  vec2 d = gl_PointCoord - vec2(0.5);",
+        "  float r = length(d);",
+        "  if (r > 0.5) discard;",
+        "  float a = smoothstep(0.5, 0.0, r);",
+        "  gl_FragColor = vec4(vColor, a * 0.92);",
+        "}"
+      ].join("\n")
+    });
+
+    starField = new THREE.Points(geo, mat);
+    scene.add(starField);
+  }
+
+  // ---------- 环形光带（对应 PPT 的螺旋水波 image21.png 的意象） ----------
+  function buildRings() {
+    ringGroup = new THREE.Group();
+    var mat = new THREE.LineBasicMaterial({
+      color: 0x83cbf0,
+      transparent: true,
+      opacity: 0.16,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    var goldMat = new THREE.LineBasicMaterial({
+      color: 0xd0bc8c,
+      transparent: true,
+      opacity: 0.11,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+
+    for (var r = 0; r < 4; r++) {
+      var radius = 150 + r * 62;
+      var pts = [];
+      var seg = 220;
+      for (var i = 0; i <= seg; i++) {
+        var a = (i / seg) * Math.PI * 2;
+        var wobble = Math.sin(a * 3 + r) * 10;
+        pts.push(new THREE.Vector3(
+          Math.cos(a) * (radius + wobble),
+          Math.sin(a) * (radius + wobble) * 0.34,
+          Math.sin(a * 2 + r) * 26
+        ));
+      }
+      var geo = new THREE.BufferGeometry().setFromPoints(pts);
+      var line = new THREE.Line(geo, r % 2 === 0 ? mat : goldMat);
+      line.rotation.x = -0.34 + r * 0.05;
+      ringGroup.add(line);
+    }
+    ringGroup.position.set(0, -30, -60);
+    scene.add(ringGroup);
+  }
+
+  // ---------- 中心柔光（对应 PPT 的水面反光） ----------
+  function buildGlow() {
+    var geo = new THREE.PlaneGeometry(1200, 900);
+    var mat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: [
+        "varying vec2 vUv;",
+        "void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }"
+      ].join("\n"),
+      fragmentShader: [
+        "varying vec2 vUv;",
+        "void main() {",
+        "  vec2 p = vUv - vec2(0.5);",
+        "  float d = length(p * vec2(1.5, 1.0));",
+        "  float a = smoothstep(0.62, 0.0, d) * 0.24;",
+        "  vec3 col = mix(vec3(0.51,0.78,0.94), vec3(0.82,0.74,0.55), vUv.y);",
+        "  gl_FragColor = vec4(col, a);",
+        "}"
+      ].join("\n")
+    });
+    var glow = new THREE.Mesh(geo, mat);
+    glow.position.set(0, 40, -320);
+    scene.add(glow);
+  }
+
+  // ---------- 交互 ----------
+  function bindEvents() {
+    window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    document.addEventListener("visibilitychange", function () {
+      running = !document.hidden;
+      if (running) {
+        clock.start();
+        animate();
+      } else if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    });
+  }
+
+  function onMouseMove(e) {
+    if (reduceMotion) return;
+    mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.ty = (e.clientY / window.innerHeight) * 2 - 1;
+  }
+
+  function onScroll() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    scrollProgress = h > 0 ? Math.min(1, window.scrollY / h) : 0;
+  }
+
+  function onResize() {
+    if (!renderer || !camera) return;
+    var w = window.innerWidth, h = window.innerHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 1 : 2));
+    renderer.setSize(w, h, false);
+  }
+
+  // ---------- 帧循环 ----------
+  function animate() {
+    if (!running) return;
+    rafId = requestAnimationFrame(animate);
+
+    var t = clock.getElapsedTime();
+
+    // 鼠标视差：平滑插值，避免抖动
+    mouse.x += (mouse.tx - mouse.x) * 0.045;
+    mouse.y += (mouse.ty - mouse.y) * 0.045;
+
+    // 相机：滚动推进（后移 + 下移），鼠标驱动轻微偏移与倾斜
+    var targetZ = 220 + scrollProgress * 150;
+    var targetY = scrollProgress * -46;
+    camera.position.x += (mouse.x * 26 - camera.position.x) * 0.06;
+    camera.position.y += (targetY + mouse.y * -16 - camera.position.y) * 0.06;
+    camera.position.z += (targetZ - camera.position.z) * 0.05;
+    camera.lookAt(0, scrollProgress * -22, 0);
+
+    // 星空：缓慢自转 + 随滚动轻微散开
+    if (starField) {
+      starField.rotation.y = t * 0.012 + scrollProgress * 0.42;
+      starField.rotation.x = -0.06 + scrollProgress * 0.16;
+      starField.material.uniforms.uTime.value = t;
+      var s = 1 + scrollProgress * 0.16;
+      starField.scale.set(s, s, s);
+    }
+
+    // 光带：不同相位反向旋转
+    if (ringGroup) {
+      ringGroup.rotation.y = -t * 0.05 + mouse.x * 0.16;
+      ringGroup.rotation.x = -0.34 + scrollProgress * 0.5 + mouse.y * 0.1;
+      ringGroup.children.forEach(function (line, i) {
+        line.rotation.z = t * (0.04 + i * 0.012) * (i % 2 ? -1 : 1);
+      });
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  // ---------- 兜底：无 WebGL 时的纯 DOM 星空 ----------
+  function initFallback() {
+    var host = document.createElement("div");
+    host.setAttribute("aria-hidden", "true");
+    host.style.cssText =
+      "position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;" +
+      "background:radial-gradient(1200px 700px at 72% -8%,#3a4780 0%,transparent 60%)," +
+      "radial-gradient(900px 620px at 8% 22%,#2e3a6b 0%,transparent 58%)," +
+      "linear-gradient(180deg,#1b2246 0%,#232c58 55%,#1b2246 100%)";
+    var n = window.innerWidth < 760 ? 40 : 90;
+    for (var i = 0; i < n; i++) {
+      var s = document.createElement("span");
+      var size = Math.random() * 2.2 + 0.6;
+      s.style.cssText =
+        "position:absolute;border-radius:50%;width:" + size + "px;height:" + size + "px;" +
+        "left:" + Math.random() * 100 + "%;top:" + Math.random() * 100 + "%;" +
+        "background:" + (Math.random() < 0.5 ? "#f7f1e8" : "#83cbf0") + ";" +
+        "opacity:" + (0.2 + Math.random() * 0.6) + ";";
+      host.appendChild(s);
+    }
+    document.body.insertBefore(host, document.body.firstChild);
+  }
+
+  // ---------- 启动 ----------
+  try {
+    init();
+  } catch (err) {
+    document.body.classList.add("no-webgl");
+    if (canvas) canvas.style.display = "none";
+    initFallback();
+    if (window.console && console.warn) console.warn("[three] 初始化失败，已降级：", err.message);
+  }
+})();
+
+/* ============================================================
+   页面交互：滚动进度、导航状态、入场动画
+   ============================================================ */
+(function () {
+  "use strict";
+  var progress = document.getElementById("progress");
+  var nav = document.getElementById("nav");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function onScroll() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? window.scrollY / h : 0;
+    if (progress) progress.style.width = (p * 100).toFixed(2) + "%";
+    if (nav) nav.classList.toggle("scrolled", window.scrollY > 40);
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // 入场：逐个显现
+  var items = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduceMotion) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in");
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.14, rootMargin: "0px 0px -8% 0px" });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
+
+  // 导航平滑滚动（原生 scroll-behavior 已开启，这里兜底旧行为）
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      var id = a.getAttribute("href");
+      if (id.length < 2) return;
+      var el = document.querySelector(id);
+      if (!el) return;
+      e.preventDefault();
+      el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+    });
+  });
+})();
+</script>
+</body>
+</html>
