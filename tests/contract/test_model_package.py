@@ -14,7 +14,7 @@ from packages.core.model_package import PACKAGE_FILES, load_package
 
 def latest_package() -> Path:
     root = Path("models/serving")
-    candidates = sorted(p for p in root.iterdir() if p.is_dir())
+    candidates = sorted(p for p in root.iterdir() if p.is_dir()) if root.is_dir() else []
     if not candidates:
         pytest.skip("还没有模型包，先跑 scripts/train.py")
     return candidates[-1]

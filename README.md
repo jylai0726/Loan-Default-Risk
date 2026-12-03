@@ -1,6 +1,17 @@
 # 贷款违约预警（Loan Default Risk）
 
+[![CI](https://github.com/jylai0726/Loan-Default-Risk/actions/workflows/ci.yml/badge.svg)](https://github.com/jylai0726/Loan-Default-Risk/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.12-blue)](.python-version)
+[![质量门](https://img.shields.io/badge/%E8%B4%A8%E9%87%8F%E9%97%A8-6%20%E9%81%93%E5%85%A8%E7%BB%BF-brightgreen)](#质量门)
+
 放款前按 15% 名额输出高风险名单，供人工复审。系统分层：数据 → 模型包 → 服务 → 页面。
+
+> **📄 项目介绍页（在线预览）**：<https://jylai0726.github.io/Loan-Default-Risk/>
+>
+> 单页展示项目定位、分层架构、关键指标与切片诊断，带 three.js 星空动效。
+> 源码见 [`index.html`](index.html)，素材对应关系见 [`README-PPT说明.md`](README-PPT说明.md)。
+>
+> 若上述地址 404：在仓库 **Settings → Pages** 把 Source 设为 `Deploy from a branch` → `main` / `/(root)`，保存后 1–2 分钟生效。
 
 ## 环境
 
@@ -77,6 +88,24 @@ model_version_info{version="v2026..."} 1
 ```bash
 uv run python scripts/ci.py     # 六道全绿才算完成（format/lint/mypy strict/依赖方向/测试/覆盖率≥60%）
 ```
+
+六道依次是：`ruff format --check` → `ruff check` → `mypy --strict` → `lint-imports`（依赖方向）→ `pytest` → `pytest --cov --cov-fail-under=60`。任一道红即返回非零。
+
+### 持续集成（GitHub Actions）
+
+[`ci.yml`](.github/workflows/ci.yml) 在每次 push 到 `main` 与每个 PR 上跑，执行的正是同一条 `scripts/ci.py`。
+
+仓库按任务书要求**不含原始数据与模型包**，所以流水线先补三小步再用真数据跑同样的门：
+
+| 步骤 | 命令 | 说明 |
+|---|---|---|
+| 1 | `uv sync --locked` | 按 `uv.lock` 装锁定版本 |
+| 2 | `uv run python scripts/seed_ci_data.py` | 生成 6 万行**合成**原始数据（同构、可清洗、不覆盖真实数据） |
+| 3 | `uv run python scripts/prepare.py` | 清洗 + 时间切分 + 按月分层抽样 → 冻结集与指纹 |
+| 4 | `uv run python scripts/train.py` | 训练 + 评估 + 导出模型包（测试需要） |
+| 5 | `uv run python scripts/ci.py` | 六道质量门 |
+
+> 合成数据只用于让测试有东西可读，**不产生任何对外指标**；仓库里的 `reports/` 才是真实数据跑出来的结果。
 
 ## 目录
 
